@@ -92,6 +92,45 @@ void main() {
     expect(store.accountCurrencies, ['NPR', 'JPY']);
   });
 
+  test('an investment account is an asset and keeps its type', () async {
+    final store = await _store({
+      'books': [
+        _account('nic', 'NPR', type: 'bank'),
+        _account('sip', 'NPR', type: 'investment'),
+        _account('visa', 'NPR', type: 'card'),
+      ],
+      'transactions': [
+        _entry('a', 'nic', 50000, 'cashIn'),
+        _entry('b', 'sip', 5000, 'cashIn'),
+        _entry('c', 'visa', 2000, 'cashOut'),
+      ],
+    });
+    expect(store.bookById('sip')!.accountType, AccountType.investment);
+    expect(store.bookById('sip')!.isLiability, isFalse);
+    final npr = store.totalsFor('NPR');
+    expect(npr.assets, 55000);
+    expect(npr.owed, 2000);
+    expect(npr.net, 53000);
+    // The type is stored by name, so it survives a restart.
+    final reloaded = AppStore();
+    await reloaded.load();
+    expect(reloaded.bookById('sip')!.accountType, AccountType.investment);
+  });
+
+  test('investment sits between savings and other in the type list', () {
+    // The Accounts tab and the type grid both follow this order.
+    expect(AccountType.values.map((t) => t.name).toList(), [
+      'cash',
+      'bank',
+      'wallet',
+      'card',
+      'loan',
+      'savings',
+      'investment',
+      'other',
+    ]);
+  });
+
   test('the opening amount on a new card is recorded as owed', () async {
     final store = await _store({'books': [], 'transactions': []});
     final id = await store.saveBook(

@@ -1347,6 +1347,7 @@
   "accountTypeCard": "Card",
   "accountTypeLoan": "Loan",
   "accountTypeSavings": "Savings",
+  "accountTypeInvestment": "Investment",
   "accountTypeOther": "Other",
   "accountSetType": "Set type",
   "accountTypePrompt": "Set a type to group your accounts",

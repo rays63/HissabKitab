@@ -1710,6 +1710,9 @@ class AppLocalizationsNe extends AppLocalizations {
   String get accountTypeSavings => 'बचत';
 
   @override
+  String get accountTypeInvestment => 'लगानी';
+
+  @override
   String get accountTypeOther => 'अन्य';
 
   @override

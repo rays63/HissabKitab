@@ -2791,6 +2791,12 @@ abstract class AppLocalizations {
   /// **'Savings'**
   String get accountTypeSavings;
 
+  /// No description provided for @accountTypeInvestment.
+  ///
+  /// In en, this message translates to:
+  /// **'Investment'**
+  String get accountTypeInvestment;
+
   /// No description provided for @accountTypeOther.
   ///
   /// In en, this message translates to:

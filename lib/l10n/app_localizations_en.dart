@@ -1722,6 +1722,9 @@ class AppLocalizationsEn extends AppLocalizations {
   String get accountTypeSavings => 'Savings';
 
   @override
+  String get accountTypeInvestment => 'Investment';
+
+  @override
   String get accountTypeOther => 'Other';
 
   @override

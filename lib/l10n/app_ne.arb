@@ -448,6 +448,7 @@
   "accountTypeCard": "कार्ड",
   "accountTypeLoan": "ऋण",
   "accountTypeSavings": "बचत",
+  "accountTypeInvestment": "लगानी",
   "accountTypeOther": "अन्य",
   "accountSetType": "प्रकार तोक्नुहोस्",
   "accountTypePrompt": "खाताहरू समूहमा राख्न प्रकार तोक्नुहोस्",

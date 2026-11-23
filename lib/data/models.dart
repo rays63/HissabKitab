@@ -28,6 +28,7 @@ enum AccountType {
   card,
   loan,
   savings,
+  investment,
   other;
 
   bool get isLiability => this == card || this == loan;
