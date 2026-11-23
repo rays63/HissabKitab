@@ -1,4 +1,5 @@
 import 'package:flutter_test/flutter_test.dart';
+import 'package:paisa_flow/data/category_rules.dart';
 import 'package:paisa_flow/data/description_cleaner.dart';
 import 'package:paisa_flow/data/import_parser.dart';
 import 'package:paisa_flow/data/models.dart';
@@ -119,6 +120,81 @@ Closing Balance : 1026.66
       expect(
         cleanDescription('FBS:IBFT:1450000000:5376:NARBNPKA:SITA KC'),
         'Fonepay · Sita KC',
+      );
+    });
+  });
+
+  group('Sanima and Siddhartha', () {
+    test('Sanima is told apart from Nabil by the footer', () {
+      const shared =
+          "Electronic Account Statement\nAccount Holder's\nS.N\nWithdraw";
+      expect(ImportParser.detectSource(shared), ImportParser.sanima);
+      expect(
+        ImportParser.detectSource(
+          '$shared\nFor a certified statement, visit your nearest Nabil branch.',
+        ),
+        ImportParser.nabil,
+      );
+    });
+
+    test('Sanima interbank credits name the sending bank', () {
+      expect(cleanDescription('PCBLNPKA-77165887:'), 'IBFT · Prabhu Bank');
+      expect(
+        cleanDescription('RenewMBanking/015015'),
+        'Mobile banking renewal',
+      );
+    });
+
+    test("Siddhartha's sideways layout is recognised", () {
+      expect(
+        ImportParser.detectSource(
+          'A C C O U N T  S T A T E M E N T\nT r a n s a c t i o n  D a t e\n'
+          'W i t h d r a w\nA c c r u e d  I n t e r e s t\nS . N',
+        ),
+        ImportParser.siddhartha,
+      );
+    });
+
+    test('Siddhartha transfer codes become readable titles', () {
+      expect(
+        cleanDescription(
+          'Fund Trf to A/C PAYABLE IBFT (IN-light,CTZNNPKA;0 FUN',
+        ),
+        'IBFT · Citizens Bank · light',
+      );
+      // Truncated before the destination: the leftover is only a reference.
+      expect(
+        cleanDescription(
+          'Fund Trf to A/C PAYABLE IBFT (IN-46433298SmZP,Mob FUN',
+        ),
+        'IBFT transfer',
+      );
+      expect(
+        cleanDescription(
+          'Fund Trf to NABIL BANK LTD (ESEW-9800000000,23887 FUN',
+        ),
+        'eSewa load',
+      );
+      expect(
+        cleanDescription('cIPS Fund Trf Charge FEE ofFT/SBLIPS02cIPS/ANISH'),
+        'connectIPS fee',
+      );
+      expect(
+        cleanDescription(
+          'cIPS Fund Trf frm IPS E-PAYMENT I-FUN IPS/SBLIPS02cIPS/RAYMOND',
+        ),
+        'IPS · Raymond',
+      );
+      expect(
+        cleanDescription('SCBN /Raymond Maha/MOB_SIDBL_XP-'),
+        'Mobile banking · Raymond Maha',
+      );
+    });
+
+    test('a bank fee is categorised as such', () {
+      expect(
+        suggestCategory('connectIPS fee', TransactionType.cashOut),
+        'Bank fees',
       );
     });
   });

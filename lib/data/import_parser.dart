@@ -233,6 +233,8 @@ class ImportParser {
   static const globalIme = 'Global IME Bank';
   static const nmb = 'NMB Bank';
   static const khalti = 'Khalti';
+  static const sanima = 'Sanima Bank';
+  static const siddhartha = 'Siddhartha Bank';
 
   /// Which bank or wallet a statement came from, recognised by its layout
   /// (the bank's name is rarely in the text, and transaction remarks often
@@ -245,7 +247,9 @@ class ImportParser {
     }
     if (has('electronic account statement')) {
       if (has("account holder's") && has('withdraw') && has('s.n')) {
-        return nabil;
+        // Nabil and Sanima use the same template; only Nabil adds a footer
+        // pointing at its branches.
+        return has('nabil') ? nabil : sanima;
       }
       if (has('account name:') && has('debit') && has('credit')) {
         return nicAsia;
@@ -259,6 +263,16 @@ class ImportParser {
     }
     if (has('transaction id') && has('amount(-) rs') && has('amount(+) rs')) {
       return khalti;
+    }
+    // Siddhartha's PDF is laid out sideways, so every letter comes out
+    // spaced; match on the squeezed text.
+    final squeezed = lower.replaceAll(' ', '');
+    if (squeezed.contains('accountstatement') &&
+        squeezed.contains('transactiondate') &&
+        squeezed.contains('withdraw') &&
+        squeezed.contains('accruedinterest') &&
+        squeezed.contains('s.n')) {
+      return siddhartha;
     }
     if (has('account type') && has('ledger balance') && has('withdrawal')) {
       return standardChartered;

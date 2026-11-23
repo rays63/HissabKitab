@@ -31,6 +31,11 @@ const categoryRules = [
     'topup',
   ], type: TransactionType.cashOut),
   CategoryRule('Dividend', ['dividend'], type: TransactionType.cashIn),
+  CategoryRule('Bank fees', [
+    'fee',
+    'charge',
+    'charges',
+  ], type: TransactionType.cashOut),
   CategoryRule('Cash withdrawal', [
     'ATM',
     'CWDR',

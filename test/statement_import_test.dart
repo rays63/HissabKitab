@@ -200,9 +200,12 @@ void main() {
   group('payment mode from source', () {
     String expectedSource(String name) {
       if (name.startsWith('Nic/')) return ImportParser.nicAsia;
-      if (name.startsWith('Nabil/') || name.startsWith('Statements-')) {
-        return ImportParser.nabil;
+      if (name.startsWith('Nabil/')) return ImportParser.nabil;
+      // Sanima uses Nabil's statement template; these are Sanima's.
+      if (name.startsWith('Statements-') || name.startsWith('17954509')) {
+        return ImportParser.sanima;
       }
+      if (name.startsWith('17954510')) return ImportParser.siddhartha;
       if (name.startsWith('Standart')) return ImportParser.standardChartered;
       if (name.startsWith('eSewa')) return ImportParser.esewa;
       if (name.startsWith('Gbime')) return ImportParser.globalIme;
@@ -507,11 +510,27 @@ void main() {
 
   test('unknown statement layouts keep an empty payment mode', () {
     expect(ImportParser.detectSource('Date Description Debit Credit'), isNull);
+    // Nabil and Sanima share this template; only Nabil names itself in the
+    // footer.
     expect(
       ImportParser.detectSource(
         "Electronic Account Statement\nAccount Holder's\nS.N\nWithdraw",
       ),
+      ImportParser.sanima,
+    );
+    expect(
+      ImportParser.detectSource(
+        "Electronic Account Statement\nAccount Holder's\nS.N\nWithdraw\n"
+        'For a certified statement, please visit your nearest Nabil branch.',
+      ),
       ImportParser.nabil,
+    );
+    expect(
+      ImportParser.detectSource(
+        'A C C O U N T  S T A T E M E N T\nT r a n s a c t i o n  D a t e\n'
+        'W i t h d r a w\nA c c r u e d  I n t e r e s t\nS . N',
+      ),
+      ImportParser.siddhartha,
     );
     expect(
       ImportParser.detectSource(
