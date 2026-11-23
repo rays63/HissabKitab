@@ -203,9 +203,7 @@ void main() {
       if (name.startsWith('Nabil/') || name.startsWith('Statements-')) {
         return ImportParser.nabil;
       }
-      if (name.startsWith('Standart') || name.startsWith('SCpassword')) {
-        return ImportParser.standardChartered;
-      }
+      if (name.startsWith('Standart')) return ImportParser.standardChartered;
       if (name.startsWith('eSewa')) return ImportParser.esewa;
       if (name.startsWith('Gbime')) return ImportParser.globalIme;
       if (name.startsWith('statement-')) return ImportParser.nmb;
