@@ -1701,6 +1701,63 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekdaysTwo => 'Su,Mo,Tu,We,Th,Fr,Sa';
 
   @override
+  String get valueChartValue => 'Value';
+
+  @override
+  String valueChartSemantics(String paidIn, String value) {
+    return 'Paid in $paidIn, now worth $value';
+  }
+
+  @override
+  String get valueUpdateTitle => 'Update value';
+
+  @override
+  String valueUpdateBody(String account) {
+    return 'What is $account worth today? Take the figure from your fund\'s statement or app.';
+  }
+
+  @override
+  String get valueUpdateNowLabel => 'Value today';
+
+  @override
+  String valueUpdateChange(String change, String before) {
+    return 'Records $change · was $before';
+  }
+
+  @override
+  String valueUpdateNoChange(String before) {
+    return 'Worth $before now — enter today\'s figure to record the change.';
+  }
+
+  @override
+  String get valueUpdateErrEmpty => 'Enter what the account is worth today.';
+
+  @override
+  String get valueUpdateSaved => 'Value updated';
+
+  @override
+  String get valueUpdateRowTitle => 'Value update';
+
+  @override
+  String valueUpdateRowSub(String value) {
+    return 'Now $value · not income or spending';
+  }
+
+  @override
+  String get valueUpdatePaidIn => 'Paid in';
+
+  @override
+  String get valueUpdateNoGain => 'No value yet';
+
+  @override
+  String valueUpdateStale(int days) {
+    return 'Last updated $days days ago';
+  }
+
+  @override
+  String get valueUpdateAction => 'Update value';
+
+  @override
   String get accountTypeLabel => 'Account type';
 
   @override
@@ -2922,7 +2979,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chartsRule =>
-      'One currency per chart. Transfers and opening balances are left out.';
+      'One currency per chart. Transfers, opening balances and value updates are left out.';
 
   @override
   String flowTitle(String month) {
@@ -3204,7 +3261,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetRule =>
-      'One currency per budget, never converted. Transfers and opening balances never count. No notifications.';
+      'One currency per budget, never converted. Transfers, opening balances and value updates never count. No notifications.';
 
   @override
   String budgetNoAccountsTitle(String currency) {

@@ -1689,6 +1689,63 @@ class AppLocalizationsNe extends AppLocalizations {
   String get weekdaysTwo => 'आइ,सोम,मंगल,बुध,बिही,शुक्र,शनि';
 
   @override
+  String get valueChartValue => 'मूल्य';
+
+  @override
+  String valueChartSemantics(String paidIn, String value) {
+    return '$paidIn हालेको, अहिले $value';
+  }
+
+  @override
+  String get valueUpdateTitle => 'मूल्य अद्यावधिक';
+
+  @override
+  String valueUpdateBody(String account) {
+    return '$account को आजको मूल्य कति छ? आफ्नो फन्डको विवरण वा एपबाट हेर्नुहोस्।';
+  }
+
+  @override
+  String get valueUpdateNowLabel => 'आजको मूल्य';
+
+  @override
+  String valueUpdateChange(String change, String before) {
+    return '$change लेखिन्छ · पहिले $before';
+  }
+
+  @override
+  String valueUpdateNoChange(String before) {
+    return 'अहिले $before छ — आजको मूल्य हाल्नुहोस्।';
+  }
+
+  @override
+  String get valueUpdateErrEmpty => 'आजको मूल्य हाल्नुहोस्।';
+
+  @override
+  String get valueUpdateSaved => 'मूल्य अद्यावधिक भयो';
+
+  @override
+  String get valueUpdateRowTitle => 'मूल्य अद्यावधिक';
+
+  @override
+  String valueUpdateRowSub(String value) {
+    return 'अहिले $value · आम्दानी वा खर्च होइन';
+  }
+
+  @override
+  String get valueUpdatePaidIn => 'जम्मा हालेको';
+
+  @override
+  String get valueUpdateNoGain => 'मूल्य अझै छैन';
+
+  @override
+  String valueUpdateStale(int days) {
+    return '$days दिनअघि अद्यावधिक';
+  }
+
+  @override
+  String get valueUpdateAction => 'मूल्य अद्यावधिक';
+
+  @override
   String get accountTypeLabel => 'खाताको प्रकार';
 
   @override
@@ -2858,7 +2915,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get chartsRule =>
-      'हरेक चार्टमा एउटै मुद्रा। ट्रान्सफर र सुरुको मौज्दात गनिँदैनन्।';
+      'हरेक चार्टमा एउटै मुद्रा। ट्रान्सफर, सुरुको मौज्दात र मूल्य अद्यावधिक गनिँदैनन्।';
 
   @override
   String flowTitle(String month) {
@@ -3128,7 +3185,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get budgetRule =>
-      'हरेक बजेट एउटै मुद्रामा, रूपान्तरण हुँदैन। ट्रान्सफर र सुरुको मौज्दात गनिँदैन। सूचना पठाइँदैन।';
+      'हरेक बजेट एउटै मुद्रामा, रूपान्तरण हुँदैन। ट्रान्सफर, सुरुको मौज्दात र मूल्य अद्यावधिक गनिँदैन। सूचना पठाइँदैन।';
 
   @override
   String budgetNoAccountsTitle(String currency) {

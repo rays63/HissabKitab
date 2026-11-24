@@ -476,6 +476,120 @@ class AppStore extends ChangeNotifier {
       .where((transaction) => transaction.bookId == bookId)
       .fold(0, (total, transaction) => total + transaction.signedAmount);
 
+  /// What has actually gone into an investment account: every entry except
+  /// the value updates. Opening balance and manual top-ups count, so a
+  /// SIP's gain is measured against everything the user put in.
+  double paidInFor(String bookId) => transactions
+      .where((e) => e.bookId == bookId && !e.valueUpdate)
+      .fold(0, (total, e) => total + e.signedAmount);
+
+  /// Gain (positive) or loss since the money went in, or null until the
+  /// first value update — before that there is nothing to compare against.
+  double? gainFor(String bookId) {
+    final updates = transactions.where(
+      (e) => e.bookId == bookId && e.valueUpdate,
+    );
+    if (updates.isEmpty) return null;
+    return updates.fold<double>(0, (total, e) => total + e.signedAmount);
+  }
+
+  /// When this account's value was last typed in, or null if never.
+  DateTime? lastValueUpdate(String bookId) {
+    DateTime? latest;
+    for (final e in transactions) {
+      if (e.bookId != bookId || !e.valueUpdate) continue;
+      if (latest == null || e.occurredAt.isAfter(latest)) latest = e.occurredAt;
+    }
+    return latest;
+  }
+
+  /// Days since the last value update, or null when the account has one
+  /// from the last 30 days (or has never had one).
+  int? staleValueDays(String bookId, {DateTime? now}) {
+    final last = lastValueUpdate(bookId);
+    if (last == null) return null;
+    final today = DateUtils.dateOnly(now ?? DateTime.now());
+    final days = today.difference(DateUtils.dateOnly(last)).inDays;
+    return days >= 30 ? days : null;
+  }
+
+  /// Records what [bookId] is worth on [when]: the difference from its value
+  /// at that moment is saved as a neutral value-update entry. Does nothing
+  /// when the value hasn't changed.
+  Future<void> recordValueUpdate({
+    required String bookId,
+    required double value,
+    DateTime? when,
+  }) async {
+    final at = when ?? DateTime.now();
+    // Value at that date, so a back-dated update lands on the right figure.
+    final before = transactions
+        .where((e) => e.bookId == bookId && !e.occurredAt.isAfter(at))
+        .fold(0.0, (total, e) => total + e.signedAmount);
+    final change = roundMoney(value - before);
+    if (change == 0) return;
+    final now = DateTime.now();
+    final entry = LedgerTransaction(
+      id: newId('txn'),
+      bookId: bookId,
+      title: 'Value update',
+      amount: change.abs(),
+      type: change > 0 ? TransactionType.cashIn : TransactionType.cashOut,
+      occurredAt: at,
+      createdAt: now,
+      updatedAt: now,
+      category: 'Value update',
+      paymentMode: '',
+      notes: '',
+      goalId: null,
+      runningBalance: 0,
+      externalReference: '',
+      statementBalance: null,
+      sequence: 0,
+      importSource: '',
+      valueUpdate: true,
+    );
+    transactions.add(entry);
+    _addLog(entry.id, 'created', 'Value updated', code: 'valueUpdated');
+    _touchBook(bookId);
+    _recalculateAll();
+    await _commit();
+  }
+
+  /// Month-end paid-in and value for an investment account, oldest first,
+  /// from its first entry to this month. Empty when it has no entries.
+  List<(DateTime, double, double)> valueHistory(
+    String bookId, {
+    DateTime? now,
+  }) {
+    final mine = transactions.where((e) => e.bookId == bookId).toList();
+    if (mine.isEmpty) return const [];
+    var first = mine.first.occurredAt;
+    for (final e in mine) {
+      if (e.occurredAt.isBefore(first)) first = e.occurredAt;
+    }
+    final today = now ?? DateTime.now();
+    final out = <(DateTime, double, double)>[];
+    var month = DateTime(first.year, first.month);
+    final end = DateTime(today.year, today.month);
+    // A long-running account would crowd the chart, so show the last 2 years.
+    if (end.difference(month).inDays > 730) {
+      month = DateTime(end.year - 2, end.month);
+    }
+    while (!month.isAfter(end)) {
+      final cutoff = DateTime(month.year, month.month + 1);
+      var paid = 0.0, value = 0.0;
+      for (final e in mine) {
+        if (!e.occurredAt.isBefore(cutoff)) continue;
+        value += e.signedAmount;
+        if (!e.valueUpdate) paid += e.signedAmount;
+      }
+      out.add((month, paid, value));
+      month = cutoff;
+    }
+    return out;
+  }
+
   int entryCount(String bookId) =>
       transactions.where((transaction) => transaction.bookId == bookId).length;
 

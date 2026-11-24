@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'package:intl/intl.dart' show DateFormat;
+
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
@@ -797,4 +799,158 @@ class _BarsPainter extends CustomPainter {
   @override
   bool shouldRepaint(_BarsPainter old) =>
       old.months != months || old.color != color;
+}
+
+/// Paid-in against value for an investment account, month by month. Paid-in
+/// is a dashed step line (it only moves when money goes in); value is solid,
+/// green where it is above paid-in and red below.
+class ValueChart extends StatelessWidget {
+  const ValueChart({
+    super.key,
+    required this.points,
+    required this.currency,
+    required this.semanticLabel,
+  });
+
+  /// Month, paid in by then, value then — oldest first.
+  final List<(DateTime, double, double)> points;
+  final String currency;
+  final String semanticLabel;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pf;
+    return Semantics(
+      label: semanticLabel,
+      excludeSemantics: true,
+      child: SizedBox(
+        height: 170,
+        width: double.infinity,
+        child: CustomPaint(
+          painter: _ValuePainter(
+            points: points,
+            currency: currency,
+            paidIn: c.mute,
+            up: c.cashIn,
+            down: c.cashOut,
+            grid: c.line,
+            text: c.sub,
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _ValuePainter extends CustomPainter {
+  _ValuePainter({
+    required this.points,
+    required this.currency,
+    required this.paidIn,
+    required this.up,
+    required this.down,
+    required this.grid,
+    required this.text,
+  });
+
+  final List<(DateTime, double, double)> points;
+  final String currency;
+  final Color paidIn;
+  final Color up;
+  final Color down;
+  final Color grid;
+  final Color text;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    if (points.isEmpty) return;
+    const left = 44.0, bottom = 20.0, top = 8.0, right = 8.0;
+    final highest = points.map((p) => max(p.$2, p.$3)).reduce(max);
+    final peak = highest <= 0 ? 1.0 : highest * 1.1;
+    final w = size.width - left - right;
+    final h = size.height - top - bottom;
+    double x(int i) =>
+        left + (points.length == 1 ? w / 2 : i / (points.length - 1) * w);
+    double y(double v) => top + h * (1 - v / peak);
+
+    void label(String s, Offset at, {TextAlign align = TextAlign.left}) {
+      final p = TextPainter(
+        text: TextSpan(
+          text: s,
+          style: pfText(9.5, weight: w700, color: text),
+        ),
+        textDirection: TextDirection.ltr,
+      )..layout();
+      final dx = switch (align) {
+        TextAlign.right => at.dx - p.width,
+        TextAlign.center => at.dx - p.width / 2,
+        _ => at.dx,
+      };
+      p.paint(canvas, Offset(dx, at.dy - p.height / 2));
+    }
+
+    final gridPaint = Paint()
+      ..color = grid
+      ..strokeWidth = 1;
+    for (var i = 0; i <= 2; i++) {
+      final v = peak / 1.1 * i / 2;
+      canvas.drawLine(
+        Offset(left, y(v)),
+        Offset(size.width - right, y(v)),
+        gridPaint,
+      );
+      label(
+        chartMoney(v, currency),
+        Offset(left - 6, y(v)),
+        align: TextAlign.right,
+      );
+    }
+    // First and last month, so the span is readable without crowding.
+    for (final i in {0, points.length - 1}) {
+      label(
+        DateFormat('MMM').format(points[i].$1),
+        Offset(x(i), size.height - 8),
+        align: i == 0 ? TextAlign.left : TextAlign.right,
+      );
+    }
+
+    Path pathOf(double Function((DateTime, double, double)) pick) {
+      final p = Path();
+      for (var i = 0; i < points.length; i++) {
+        final at = Offset(x(i), y(pick(points[i])));
+        i == 0 ? p.moveTo(at.dx, at.dy) : p.lineTo(at.dx, at.dy);
+      }
+      return p;
+    }
+
+    final dashPaint = Paint()
+      ..color = paidIn
+      ..strokeWidth = 2
+      ..style = PaintingStyle.stroke;
+    for (final metric in pathOf((p) => p.$2).computeMetrics()) {
+      var d = 0.0;
+      while (d < metric.length) {
+        canvas.drawPath(metric.extractPath(d, d + 5), dashPaint);
+        d += 9;
+      }
+    }
+
+    final ahead = points.last.$3 >= points.last.$2;
+    canvas.drawPath(
+      pathOf((p) => p.$3),
+      Paint()
+        ..color = ahead ? up : down
+        ..strokeWidth = 3
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round,
+    );
+    canvas.drawCircle(
+      Offset(x(points.length - 1), y(points.last.$3)),
+      4,
+      Paint()..color = ahead ? up : down,
+    );
+  }
+
+  @override
+  bool shouldRepaint(_ValuePainter old) => old.points != points;
 }

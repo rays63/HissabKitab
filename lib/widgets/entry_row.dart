@@ -41,21 +41,39 @@ class EntryRow extends StatelessWidget {
     final c = context.pf;
     final isIn = entry.type == TransactionType.cashIn;
     final transfer = entry.isTransferLeg;
-    final color = transfer ? c.blue : c.amount(isIn);
+    // A value update is a market move, so it is drawn in neutral ink: green
+    // or red would read as money coming in or going out.
+    final value = entry.valueUpdate;
+    final color = value
+        ? c.ink
+        : transfer
+        ? c.blue
+        : c.amount(isIn);
     final title = transfer
         ? transferTitle(context, AppScope.read(context), entry.transferId!)
+        : value
+        ? context.l10n.valueUpdateRowTitle
         : entry.title;
     final meta =
         subtitle ??
-        [
-          transfer ? context.l10n.transfer : entry.categoryLabel,
-          transfer ? entry.notes : entry.paymentMode,
-        ].where((part) => part.trim().isNotEmpty).join(' · ');
+        (value
+            ? context.l10n.valueUpdateRowSub(
+                money(
+                  AppScope.read(context).balanceFor(entry.bookId),
+                  currency,
+                ),
+              )
+            : [
+                transfer ? context.l10n.transfer : entry.categoryLabel,
+                transfer ? entry.notes : entry.paymentMode,
+              ].where((part) => part.trim().isNotEmpty).join(' · '));
     return Semantics(
       button: true,
       label: context.l10n.entrySemantics(
         title,
-        transfer
+        value
+            ? context.l10n.valueUpdateRowTitle
+            : transfer
             ? context.l10n.transfer
             : isIn
             ? context.l10n.cashIn
@@ -73,10 +91,16 @@ class EntryRow extends StatelessWidget {
               return Row(
                 children: [
                   PfIconTile(
-                    icon: transfer
+                    icon: value
+                        ? LucideIcons.chartLine
+                        : transfer
                         ? LucideIcons.arrowLeftRight
                         : entryIcon(entry.category),
-                    background: transfer ? c.blueSoft : c.amountSoft(isIn),
+                    background: value
+                        ? c.card2
+                        : transfer
+                        ? c.blueSoft
+                        : c.amountSoft(isIn),
                     foreground: color,
                   ),
                   const SizedBox(width: 12),

@@ -2749,6 +2749,96 @@ abstract class AppLocalizations {
   /// **'Su,Mo,Tu,We,Th,Fr,Sa'**
   String get weekdaysTwo;
 
+  /// No description provided for @valueChartValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value'**
+  String get valueChartValue;
+
+  /// No description provided for @valueChartSemantics.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in {paidIn}, now worth {value}'**
+  String valueChartSemantics(String paidIn, String value);
+
+  /// No description provided for @valueUpdateTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Update value'**
+  String get valueUpdateTitle;
+
+  /// No description provided for @valueUpdateBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What is {account} worth today? Take the figure from your fund\'s statement or app.'**
+  String valueUpdateBody(String account);
+
+  /// No description provided for @valueUpdateNowLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Value today'**
+  String get valueUpdateNowLabel;
+
+  /// No description provided for @valueUpdateChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Records {change} · was {before}'**
+  String valueUpdateChange(String change, String before);
+
+  /// No description provided for @valueUpdateNoChange.
+  ///
+  /// In en, this message translates to:
+  /// **'Worth {before} now — enter today\'s figure to record the change.'**
+  String valueUpdateNoChange(String before);
+
+  /// No description provided for @valueUpdateErrEmpty.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter what the account is worth today.'**
+  String get valueUpdateErrEmpty;
+
+  /// No description provided for @valueUpdateSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Value updated'**
+  String get valueUpdateSaved;
+
+  /// No description provided for @valueUpdateRowTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Value update'**
+  String get valueUpdateRowTitle;
+
+  /// No description provided for @valueUpdateRowSub.
+  ///
+  /// In en, this message translates to:
+  /// **'Now {value} · not income or spending'**
+  String valueUpdateRowSub(String value);
+
+  /// No description provided for @valueUpdatePaidIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in'**
+  String get valueUpdatePaidIn;
+
+  /// No description provided for @valueUpdateNoGain.
+  ///
+  /// In en, this message translates to:
+  /// **'No value yet'**
+  String get valueUpdateNoGain;
+
+  /// No description provided for @valueUpdateStale.
+  ///
+  /// In en, this message translates to:
+  /// **'Last updated {days} days ago'**
+  String valueUpdateStale(int days);
+
+  /// No description provided for @valueUpdateAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Update value'**
+  String get valueUpdateAction;
+
   /// No description provided for @accountTypeLabel.
   ///
   /// In en, this message translates to:
@@ -4660,7 +4750,7 @@ abstract class AppLocalizations {
   /// No description provided for @chartsRule.
   ///
   /// In en, this message translates to:
-  /// **'One currency per chart. Transfers and opening balances are left out.'**
+  /// **'One currency per chart. Transfers, opening balances and value updates are left out.'**
   String get chartsRule;
 
   /// No description provided for @flowTitle.
@@ -5074,7 +5164,7 @@ abstract class AppLocalizations {
   /// No description provided for @budgetRule.
   ///
   /// In en, this message translates to:
-  /// **'One currency per budget, never converted. Transfers and opening balances never count. No notifications.'**
+  /// **'One currency per budget, never converted. Transfers, opening balances and value updates never count. No notifications.'**
   String get budgetRule;
 
   /// No description provided for @budgetNoAccountsTitle.

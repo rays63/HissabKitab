@@ -308,6 +308,9 @@ class Insights {
     for (final entry in entries) {
       final date = entry.occurredAt;
       if (date.year != month.year || date.month != month.month) continue;
+      // A value update is a market move, not activity: Insights ignores it
+      // everywhere, including the calendar.
+      if (entry.valueUpdate) continue;
       (byDay[date.day] ??= []).add(entry);
       // Net flow keeps opening balances (they move the balance) but not
       // transfers, which only shift money between the user's accounts.

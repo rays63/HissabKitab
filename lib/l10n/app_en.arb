@@ -1340,6 +1340,69 @@
     }
   },
   "weekdaysTwo": "Su,Mo,Tu,We,Th,Fr,Sa",
+  "valueChartValue": "Value",
+  "valueChartSemantics": "Paid in {paidIn}, now worth {value}",
+  "@valueChartSemantics": {
+    "placeholders": {
+      "paidIn": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUpdateTitle": "Update value",
+  "valueUpdateBody": "What is {account} worth today? Take the figure from your fund's statement or app.",
+  "@valueUpdateBody": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUpdateNowLabel": "Value today",
+  "valueUpdateChange": "Records {change} · was {before}",
+  "@valueUpdateChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUpdateNoChange": "Worth {before} now — enter today's figure to record the change.",
+  "@valueUpdateNoChange": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUpdateErrEmpty": "Enter what the account is worth today.",
+  "valueUpdateSaved": "Value updated",
+  "valueUpdateRowTitle": "Value update",
+  "valueUpdateRowSub": "Now {value} · not income or spending",
+  "@valueUpdateRowSub": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUpdatePaidIn": "Paid in",
+  "valueUpdateNoGain": "No value yet",
+  "valueUpdateStale": "Last updated {days} days ago",
+  "@valueUpdateStale": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "valueUpdateAction": "Update value",
   "accountTypeLabel": "Account type",
   "accountTypeCash": "Cash",
   "accountTypeBank": "Bank",
@@ -2185,7 +2248,7 @@
   "chartPace": "Pace",
   "chartShowList": "Show as a list",
   "chartShowChart": "Show as a chart",
-  "chartsRule": "One currency per chart. Transfers and opening balances are left out.",
+  "chartsRule": "One currency per chart. Transfers, opening balances and value updates are left out.",
   "flowTitle": "{month} flow",
   "@flowTitle": {
     "placeholders": {
@@ -2488,7 +2551,7 @@
       }
     }
   },
-  "budgetRule": "One currency per budget, never converted. Transfers and opening balances never count. No notifications.",
+  "budgetRule": "One currency per budget, never converted. Transfers, opening balances and value updates never count. No notifications.",
   "budgetNoAccountsTitle": "No {currency} accounts",
   "@budgetNoAccountsTitle": {
     "placeholders": {
