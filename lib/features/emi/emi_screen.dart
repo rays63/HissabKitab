@@ -7,53 +7,13 @@ import '../../core/amount_input.dart';
 import '../../core/format.dart';
 import '../../data/app_store.dart';
 import '../../data/models.dart';
+import '../../data/plans.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/account_type.dart';
 import '../../widgets/option_sheet.dart';
 import '../../widgets/pf.dart';
 
-/// Monthly instalment (EMI) on a reducing balance: [principal] over
-/// [months] at [yearlyRate] percent a year.
-double emiFor(double principal, double yearlyRate, int months) {
-  if (months <= 0) return 0;
-  final i = yearlyRate / 1200;
-  if (i == 0) return principal / months;
-  final f = pow(1 + i, months);
-  return principal * i * f / (f - 1);
-}
-
-/// One month of a repayment schedule.
-typedef EmiMonth = ({
-  int month,
-  double principal,
-  double interest,
-  double balance,
-});
-
-List<EmiMonth> emiSchedule(double principal, double yearlyRate, int months) {
-  final emi = emiFor(principal, yearlyRate, months);
-  final i = yearlyRate / 1200;
-  var balance = principal;
-  return [
-    for (var m = 1; m <= months; m++)
-      () {
-        final interest = balance * i;
-        // The last payment clears what rounding left over.
-        final paid = m == months ? balance : emi - interest;
-        balance = max(0, balance - paid);
-        return (
-          month: m,
-          principal: paid,
-          interest: interest,
-          balance: balance,
-        );
-      }(),
-  ];
-}
-
-/// EMI calculator for a Loan account; can set the EMI up as a monthly
-/// transfer the user confirms each time.
 class EmiScreen extends StatefulWidget {
   const EmiScreen({super.key, required this.loanId});
 

@@ -10,6 +10,7 @@ import 'package:intl/intl.dart';
 import '../core/format.dart';
 import 'description_cleaner.dart' show genericImportTitles;
 import 'models.dart';
+import 'plans.dart';
 import 'split.dart';
 
 class AppScope extends InheritedNotifier<AppStore> {
@@ -80,6 +81,9 @@ class AppStore extends ChangeNotifier {
 
   /// Second-level names under each category (Food → Lunch, Groceries…).
   final Map<String, List<String>> subcategories = {};
+
+  /// Scheduled commitments: a loan EMI, an RD, a SIP, an FD or similar.
+  final List<Plan> plans = [];
 
   /// The day a money month begins (1–28), like a payday. Insights, budgets
   /// and the Home figures count a month from this day to the day before it
@@ -250,6 +254,9 @@ class AppStore extends ChangeNotifier {
       budgets
         ..clear()
         ..addAll(list('budgets').map(Budget.fromJson));
+      plans
+        ..clear()
+        ..addAll(list('plans').map(Plan.fromJson));
       subcategories
         ..clear()
         ..addAll({
@@ -324,6 +331,7 @@ class AppStore extends ChangeNotifier {
     'monthStartDay': monthStartDay,
     'reminderMinutes': ?reminderMinutes,
     'budgets': budgets.map((item) => item.toJson()).toList(),
+    'plans': plans.map((item) => item.toJson()).toList(),
     'profile': profile.toJson(),
     'defaultCurrency': defaultCurrency,
     'onboarded': onboarded,
@@ -588,6 +596,100 @@ class AppStore extends ChangeNotifier {
       month = cutoff;
     }
     return out;
+  }
+
+  /// The plan on an account, if it has one.
+  Plan? planFor(String bookId) =>
+      plans.where((p) => p.bookId == bookId).firstOrNull;
+
+  Future<void> savePlan(Plan plan) async {
+    final index = plans.indexWhere((p) => p.id == plan.id);
+    if (index == -1) {
+      plans.add(plan);
+    } else {
+      plans[index] = plan;
+    }
+    await _commit();
+  }
+
+  /// Stops the plan's payments without losing its history.
+  Future<void> setPlanPaused(String planId, bool paused) async {
+    final index = plans.indexWhere((p) => p.id == planId);
+    if (index == -1) return;
+    plans[index] = plans[index].copyWith(paused: paused);
+    await _commit();
+  }
+
+  /// Closes a plan: paid off, matured, or stopped by the user. Its monthly
+  /// payment stops too.
+  Future<void> endPlan(String planId, {DateTime? at}) async {
+    final index = plans.indexWhere((p) => p.id == planId);
+    if (index == -1) return;
+    final plan = plans[index];
+    if (plan.recurringId != null) {
+      recurring.removeWhere((r) => r.id == plan.recurringId);
+    }
+    plans[index] = plan.copyWith(
+      endedAt: at ?? DateTime.now(),
+      clearRecurring: true,
+    );
+    await _commit();
+  }
+
+  Future<void> deletePlan(String planId) async {
+    final plan = plans.where((p) => p.id == planId).firstOrNull;
+    if (plan == null) return;
+    if (plan.recurringId != null) {
+      recurring.removeWhere((r) => r.id == plan.recurringId);
+    }
+    plans.removeWhere((p) => p.id == planId);
+    await _commit();
+  }
+
+  /// How a plan is going: payments made, how many were due by now, and how
+  /// many months are left. Payments are the transfers (or cash in) that
+  /// reached the account since the plan started, so a manual payment counts
+  /// just as much as a confirmed repeating one.
+  ({int paid, int due, int skipped, int? left}) planProgress(
+    Plan plan, {
+    DateTime? now,
+  }) {
+    final today = now ?? DateTime.now();
+    final paid = transactions
+        .where(
+          (e) =>
+              e.bookId == plan.bookId &&
+              !e.valueUpdate &&
+              !e.isOpeningBalance &&
+              e.type == TransactionType.cashIn &&
+              !e.occurredAt.isBefore(plan.startDate),
+        )
+        .length;
+    // Whole months from the start up to today.
+    var due =
+        (today.year - plan.startDate.year) * 12 +
+        today.month -
+        plan.startDate.month +
+        (today.day >= plan.startDate.day ? 1 : 0);
+    if (due < 0) due = 0;
+    if (plan.months > 0 && due > plan.months) due = plan.months;
+    return (
+      paid: paid,
+      due: due,
+      skipped: due > paid ? due - paid : 0,
+      left: plan.months > 0 ? (plan.months - paid).clamp(0, plan.months) : null,
+    );
+  }
+
+  /// What the plan should be worth at the end: the bank's figure when the
+  /// user typed one, otherwise the app's estimate. Null for a SIP or a
+  /// plan with no term.
+  double? planMaturity(Plan plan) {
+    if (plan.maturityOverride != null) return plan.maturityOverride;
+    if (!plan.kind.hasMaturity || plan.months <= 0) return null;
+    return plan.kind == PlanKind.fixedDeposit
+        ? fdMaturity(plan.amount, plan.rate, plan.months)
+        : rdMaturity(plan.amount, plan.rate, plan.months);
   }
 
   int entryCount(String bookId) =>
@@ -1197,6 +1299,7 @@ class AppStore extends ChangeNotifier {
     addMissing(templates, other.templates, (t) => t.id);
     addMissing(recurring, other.recurring, (r) => r.id);
     addMissing(budgets, other.budgets, (b) => b.id);
+    addMissing(plans, other.plans, (p) => p.id);
     for (final MapEntry(:key, :value) in other.subcategories.entries) {
       final into = subcategories[key] ??= [];
       for (final name in value) {
