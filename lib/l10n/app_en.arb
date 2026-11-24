@@ -1340,6 +1340,117 @@
     }
   },
   "weekdaysTwo": "Su,Mo,Tu,We,Th,Fr,Sa",
+  "planKindLoan": "Loan EMI",
+  "planKindRd": "Recurring deposit",
+  "planKindSip": "SIP",
+  "planKindFd": "Fixed deposit",
+  "planKindOther": "Other",
+  "planTitle": "Plan",
+  "planNew": "Add a plan",
+  "planEdit": "Edit plan",
+  "planAddBody": "Set up a monthly commitment so this account tracks itself.",
+  "planKindLabel": "What kind of plan?",
+  "planAmountMonthly": "Amount each month",
+  "planAmountLump": "Amount deposited",
+  "planAmountLoan": "Loan amount",
+  "planRate": "Interest rate",
+  "planRateHint": "Percent a year",
+  "planMonths": "For how long",
+  "planMonthsValue": "{count, plural, =1{1 month} other{{count} months}}",
+  "@planMonthsValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planStart": "First payment",
+  "planStartLump": "Deposited on",
+  "planFrom": "Paid from",
+  "planEmi": "Monthly instalment",
+  "planMaturityEst": "Est. maturity",
+  "planMaturityBank": "Bank's maturity figure",
+  "planMaturityOverride": "Bank's figure · optional",
+  "planMaturityNote": "An estimate, compounded quarterly. Enter your bank's figure to replace it.",
+  "planSipNote": "A SIP's return isn't promised, so there's nothing to project. Use Update value to record what it's worth.",
+  "planProgress": "{paid} of {total} paid",
+  "@planProgress": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "planProgressOpen": "{paid} paid",
+  "@planProgressOpen": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      }
+    }
+  },
+  "planSkipped": "{count, plural, =1{1 payment skipped} other{{count} payments skipped}}",
+  "@planSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planMatures": "Matures {date}",
+  "@planMatures": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planPayoff": "Paid off by {date}",
+  "@planPayoff": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planNextDue": "Next on {date}",
+  "@planNextDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planNoEnd": "No end date",
+  "planPaused": "Paused",
+  "planPausedNote": "Payments are stopped until you resume.",
+  "planResume": "Resume",
+  "planPause": "Pause",
+  "planEnd": "End plan",
+  "planEndedNote": "This plan has ended.",
+  "planPaidOff": "Paid off",
+  "planMatured": "Matured",
+  "planSaved": "Plan saved",
+  "planEnded": "Plan ended",
+  "planDeleted": "Plan removed",
+  "planDelete": "Remove plan",
+  "planEndConfirm": "End this plan? Its monthly payment stops. Entries already recorded stay.",
+  "planErrAmount": "Enter an amount greater than zero.",
+  "planErrMonths": "Enter how many months the plan runs.",
+  "planRemaining": "Still owed",
+  "planPaidIn": "Paid in so far",
+  "planMonthsLeft": "{count, plural, =1{1 month left} other{{count} months left}}",
+  "@planMonthsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planSchedule": "See the schedule",
   "valueChartValue": "Value",
   "valueChartSemantics": "Paid in {paidIn}, now worth {value}",
   "@valueChartSemantics": {

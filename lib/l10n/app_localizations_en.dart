@@ -1701,6 +1701,200 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekdaysTwo => 'Su,Mo,Tu,We,Th,Fr,Sa';
 
   @override
+  String get planKindLoan => 'Loan EMI';
+
+  @override
+  String get planKindRd => 'Recurring deposit';
+
+  @override
+  String get planKindSip => 'SIP';
+
+  @override
+  String get planKindFd => 'Fixed deposit';
+
+  @override
+  String get planKindOther => 'Other';
+
+  @override
+  String get planTitle => 'Plan';
+
+  @override
+  String get planNew => 'Add a plan';
+
+  @override
+  String get planEdit => 'Edit plan';
+
+  @override
+  String get planAddBody =>
+      'Set up a monthly commitment so this account tracks itself.';
+
+  @override
+  String get planKindLabel => 'What kind of plan?';
+
+  @override
+  String get planAmountMonthly => 'Amount each month';
+
+  @override
+  String get planAmountLump => 'Amount deposited';
+
+  @override
+  String get planAmountLoan => 'Loan amount';
+
+  @override
+  String get planRate => 'Interest rate';
+
+  @override
+  String get planRateHint => 'Percent a year';
+
+  @override
+  String get planMonths => 'For how long';
+
+  @override
+  String planMonthsValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planStart => 'First payment';
+
+  @override
+  String get planStartLump => 'Deposited on';
+
+  @override
+  String get planFrom => 'Paid from';
+
+  @override
+  String get planEmi => 'Monthly instalment';
+
+  @override
+  String get planMaturityEst => 'Est. maturity';
+
+  @override
+  String get planMaturityBank => 'Bank\'s maturity figure';
+
+  @override
+  String get planMaturityOverride => 'Bank\'s figure · optional';
+
+  @override
+  String get planMaturityNote =>
+      'An estimate, compounded quarterly. Enter your bank\'s figure to replace it.';
+
+  @override
+  String get planSipNote =>
+      'A SIP\'s return isn\'t promised, so there\'s nothing to project. Use Update value to record what it\'s worth.';
+
+  @override
+  String planProgress(int paid, int total) {
+    return '$paid of $total paid';
+  }
+
+  @override
+  String planProgressOpen(int paid) {
+    return '$paid paid';
+  }
+
+  @override
+  String planSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments skipped',
+      one: '1 payment skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planMatures(String date) {
+    return 'Matures $date';
+  }
+
+  @override
+  String planPayoff(String date) {
+    return 'Paid off by $date';
+  }
+
+  @override
+  String planNextDue(String date) {
+    return 'Next on $date';
+  }
+
+  @override
+  String get planNoEnd => 'No end date';
+
+  @override
+  String get planPaused => 'Paused';
+
+  @override
+  String get planPausedNote => 'Payments are stopped until you resume.';
+
+  @override
+  String get planResume => 'Resume';
+
+  @override
+  String get planPause => 'Pause';
+
+  @override
+  String get planEnd => 'End plan';
+
+  @override
+  String get planEndedNote => 'This plan has ended.';
+
+  @override
+  String get planPaidOff => 'Paid off';
+
+  @override
+  String get planMatured => 'Matured';
+
+  @override
+  String get planSaved => 'Plan saved';
+
+  @override
+  String get planEnded => 'Plan ended';
+
+  @override
+  String get planDeleted => 'Plan removed';
+
+  @override
+  String get planDelete => 'Remove plan';
+
+  @override
+  String get planEndConfirm =>
+      'End this plan? Its monthly payment stops. Entries already recorded stay.';
+
+  @override
+  String get planErrAmount => 'Enter an amount greater than zero.';
+
+  @override
+  String get planErrMonths => 'Enter how many months the plan runs.';
+
+  @override
+  String get planRemaining => 'Still owed';
+
+  @override
+  String get planPaidIn => 'Paid in so far';
+
+  @override
+  String planMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months left',
+      one: '1 month left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planSchedule => 'See the schedule';
+
+  @override
   String get valueChartValue => 'Value';
 
   @override

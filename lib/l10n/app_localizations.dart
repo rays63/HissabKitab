@@ -2749,6 +2749,318 @@ abstract class AppLocalizations {
   /// **'Su,Mo,Tu,We,Th,Fr,Sa'**
   String get weekdaysTwo;
 
+  /// No description provided for @planKindLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan EMI'**
+  String get planKindLoan;
+
+  /// No description provided for @planKindRd.
+  ///
+  /// In en, this message translates to:
+  /// **'Recurring deposit'**
+  String get planKindRd;
+
+  /// No description provided for @planKindSip.
+  ///
+  /// In en, this message translates to:
+  /// **'SIP'**
+  String get planKindSip;
+
+  /// No description provided for @planKindFd.
+  ///
+  /// In en, this message translates to:
+  /// **'Fixed deposit'**
+  String get planKindFd;
+
+  /// No description provided for @planKindOther.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get planKindOther;
+
+  /// No description provided for @planTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan'**
+  String get planTitle;
+
+  /// No description provided for @planNew.
+  ///
+  /// In en, this message translates to:
+  /// **'Add a plan'**
+  String get planNew;
+
+  /// No description provided for @planEdit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit plan'**
+  String get planEdit;
+
+  /// No description provided for @planAddBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Set up a monthly commitment so this account tracks itself.'**
+  String get planAddBody;
+
+  /// No description provided for @planKindLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'What kind of plan?'**
+  String get planKindLabel;
+
+  /// No description provided for @planAmountMonthly.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount each month'**
+  String get planAmountMonthly;
+
+  /// No description provided for @planAmountLump.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount deposited'**
+  String get planAmountLump;
+
+  /// No description provided for @planAmountLoan.
+  ///
+  /// In en, this message translates to:
+  /// **'Loan amount'**
+  String get planAmountLoan;
+
+  /// No description provided for @planRate.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest rate'**
+  String get planRate;
+
+  /// No description provided for @planRateHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Percent a year'**
+  String get planRateHint;
+
+  /// No description provided for @planMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'For how long'**
+  String get planMonths;
+
+  /// No description provided for @planMonthsValue.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month} other{{count} months}}'**
+  String planMonthsValue(int count);
+
+  /// No description provided for @planStart.
+  ///
+  /// In en, this message translates to:
+  /// **'First payment'**
+  String get planStart;
+
+  /// No description provided for @planStartLump.
+  ///
+  /// In en, this message translates to:
+  /// **'Deposited on'**
+  String get planStartLump;
+
+  /// No description provided for @planFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid from'**
+  String get planFrom;
+
+  /// No description provided for @planEmi.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly instalment'**
+  String get planEmi;
+
+  /// No description provided for @planMaturityEst.
+  ///
+  /// In en, this message translates to:
+  /// **'Est. maturity'**
+  String get planMaturityEst;
+
+  /// No description provided for @planMaturityBank.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank\'s maturity figure'**
+  String get planMaturityBank;
+
+  /// No description provided for @planMaturityOverride.
+  ///
+  /// In en, this message translates to:
+  /// **'Bank\'s figure · optional'**
+  String get planMaturityOverride;
+
+  /// No description provided for @planMaturityNote.
+  ///
+  /// In en, this message translates to:
+  /// **'An estimate, compounded quarterly. Enter your bank\'s figure to replace it.'**
+  String get planMaturityNote;
+
+  /// No description provided for @planSipNote.
+  ///
+  /// In en, this message translates to:
+  /// **'A SIP\'s return isn\'t promised, so there\'s nothing to project. Use Update value to record what it\'s worth.'**
+  String get planSipNote;
+
+  /// No description provided for @planProgress.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} of {total} paid'**
+  String planProgress(int paid, int total);
+
+  /// No description provided for @planProgressOpen.
+  ///
+  /// In en, this message translates to:
+  /// **'{paid} paid'**
+  String planProgressOpen(int paid);
+
+  /// No description provided for @planSkipped.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 payment skipped} other{{count} payments skipped}}'**
+  String planSkipped(int count);
+
+  /// No description provided for @planMatures.
+  ///
+  /// In en, this message translates to:
+  /// **'Matures {date}'**
+  String planMatures(String date);
+
+  /// No description provided for @planPayoff.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off by {date}'**
+  String planPayoff(String date);
+
+  /// No description provided for @planNextDue.
+  ///
+  /// In en, this message translates to:
+  /// **'Next on {date}'**
+  String planNextDue(String date);
+
+  /// No description provided for @planNoEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'No end date'**
+  String get planNoEnd;
+
+  /// No description provided for @planPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'Paused'**
+  String get planPaused;
+
+  /// No description provided for @planPausedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Payments are stopped until you resume.'**
+  String get planPausedNote;
+
+  /// No description provided for @planResume.
+  ///
+  /// In en, this message translates to:
+  /// **'Resume'**
+  String get planResume;
+
+  /// No description provided for @planPause.
+  ///
+  /// In en, this message translates to:
+  /// **'Pause'**
+  String get planPause;
+
+  /// No description provided for @planEnd.
+  ///
+  /// In en, this message translates to:
+  /// **'End plan'**
+  String get planEnd;
+
+  /// No description provided for @planEndedNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan has ended.'**
+  String get planEndedNote;
+
+  /// No description provided for @planPaidOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off'**
+  String get planPaidOff;
+
+  /// No description provided for @planMatured.
+  ///
+  /// In en, this message translates to:
+  /// **'Matured'**
+  String get planMatured;
+
+  /// No description provided for @planSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan saved'**
+  String get planSaved;
+
+  /// No description provided for @planEnded.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan ended'**
+  String get planEnded;
+
+  /// No description provided for @planDeleted.
+  ///
+  /// In en, this message translates to:
+  /// **'Plan removed'**
+  String get planDeleted;
+
+  /// No description provided for @planDelete.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove plan'**
+  String get planDelete;
+
+  /// No description provided for @planEndConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'End this plan? Its monthly payment stops. Entries already recorded stay.'**
+  String get planEndConfirm;
+
+  /// No description provided for @planErrAmount.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter an amount greater than zero.'**
+  String get planErrAmount;
+
+  /// No description provided for @planErrMonths.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter how many months the plan runs.'**
+  String get planErrMonths;
+
+  /// No description provided for @planRemaining.
+  ///
+  /// In en, this message translates to:
+  /// **'Still owed'**
+  String get planRemaining;
+
+  /// No description provided for @planPaidIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid in so far'**
+  String get planPaidIn;
+
+  /// No description provided for @planMonthsLeft.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 month left} other{{count} months left}}'**
+  String planMonthsLeft(int count);
+
+  /// No description provided for @planSchedule.
+  ///
+  /// In en, this message translates to:
+  /// **'See the schedule'**
+  String get planSchedule;
+
   /// No description provided for @valueChartValue.
   ///
   /// In en, this message translates to:

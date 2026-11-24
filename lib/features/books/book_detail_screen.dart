@@ -11,6 +11,7 @@ import '../../widgets/category_icons.dart';
 import '../../widgets/entry_kind_toggle.dart';
 import '../emi/emi_screen.dart';
 import '../insights/charts.dart';
+import '../plans/plan_card.dart';
 import '../../widgets/entry_row.dart';
 import '../../widgets/option_sheet.dart';
 import '../../widgets/pf.dart';
@@ -281,12 +282,21 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     liability: book.isLiability,
                   ),
                   const SizedBox(height: 14),
-                  if (book.accountType == AccountType.loan) ...[
-                    _EmiEntry(bookId: book.id),
-                    const SizedBox(height: 14),
-                  ],
                   if (book.accountType == AccountType.investment) ...[
                     _ValueEntry(bookId: book.id),
+                    const SizedBox(height: 14),
+                  ],
+                  // Loans, savings and investments can run to a plan.
+                  if (const {
+                    AccountType.loan,
+                    AccountType.savings,
+                    AccountType.investment,
+                  }.contains(book.accountType)) ...[
+                    PlanCard(bookId: book.id),
+                    const SizedBox(height: 14),
+                  ],
+                  if (book.accountType == AccountType.loan) ...[
+                    _EmiEntry(bookId: book.id),
                     const SizedBox(height: 14),
                   ],
                   SingleChildScrollView(

@@ -1689,6 +1689,200 @@ class AppLocalizationsNe extends AppLocalizations {
   String get weekdaysTwo => 'आइ,सोम,मंगल,बुध,बिही,शुक्र,शनि';
 
   @override
+  String get planKindLoan => 'ऋण किस्ता';
+
+  @override
+  String get planKindRd => 'आवधिक बचत';
+
+  @override
+  String get planKindSip => 'SIP';
+
+  @override
+  String get planKindFd => 'मुद्दती निक्षेप';
+
+  @override
+  String get planKindOther => 'अन्य';
+
+  @override
+  String get planTitle => 'योजना';
+
+  @override
+  String get planNew => 'योजना थप्नुहोस्';
+
+  @override
+  String get planEdit => 'योजना सम्पादन';
+
+  @override
+  String get planAddBody =>
+      'मासिक प्रतिबद्धता राख्नुहोस्, यो खाता आफैं हिसाब राख्छ।';
+
+  @override
+  String get planKindLabel => 'कस्तो योजना?';
+
+  @override
+  String get planAmountMonthly => 'हरेक महिनाको रकम';
+
+  @override
+  String get planAmountLump => 'जम्मा गरेको रकम';
+
+  @override
+  String get planAmountLoan => 'ऋण रकम';
+
+  @override
+  String get planRate => 'ब्याजदर';
+
+  @override
+  String get planRateHint => 'वार्षिक प्रतिशत';
+
+  @override
+  String get planMonths => 'कति अवधि';
+
+  @override
+  String planMonthsValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count महिना',
+      one: '१ महिना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planStart => 'पहिलो भुक्तानी';
+
+  @override
+  String get planStartLump => 'जम्मा गरेको मिति';
+
+  @override
+  String get planFrom => 'कुन खाताबाट';
+
+  @override
+  String get planEmi => 'मासिक किस्ता';
+
+  @override
+  String get planMaturityEst => 'अनुमानित परिपक्वता';
+
+  @override
+  String get planMaturityBank => 'बैंकको परिपक्वता रकम';
+
+  @override
+  String get planMaturityOverride => 'बैंकको रकम · वैकल्पिक';
+
+  @override
+  String get planMaturityNote =>
+      'त्रैमासिक चक्रीय ब्याजमा आधारित अनुमान। बैंकको रकम हाले त्यही देखिन्छ।';
+
+  @override
+  String get planSipNote =>
+      'SIP को प्रतिफल निश्चित हुँदैन, त्यसैले अनुमान गरिँदैन। मूल्य अद्यावधिक प्रयोग गर्नुहोस्।';
+
+  @override
+  String planProgress(int paid, int total) {
+    return '$total मध्ये $paid तिरियो';
+  }
+
+  @override
+  String planProgressOpen(int paid) {
+    return '$paid तिरियो';
+  }
+
+  @override
+  String planSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भुक्तानी छुटे',
+      one: '१ भुक्तानी छुट्यो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planMatures(String date) {
+    return '$date मा परिपक्व';
+  }
+
+  @override
+  String planPayoff(String date) {
+    return '$date सम्ममा चुक्ता';
+  }
+
+  @override
+  String planNextDue(String date) {
+    return 'अर्को $date';
+  }
+
+  @override
+  String get planNoEnd => 'अन्त्य मिति छैन';
+
+  @override
+  String get planPaused => 'रोकिएको';
+
+  @override
+  String get planPausedNote => 'नचलाएसम्म भुक्तानी रोकिन्छ।';
+
+  @override
+  String get planResume => 'फेरि सुरु';
+
+  @override
+  String get planPause => 'रोक्नुहोस्';
+
+  @override
+  String get planEnd => 'योजना अन्त्य';
+
+  @override
+  String get planEndedNote => 'यो योजना सकियो।';
+
+  @override
+  String get planPaidOff => 'चुक्ता भयो';
+
+  @override
+  String get planMatured => 'परिपक्व भयो';
+
+  @override
+  String get planSaved => 'योजना सुरक्षित भयो';
+
+  @override
+  String get planEnded => 'योजना सकियो';
+
+  @override
+  String get planDeleted => 'योजना हटाइयो';
+
+  @override
+  String get planDelete => 'योजना हटाउनुहोस्';
+
+  @override
+  String get planEndConfirm =>
+      'यो योजना अन्त्य गर्ने? मासिक भुक्तानी रोकिन्छ। लेखिसकेका प्रविष्टि रहन्छन्।';
+
+  @override
+  String get planErrAmount => 'शून्यभन्दा बढी रकम हाल्नुहोस्।';
+
+  @override
+  String get planErrMonths => 'योजना कति महिना चल्छ हाल्नुहोस्।';
+
+  @override
+  String get planRemaining => 'तिर्न बाँकी';
+
+  @override
+  String get planPaidIn => 'अहिलेसम्म जम्मा';
+
+  @override
+  String planMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count महिना बाँकी',
+      one: '१ महिना बाँकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planSchedule => 'तालिका हेर्नुहोस्';
+
+  @override
   String get valueChartValue => 'मूल्य';
 
   @override

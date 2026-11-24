@@ -56,6 +56,8 @@ void main() {
           _account('nic', 'Personal', 'bank'),
           _account('sip', 'NIBL Sahabhagita', 'investment'),
           _account('nmb', 'NMB 50', 'investment'),
+          _account('rd', 'Sanima RD', 'savings'),
+          _account('loan', 'Scooter loan', 'loan'),
         ],
         'transactions': [
           _entry(
@@ -93,6 +95,29 @@ void main() {
             category: 'Value update',
             valueUpdate: true,
           ),
+          _entry('rd1', 'rd', 5000, '2026-09-05', title: 'RD instalment'),
+          _entry('rd2', 'rd', 5000, '2026-10-05', title: 'RD instalment'),
+        ],
+        'plans': [
+          {
+            'id': 'pl-rd',
+            'bookId': 'rd',
+            'kind': 'recurringDeposit',
+            'amount': 5000.0,
+            'rate': 8.0,
+            'months': 24,
+            'startDate': '2026-09-05T00:00:00.000',
+            'fromBookId': 'nic',
+          },
+          {
+            'id': 'pl-sip',
+            'bookId': 'sip',
+            'kind': 'sip',
+            'amount': 5000.0,
+            'months': 0,
+            'startDate': '2026-08-05T00:00:00.000',
+            'fromBookId': 'nic',
+          },
         ],
       }),
       'hissabkitab_theme_mode': _theme,
@@ -106,6 +131,20 @@ void main() {
     }
 
     Future<void> tap(Finder finder) async {
+      // A longer account list pushes targets off-screen; scroll to find it.
+      if (finder.evaluate().isEmpty) {
+        final page = find
+            .byWidgetPredicate(
+              (w) =>
+                  w is Scrollable &&
+                  axisDirectionToAxis(w.axisDirection) == Axis.vertical,
+            )
+            .hitTestable();
+        for (var i = 0; i < 12 && finder.evaluate().isEmpty; i++) {
+          await tester.drag(page.first, const Offset(0, -260));
+          await tester.pumpAndSettle();
+        }
+      }
       await tester.tap(finder.first);
       await tester.pumpAndSettle();
     }
@@ -134,5 +173,15 @@ void main() {
     await tester.pumpAndSettle();
     await tap(find.text('Insights').last);
     await shot('insights');
+
+    await tap(find.text('Accounts').last);
+    await tap(find.text('Sanima RD'));
+    await shot('plan_rd');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap(find.text('Scooter loan'));
+    await shot('plan_none');
+    await tap(find.text('Add a plan'));
+    await shot('plan_setup');
   });
 }
