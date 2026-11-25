@@ -2804,5 +2804,51 @@
   },
   "planMaturityDone": "Maturity recorded",
   "planPaidOffNote": "Paid off — nothing is owed on this loan.",
-  "planScheduleTitle": "Payment schedule"
+  "planScheduleTitle": "Payment schedule",
+  "cardCommitments": "Commitments",
+  "commitTitle": "Already committed each month",
+  "commitTotalLabel": "a month",
+  "commitShare": "{percent}% of {month}'s income",
+  "@commitShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "commitNoIncome": "No income recorded this month to measure it against.",
+  "commitHigh": "Over half of your income is already spoken for.",
+  "commitPaused": "{count, plural, =1{1 paused plan not counted} other{{count} paused plans not counted}}",
+  "commitMetaDay": "{kind} · day {day}",
+  "@commitMetaDay": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "commitMetaShare": "Monthly share of {amount}",
+  "@commitMetaShare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "commitNoneTitle": "Nothing committed yet",
+  "commitNoneBody": "Plans and repeating entries show here, so you can see what leaves each month before you spend it.",
+  "commitNoneAction": "See accounts",
+  "@commitPaused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

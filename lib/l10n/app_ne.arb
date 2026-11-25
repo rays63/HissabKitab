@@ -939,5 +939,17 @@
   "planMaturityInterest": "ब्याज {amount}",
   "planMaturityDone": "परिपक्वता दर्ता भयो",
   "planPaidOffNote": "चुक्ता भयो — यो ऋणमा केही बाँकी छैन।",
-  "planScheduleTitle": "भुक्तानी तालिका"
+  "planScheduleTitle": "भुक्तानी तालिका",
+  "cardCommitments": "प्रतिबद्धता",
+  "commitTitle": "हरेक महिना छुट्टिइसकेको",
+  "commitTotalLabel": "प्रति महिना",
+  "commitShare": "{month} को आम्दानीको {percent}%",
+  "commitNoIncome": "यो महिना तुलना गर्न आम्दानी दर्ता भएको छैन।",
+  "commitHigh": "तपाईंको आम्दानीको आधाभन्दा बढी अहिल्यै छुट्टिइसक्यो।",
+  "commitPaused": "{count, plural, =1{१ रोकिएको योजना गणना गरिएको छैन} other{{count} रोकिएका योजना गणना गरिएका छैनन्}}",
+  "commitMetaDay": "{kind} · {day} गते",
+  "commitMetaShare": "{amount} को मासिक हिस्सा",
+  "commitNoneTitle": "अहिलेसम्म केही छुट्टिएको छैन",
+  "commitNoneBody": "योजना र दोहोरिने प्रविष्टिहरू यहाँ देखिन्छन्, जसले खर्च गर्नुअघि हरेक महिना कति जान्छ भन्ने देखाउँछ।",
+  "commitNoneAction": "खाताहरू हेर्नुहोस्"
 }

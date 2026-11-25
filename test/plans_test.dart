@@ -280,6 +280,87 @@ void main() {
     });
   });
 
+  group('commitments', () {
+    test('counts running plans and leaves paused ones out', () async {
+      final store = await _store();
+      await store.savePlan(_plan());
+      await store.savePlan(
+        Plan(
+          id: 'pl2',
+          bookId: 'SIP',
+          kind: PlanKind.sip,
+          amount: 2000,
+          startDate: DateTime(2026, 9, 10),
+          fromBookId: 'NIC',
+        ),
+      );
+      var committed = store.commitments();
+      expect(committed.total, 7000);
+      expect(committed.items.first.monthly, 5000); // largest first
+      expect(committed.paused, 0);
+
+      await store.setPlanPaused('pl2', true);
+      committed = store.commitments();
+      expect(committed.total, 5000);
+      expect(committed.paused, 1);
+    });
+
+    test('a fixed deposit is not a monthly commitment', () async {
+      final store = await _store();
+      await store.savePlan(_plan(kind: PlanKind.fixedDeposit, amount: 100000));
+      expect(store.commitments().total, 0);
+    });
+
+    test('a loan commits its instalment, not the loan', () async {
+      final store = await _store();
+      await store.savePlan(
+        _plan(kind: PlanKind.loanEmi, amount: 180000, rate: 12, months: 24),
+      );
+      expect(store.commitments().total, closeTo(8473, 1));
+    });
+
+    test('a repeat counts as its share of a month', () async {
+      final store = await _store();
+      await store.addRecurring(
+        RecurringEntry(
+          id: '',
+          repeat: Repeat.yearly,
+          nextDue: DateTime(2027, 1, 1),
+          title: 'Insurance',
+          type: TransactionType.cashOut,
+          amount: 24000,
+          category: 'Health',
+          paymentMode: 'Bank transfer',
+          bookId: 'NIC',
+        ),
+      );
+      final committed = store.commitments();
+      expect(committed.total, 2000);
+      expect(committed.items.single.isShare, isTrue);
+      expect(committed.items.single.fullAmount, 24000);
+    });
+
+    test("a plan's own payment is not counted twice", () async {
+      final store = await _store();
+      await store.savePlan(_plan());
+      await store.createPlanPayment(
+        store.planFor('RD')!,
+        now: DateTime(2026, 11, 20),
+      );
+      final committed = store.commitments();
+      expect(committed.items.length, 1);
+      expect(committed.total, 5000);
+    });
+
+    test('only the accounts in view are counted', () async {
+      final store = await _store();
+      await store.savePlan(_plan());
+      expect(store.commitments(scope: {'SIP'}).total, 0);
+      // The paying account counts as being involved.
+      expect(store.commitments(scope: {'NIC'}).total, 5000);
+    });
+  });
+
   group('maturity and payoff', () {
     test('a deposit is mature once its term is up', () async {
       final store = await _store();

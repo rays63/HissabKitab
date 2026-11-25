@@ -777,6 +777,75 @@ class AppStore extends ChangeNotifier {
     await endPlan(plan.id, at: at);
   }
 
+  /// What is already committed each month, largest first: the plans that
+  /// are running and the repeats that leave on their own. Paused plans
+  /// are left out and counted separately — including them would overstate
+  /// what actually leaves. [scope] limits it to accounts the user is
+  /// looking at; null means all of them.
+  ({List<Commitment> items, double total, int paused}) commitments({
+    Set<String>? scope,
+  }) {
+    bool inScope(String? bookId) =>
+        scope == null || (bookId != null && scope.contains(bookId));
+    final items = <Commitment>[];
+    var paused = 0;
+    for (final plan in plans) {
+      if (plan.endedAt != null || !plan.kind.isMonthly) continue;
+      if (!inScope(plan.bookId) && !inScope(plan.fromBookId)) continue;
+      if (plan.paused) {
+        paused++;
+        continue;
+      }
+      items.add(
+        Commitment(
+          id: plan.id,
+          title: bookById(plan.bookId)?.name ?? '',
+          monthly: planPaymentAmount(plan),
+          bookId: plan.bookId,
+          plan: plan,
+          dayOfMonth: plan.dayOfMonth,
+        ),
+      );
+    }
+    final planPayments = {
+      for (final plan in plans)
+        if (plan.recurringId != null) plan.recurringId,
+    };
+    for (final repeat in recurring) {
+      if (planPayments.contains(repeat.id)) continue;
+      if (repeat.type == TransactionType.cashIn && !repeat.isTransfer) {
+        continue;
+      }
+      if (!inScope(repeat.bookId)) continue;
+      // Weekly and yearly repeats count as their share of a month.
+      final monthly = switch (repeat.repeat) {
+        Repeat.daily => repeat.amount * 30,
+        Repeat.weekly => repeat.amount * 52 / 12,
+        Repeat.monthly => repeat.amount,
+        Repeat.yearly => repeat.amount / 12,
+      };
+      items.add(
+        Commitment(
+          id: repeat.id,
+          title: repeat.title,
+          monthly: monthly,
+          bookId: repeat.bookId,
+          dayOfMonth: repeat.repeat == Repeat.monthly
+              ? repeat.anchorDay ?? repeat.nextDue.day
+              : null,
+          every: repeat.repeat,
+          fullAmount: repeat.amount,
+        ),
+      );
+    }
+    items.sort((a, b) => b.monthly.compareTo(a.monthly));
+    return (
+      items: items,
+      total: items.fold<double>(0, (sum, item) => sum + item.monthly),
+      paused: paused,
+    );
+  }
+
   /// Closes the plans that have finished on their own: a loan whose debt
   /// is clear. Deposits wait for the user to record what they matured at.
   Future<void> settlePlans({DateTime? now}) async {
@@ -1230,6 +1299,7 @@ class AppStore extends ChangeNotifier {
   static const insightsCards = [
     'charts',
     'boxes',
+    'commit',
     'places',
     'trends',
     'modes',

@@ -3543,4 +3543,56 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get planScheduleTitle => 'भुक्तानी तालिका';
+
+  @override
+  String get cardCommitments => 'प्रतिबद्धता';
+
+  @override
+  String get commitTitle => 'हरेक महिना छुट्टिइसकेको';
+
+  @override
+  String get commitTotalLabel => 'प्रति महिना';
+
+  @override
+  String commitShare(String percent, String month) {
+    return '$month को आम्दानीको $percent%';
+  }
+
+  @override
+  String get commitNoIncome => 'यो महिना तुलना गर्न आम्दानी दर्ता भएको छैन।';
+
+  @override
+  String get commitHigh =>
+      'तपाईंको आम्दानीको आधाभन्दा बढी अहिल्यै छुट्टिइसक्यो।';
+
+  @override
+  String commitPaused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रोकिएका योजना गणना गरिएका छैनन्',
+      one: '१ रोकिएको योजना गणना गरिएको छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commitMetaDay(String kind, String day) {
+    return '$kind · $day गते';
+  }
+
+  @override
+  String commitMetaShare(String amount) {
+    return '$amount को मासिक हिस्सा';
+  }
+
+  @override
+  String get commitNoneTitle => 'अहिलेसम्म केही छुट्टिएको छैन';
+
+  @override
+  String get commitNoneBody =>
+      'योजना र दोहोरिने प्रविष्टिहरू यहाँ देखिन्छन्, जसले खर्च गर्नुअघि हरेक महिना कति जान्छ भन्ने देखाउँछ।';
+
+  @override
+  String get commitNoneAction => 'खाताहरू हेर्नुहोस्';
 }

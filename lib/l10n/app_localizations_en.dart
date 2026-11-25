@@ -3634,4 +3634,56 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get planScheduleTitle => 'Payment schedule';
+
+  @override
+  String get cardCommitments => 'Commitments';
+
+  @override
+  String get commitTitle => 'Already committed each month';
+
+  @override
+  String get commitTotalLabel => 'a month';
+
+  @override
+  String commitShare(String percent, String month) {
+    return '$percent% of $month\'s income';
+  }
+
+  @override
+  String get commitNoIncome =>
+      'No income recorded this month to measure it against.';
+
+  @override
+  String get commitHigh => 'Over half of your income is already spoken for.';
+
+  @override
+  String commitPaused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paused plans not counted',
+      one: '1 paused plan not counted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commitMetaDay(String kind, String day) {
+    return '$kind · day $day';
+  }
+
+  @override
+  String commitMetaShare(String amount) {
+    return 'Monthly share of $amount';
+  }
+
+  @override
+  String get commitNoneTitle => 'Nothing committed yet';
+
+  @override
+  String get commitNoneBody =>
+      'Plans and repeating entries show here, so you can see what leaves each month before you spend it.';
+
+  @override
+  String get commitNoneAction => 'See accounts';
 }

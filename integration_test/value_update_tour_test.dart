@@ -214,6 +214,57 @@ void main() {
     await tap(find.text('Insights').last);
     await shot('insights');
 
+    // The commitments card sits further down the page.
+    final page = find
+        .byWidgetPredicate(
+          (w) =>
+              w is Scrollable &&
+              axisDirectionToAxis(w.axisDirection) == Axis.vertical,
+        )
+        .hitTestable();
+    Future<void> toCard() async {
+      for (var i = 0; i < 8; i++) {
+        await tester.drag(page.first, const Offset(0, -300));
+        await tester.pumpAndSettle();
+        if (find.text('Already committed each month').evaluate().isNotEmpty) {
+          return;
+        }
+      }
+    }
+
+    await toCard();
+    await shot('commitments');
+
+    // One account at a time: a different income to measure against.
+    Future<void> scopeTo(String account, String name) async {
+      // Back to the top first, so the scope chip is what gets tapped.
+      for (var i = 0; i < 8; i++) {
+        await tester.drag(page.first, const Offset(0, 300));
+        await tester.pumpAndSettle();
+      }
+      final chips = find
+          .byWidgetPredicate(
+            (w) =>
+                w is Scrollable &&
+                axisDirectionToAxis(w.axisDirection) == Axis.horizontal,
+          )
+          .hitTestable();
+      await tester.dragUntilVisible(
+        find.text(account).first,
+        chips.first,
+        const Offset(-200, 0),
+      );
+      await tester.pumpAndSettle();
+      await tester.tap(find.text(account).first);
+      await tester.pumpAndSettle();
+      await toCard();
+      await shot(name);
+    }
+
+    await scopeTo('NIBL Sahabhagita', 'commitments_high');
+    await scopeTo('Scooter loan', 'commitments_noincome');
+    await scopeTo('NMB 50', 'commitments_none');
+
     await tap(find.text('Accounts').last);
     await tap(find.text('Sanima RD'));
     await shot('plan_rd');

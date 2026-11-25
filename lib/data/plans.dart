@@ -1,5 +1,7 @@
 import 'dart:math';
 
+import 'models.dart' show Repeat;
+
 /// A scheduled monthly commitment on an account: a loan being repaid, a
 /// recurring deposit, a SIP, a fixed deposit or something else regular.
 enum PlanKind {
@@ -148,6 +150,41 @@ class Plan {
     endedAt: DateTime.tryParse(json['endedAt'] as String? ?? ''),
     maturityOverride: (json['maturityOverride'] as num?)?.toDouble(),
   );
+}
+
+/// One thing that leaves every month: a plan's instalment, or a repeat
+/// counted as its share of a month.
+class Commitment {
+  const Commitment({
+    required this.id,
+    required this.title,
+    required this.monthly,
+    this.bookId,
+    this.plan,
+    this.dayOfMonth,
+    this.every,
+    this.fullAmount,
+  });
+
+  final String id;
+  final String title;
+
+  /// What it works out to each month.
+  final double monthly;
+  final String? bookId;
+
+  /// Set when it comes from a plan rather than a plain repeat.
+  final Plan? plan;
+
+  /// The day of the month it falls on, when it has one.
+  final int? dayOfMonth;
+
+  /// How often the repeat runs, and what it charges each time — set only
+  /// when that isn't monthly, so the row can say it's a share.
+  final Repeat? every;
+  final double? fullAmount;
+
+  bool get isShare => every != null && every != Repeat.monthly;
 }
 
 /// Monthly instalment (EMI) on a reducing balance: [principal] over

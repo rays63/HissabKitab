@@ -5742,6 +5742,78 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Payment schedule'**
   String get planScheduleTitle;
+
+  /// No description provided for @cardCommitments.
+  ///
+  /// In en, this message translates to:
+  /// **'Commitments'**
+  String get cardCommitments;
+
+  /// No description provided for @commitTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Already committed each month'**
+  String get commitTitle;
+
+  /// No description provided for @commitTotalLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'a month'**
+  String get commitTotalLabel;
+
+  /// No description provided for @commitShare.
+  ///
+  /// In en, this message translates to:
+  /// **'{percent}% of {month}\'s income'**
+  String commitShare(String percent, String month);
+
+  /// No description provided for @commitNoIncome.
+  ///
+  /// In en, this message translates to:
+  /// **'No income recorded this month to measure it against.'**
+  String get commitNoIncome;
+
+  /// No description provided for @commitHigh.
+  ///
+  /// In en, this message translates to:
+  /// **'Over half of your income is already spoken for.'**
+  String get commitHigh;
+
+  /// No description provided for @commitPaused.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 paused plan not counted} other{{count} paused plans not counted}}'**
+  String commitPaused(int count);
+
+  /// No description provided for @commitMetaDay.
+  ///
+  /// In en, this message translates to:
+  /// **'{kind} · day {day}'**
+  String commitMetaDay(String kind, String day);
+
+  /// No description provided for @commitMetaShare.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly share of {amount}'**
+  String commitMetaShare(String amount);
+
+  /// No description provided for @commitNoneTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing committed yet'**
+  String get commitNoneTitle;
+
+  /// No description provided for @commitNoneBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Plans and repeating entries show here, so you can see what leaves each month before you spend it.'**
+  String get commitNoneBody;
+
+  /// No description provided for @commitNoneAction.
+  ///
+  /// In en, this message translates to:
+  /// **'See accounts'**
+  String get commitNoneAction;
 }
 
 class _AppLocalizationsDelegate
