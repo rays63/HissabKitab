@@ -3,7 +3,6 @@ import 'dart:convert';
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paisa_flow/data/plans.dart';
-import 'package:paisa_flow/features/emi/emi_screen.dart';
 import 'package:paisa_flow/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 

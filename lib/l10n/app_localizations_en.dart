@@ -2928,32 +2928,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsOff => 'Off';
 
   @override
-  String get emiTitle => 'EMI calculator';
-
-  @override
-  String get emiEntryBody => 'Work out the monthly payment and set a reminder';
-
-  @override
-  String get emiPrincipal => 'Loan amount (principal)';
-
-  @override
-  String get emiRate => 'Interest rate · per year';
-
-  @override
-  String get emiTenure => 'Tenure';
-
-  @override
   String get emiTotalInterest => 'Total interest';
 
   @override
   String get emiTotalPayable => 'Total payable';
-
-  @override
-  String get emiRepeat => 'Repeat as a monthly transfer';
-
-  @override
-  String get emiRepeatBody =>
-      'You’ll get a popup to confirm each EMI. Nothing is added on its own.';
 
   @override
   String get emiNote =>
@@ -3079,37 +3057,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String emiOutstanding(String loan, String amount) {
-    return '$loan · Outstanding $amount';
-  }
-
-  @override
-  String emiUseOutstanding(String amount) {
-    return 'Use outstanding $amount';
-  }
-
-  @override
-  String emiYears(int months) {
-    return 'years · $months months';
-  }
-
-  @override
-  String emiYearsChip(int years) {
-    String _temp0 = intl.Intl.pluralLogic(
-      years,
-      locale: localeName,
-      other: '$years yrs',
-      one: '1 yr',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String emiMonthly(int months) {
-    return 'Monthly EMI · $months months';
-  }
-
-  @override
   String get emiMonth => 'MONTH';
 
   @override
@@ -3120,35 +3067,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emiBalanceCol => 'BALANCE';
-
-  @override
-  String emiPayFrom(int day) {
-    return 'Pay from · day $day of each month';
-  }
-
-  @override
-  String emiSetUp(String amount) {
-    return 'Set up monthly EMI · $amount';
-  }
-
-  @override
-  String get emiDone => 'Done';
-
-  @override
-  String get emiSaved => 'EMI set up · you’ll confirm each one';
-
-  @override
-  String get emiErrAmount => 'Enter the loan amount';
-
-  @override
-  String get emiErrTenure => 'Enter a tenure of at least 1 month';
-
-  @override
-  String get emiErrRate => 'Enter a yearly rate between 0 and 60%';
-
-  @override
-  String get emiNoFrom =>
-      'Add a bank, cash or wallet account to pay the EMI from.';
 
   @override
   String get historyRepeated => 'Added from a repeating entry';
@@ -3663,4 +3581,57 @@ class AppLocalizationsEn extends AppLocalizations {
   String amountTooLarge(String max) {
     return 'Amounts can be up to $max.';
   }
+
+  @override
+  String get planPaymentCreate => 'Create monthly payment';
+
+  @override
+  String get planPaymentBody =>
+      'It waits in the due list each month. Nothing is recorded on its own.';
+
+  @override
+  String planPaymentNext(String date) {
+    return 'Next payment $date';
+  }
+
+  @override
+  String get planPaymentMade => 'Monthly payment created';
+
+  @override
+  String get planPaymentStop => 'Stop payment';
+
+  @override
+  String get planPaymentStopped => 'Monthly payment stopped';
+
+  @override
+  String get planPaymentNoFrom => 'Choose an account to pay from first.';
+
+  @override
+  String get planMatureNote => 'This plan has reached the end of its term.';
+
+  @override
+  String get planMatureRecord => 'Record maturity';
+
+  @override
+  String get planMaturityReceived => 'Amount received';
+
+  @override
+  String get planMaturityMove => 'Move it to';
+
+  @override
+  String get planMaturityStay => 'Leave it here';
+
+  @override
+  String planMaturityInterest(String amount) {
+    return 'Interest $amount';
+  }
+
+  @override
+  String get planMaturityDone => 'Maturity recorded';
+
+  @override
+  String get planPaidOffNote => 'Paid off — nothing is owed on this loan.';
+
+  @override
+  String get planScheduleTitle => 'Payment schedule';
 }

@@ -4711,36 +4711,6 @@ abstract class AppLocalizations {
   /// **'Off'**
   String get settingsOff;
 
-  /// No description provided for @emiTitle.
-  ///
-  /// In en, this message translates to:
-  /// **'EMI calculator'**
-  String get emiTitle;
-
-  /// No description provided for @emiEntryBody.
-  ///
-  /// In en, this message translates to:
-  /// **'Work out the monthly payment and set a reminder'**
-  String get emiEntryBody;
-
-  /// No description provided for @emiPrincipal.
-  ///
-  /// In en, this message translates to:
-  /// **'Loan amount (principal)'**
-  String get emiPrincipal;
-
-  /// No description provided for @emiRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Interest rate · per year'**
-  String get emiRate;
-
-  /// No description provided for @emiTenure.
-  ///
-  /// In en, this message translates to:
-  /// **'Tenure'**
-  String get emiTenure;
-
   /// No description provided for @emiTotalInterest.
   ///
   /// In en, this message translates to:
@@ -4752,18 +4722,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Total payable'**
   String get emiTotalPayable;
-
-  /// No description provided for @emiRepeat.
-  ///
-  /// In en, this message translates to:
-  /// **'Repeat as a monthly transfer'**
-  String get emiRepeat;
-
-  /// No description provided for @emiRepeatBody.
-  ///
-  /// In en, this message translates to:
-  /// **'You’ll get a popup to confirm each EMI. Nothing is added on its own.'**
-  String get emiRepeatBody;
 
   /// No description provided for @emiNote.
   ///
@@ -4915,36 +4873,6 @@ abstract class AppLocalizations {
   /// **'Add {title}'**
   String dueTick(String title);
 
-  /// No description provided for @emiOutstanding.
-  ///
-  /// In en, this message translates to:
-  /// **'{loan} · Outstanding {amount}'**
-  String emiOutstanding(String loan, String amount);
-
-  /// No description provided for @emiUseOutstanding.
-  ///
-  /// In en, this message translates to:
-  /// **'Use outstanding {amount}'**
-  String emiUseOutstanding(String amount);
-
-  /// No description provided for @emiYears.
-  ///
-  /// In en, this message translates to:
-  /// **'years · {months} months'**
-  String emiYears(int months);
-
-  /// No description provided for @emiYearsChip.
-  ///
-  /// In en, this message translates to:
-  /// **'{years, plural, =1{1 yr} other{{years} yrs}}'**
-  String emiYearsChip(int years);
-
-  /// No description provided for @emiMonthly.
-  ///
-  /// In en, this message translates to:
-  /// **'Monthly EMI · {months} months'**
-  String emiMonthly(int months);
-
   /// No description provided for @emiMonth.
   ///
   /// In en, this message translates to:
@@ -4968,54 +4896,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'BALANCE'**
   String get emiBalanceCol;
-
-  /// No description provided for @emiPayFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'Pay from · day {day} of each month'**
-  String emiPayFrom(int day);
-
-  /// No description provided for @emiSetUp.
-  ///
-  /// In en, this message translates to:
-  /// **'Set up monthly EMI · {amount}'**
-  String emiSetUp(String amount);
-
-  /// No description provided for @emiDone.
-  ///
-  /// In en, this message translates to:
-  /// **'Done'**
-  String get emiDone;
-
-  /// No description provided for @emiSaved.
-  ///
-  /// In en, this message translates to:
-  /// **'EMI set up · you’ll confirm each one'**
-  String get emiSaved;
-
-  /// No description provided for @emiErrAmount.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the loan amount'**
-  String get emiErrAmount;
-
-  /// No description provided for @emiErrTenure.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a tenure of at least 1 month'**
-  String get emiErrTenure;
-
-  /// No description provided for @emiErrRate.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter a yearly rate between 0 and 60%'**
-  String get emiErrRate;
-
-  /// No description provided for @emiNoFrom.
-  ///
-  /// In en, this message translates to:
-  /// **'Add a bank, cash or wallet account to pay the EMI from.'**
-  String get emiNoFrom;
 
   /// No description provided for @historyRepeated.
   ///
@@ -5766,6 +5646,102 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Amounts can be up to {max}.'**
   String amountTooLarge(String max);
+
+  /// No description provided for @planPaymentCreate.
+  ///
+  /// In en, this message translates to:
+  /// **'Create monthly payment'**
+  String get planPaymentCreate;
+
+  /// No description provided for @planPaymentBody.
+  ///
+  /// In en, this message translates to:
+  /// **'It waits in the due list each month. Nothing is recorded on its own.'**
+  String get planPaymentBody;
+
+  /// No description provided for @planPaymentNext.
+  ///
+  /// In en, this message translates to:
+  /// **'Next payment {date}'**
+  String planPaymentNext(String date);
+
+  /// No description provided for @planPaymentMade.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly payment created'**
+  String get planPaymentMade;
+
+  /// No description provided for @planPaymentStop.
+  ///
+  /// In en, this message translates to:
+  /// **'Stop payment'**
+  String get planPaymentStop;
+
+  /// No description provided for @planPaymentStopped.
+  ///
+  /// In en, this message translates to:
+  /// **'Monthly payment stopped'**
+  String get planPaymentStopped;
+
+  /// No description provided for @planPaymentNoFrom.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose an account to pay from first.'**
+  String get planPaymentNoFrom;
+
+  /// No description provided for @planMatureNote.
+  ///
+  /// In en, this message translates to:
+  /// **'This plan has reached the end of its term.'**
+  String get planMatureNote;
+
+  /// No description provided for @planMatureRecord.
+  ///
+  /// In en, this message translates to:
+  /// **'Record maturity'**
+  String get planMatureRecord;
+
+  /// No description provided for @planMaturityReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount received'**
+  String get planMaturityReceived;
+
+  /// No description provided for @planMaturityMove.
+  ///
+  /// In en, this message translates to:
+  /// **'Move it to'**
+  String get planMaturityMove;
+
+  /// No description provided for @planMaturityStay.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave it here'**
+  String get planMaturityStay;
+
+  /// No description provided for @planMaturityInterest.
+  ///
+  /// In en, this message translates to:
+  /// **'Interest {amount}'**
+  String planMaturityInterest(String amount);
+
+  /// No description provided for @planMaturityDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Maturity recorded'**
+  String get planMaturityDone;
+
+  /// No description provided for @planPaidOffNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Paid off — nothing is owed on this loan.'**
+  String get planPaidOffNote;
+
+  /// No description provided for @planScheduleTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment schedule'**
+  String get planScheduleTitle;
 }
 
 class _AppLocalizationsDelegate

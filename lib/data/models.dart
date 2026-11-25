@@ -459,20 +459,25 @@ class RecurringEntry {
     return out;
   }
 
-  RecurringEntry copyWith({DateTime? nextDue}) => RecurringEntry(
+  RecurringEntry copyWith({
+    DateTime? nextDue,
+    double? amount,
+    String? bookId,
+    int? anchorDay,
+  }) => RecurringEntry(
     id: id,
     repeat: repeat,
     nextDue: nextDue ?? this.nextDue,
     title: title,
     type: type,
-    amount: amount,
+    amount: amount ?? this.amount,
     category: category,
     paymentMode: paymentMode,
-    bookId: bookId,
+    bookId: bookId ?? this.bookId,
     toBookId: toBookId,
     notes: notes,
     tags: tags,
-    anchorDay: anchorDay,
+    anchorDay: anchorDay ?? this.anchorDay,
     subcategory: subcategory,
   );
 

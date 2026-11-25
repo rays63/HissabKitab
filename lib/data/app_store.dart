@@ -191,6 +191,7 @@ class AppStore extends ChangeNotifier {
     }
     _recalculateAll();
     isLoaded = true;
+    await settlePlans();
     notifyListeners();
   }
 
@@ -609,15 +610,192 @@ class AppStore extends ChangeNotifier {
     } else {
       plans[index] = plan;
     }
+    // An edited amount or date belongs to the monthly payment too.
+    final payment = planPayment(plan);
+    if (payment != null) {
+      final at = recurring.indexWhere((r) => r.id == payment.id);
+      recurring[at] = payment.copyWith(
+        amount: planPaymentAmount(plan),
+        anchorDay: plan.dayOfMonth,
+        bookId: plan.fromBookId ?? payment.bookId,
+        nextDue: planNextPayment(plan, payment.nextDue),
+      );
+    }
     await _commit();
   }
 
-  /// Stops the plan's payments without losing its history.
+  /// Stops the plan's payments without losing its history. Pausing takes
+  /// the monthly payment out of the due list; resuming puts it back.
   Future<void> setPlanPaused(String planId, bool paused) async {
     final index = plans.indexWhere((p) => p.id == planId);
     if (index == -1) return;
-    plans[index] = plans[index].copyWith(paused: paused);
+    final plan = plans[index];
+    if (paused) {
+      if (plan.recurringId != null) {
+        recurring.removeWhere((r) => r.id == plan.recurringId);
+      }
+      plans[index] = plan.copyWith(paused: true, clearRecurring: true);
+      await _commit();
+      return;
+    }
+    plans[index] = plan.copyWith(paused: false);
     await _commit();
+    await createPlanPayment(plans[index]);
+  }
+
+  /// What leaves the From account each month: the instalment for a loan,
+  /// the agreed amount for anything else.
+  double planPaymentAmount(Plan plan) => plan.kind == PlanKind.loanEmi
+      ? (emiFor(plan.amount, plan.rate, plan.months) * 100).roundToDouble() /
+            100
+      : plan.amount;
+
+  /// The repeating transfer that pays a plan, once one has been made.
+  RecurringEntry? planPayment(Plan plan) => plan.recurringId == null
+      ? null
+      : recurring.where((r) => r.id == plan.recurringId).firstOrNull;
+
+  /// The plan's payment date on or after [from], keeping to the day of the
+  /// month it started on and never falling before the start.
+  DateTime planNextPayment(Plan plan, DateTime from) {
+    final floor = plan.startDate.isAfter(from) ? plan.startDate : from;
+    var month = DateTime(floor.year, floor.month);
+    for (var i = 0; i < 3; i++) {
+      final last = DateTime(month.year, month.month + 1, 0).day;
+      final date = DateTime(
+        month.year,
+        month.month,
+        min(plan.dayOfMonth, last),
+        10,
+      );
+      if (!date.isBefore(DateTime(floor.year, floor.month, floor.day))) {
+        return date;
+      }
+      month = DateTime(month.year, month.month + 1);
+    }
+    return floor;
+  }
+
+  /// Sets up the monthly transfer that pays a plan. It waits in the due
+  /// list like any other repeat — nothing is recorded on its own.
+  Future<Plan?> createPlanPayment(Plan plan, {DateTime? now}) async {
+    if (!plan.kind.isMonthly || plan.fromBookId == null) return null;
+    if (!plan.isActive || planPayment(plan) != null) return null;
+    final book = bookById(plan.bookId);
+    if (book == null || bookById(plan.fromBookId!) == null) return null;
+    final saved = await addRecurring(
+      RecurringEntry(
+        id: '',
+        repeat: Repeat.monthly,
+        nextDue: planNextPayment(plan, now ?? DateTime.now()),
+        title: plan.kind == PlanKind.loanEmi
+            ? 'EMI · ${book.name}'
+            : '${book.name} · instalment',
+        type: TransactionType.cashOut,
+        amount: planPaymentAmount(plan),
+        category: 'Transfer',
+        paymentMode: '',
+        bookId: plan.fromBookId!,
+        toBookId: plan.bookId,
+        anchorDay: plan.dayOfMonth,
+      ),
+    );
+    final index = plans.indexWhere((p) => p.id == plan.id);
+    if (index == -1) return null;
+    plans[index] = plans[index].copyWith(recurringId: saved.id);
+    await _commit();
+    return plans[index];
+  }
+
+  /// Takes the monthly payment out of the due list, leaving the plan be.
+  Future<void> removePlanPayment(String planId) async {
+    final index = plans.indexWhere((p) => p.id == planId);
+    if (index == -1) return;
+    final plan = plans[index];
+    if (plan.recurringId == null) return;
+    recurring.removeWhere((r) => r.id == plan.recurringId);
+    plans[index] = plan.copyWith(clearRecurring: true);
+    await _commit();
+  }
+
+  /// Whether a deposit has reached the end of its term and is waiting for
+  /// the user to say what it matured at.
+  bool planIsMature(Plan plan, {DateTime? now}) {
+    final ends = plan.endsOn;
+    if (plan.endedAt != null || !plan.kind.hasMaturity || ends == null) {
+      return false;
+    }
+    return !(now ?? DateTime.now()).isBefore(ends);
+  }
+
+  /// Records what a deposit matured at: the interest lands in the account
+  /// so it holds [total], the money optionally moves on to another
+  /// account, and the plan ends.
+  Future<void> recordMaturity(
+    Plan plan, {
+    required double total,
+    String? toBookId,
+    DateTime? when,
+  }) async {
+    final at = when ?? DateTime.now();
+    final interest = total - balanceFor(plan.bookId);
+    if (interest.abs() >= 0.01) {
+      final now = DateTime.now();
+      final entry = LedgerTransaction(
+        id: newId('txn'),
+        bookId: plan.bookId,
+        title: 'Maturity interest',
+        amount: interest.abs(),
+        type: interest > 0 ? TransactionType.cashIn : TransactionType.cashOut,
+        occurredAt: at,
+        createdAt: now,
+        updatedAt: now,
+        category: 'Interest',
+        paymentMode: 'Bank transfer',
+        notes: '',
+        goalId: null,
+        runningBalance: 0,
+        externalReference: '',
+        statementBalance: null,
+        sequence: 0,
+        importSource: '',
+      );
+      transactions.add(entry);
+      _addLog(entry.id, 'created', 'Entry created', code: 'created');
+      _touchBook(plan.bookId);
+      _recalculateRunningBalance(plan.bookId);
+    }
+    if (toBookId != null && bookById(toBookId) != null && total > 0) {
+      await saveTransfer(
+        fromId: plan.bookId,
+        toId: toBookId,
+        amount: total,
+        when: at,
+        notes: 'Maturity',
+      );
+    }
+    await endPlan(plan.id, at: at);
+  }
+
+  /// Closes the plans that have finished on their own: a loan whose debt
+  /// is clear. Deposits wait for the user to record what they matured at.
+  Future<void> settlePlans({DateTime? now}) async {
+    final at = now ?? DateTime.now();
+    var changed = false;
+    for (var i = 0; i < plans.length; i++) {
+      final plan = plans[i];
+      if (plan.endedAt != null || plan.kind != PlanKind.loanEmi) continue;
+      // A loan is clear when nothing is owed, but only once it has been
+      // paid at least once — a fresh plan on an empty account hasn't.
+      if (balanceFor(plan.bookId) < -0.005) continue;
+      if (planProgress(plan, now: at).paid == 0) continue;
+      if (plan.recurringId != null) {
+        recurring.removeWhere((r) => r.id == plan.recurringId);
+      }
+      plans[i] = plan.copyWith(endedAt: at, clearRecurring: true);
+      changed = true;
+    }
+    if (changed) await _commit();
   }
 
   /// Closes a plan: paid off, matured, or stopped by the user. Its monthly
@@ -655,6 +833,22 @@ class AppStore extends ChangeNotifier {
     DateTime? now,
   }) {
     final today = now ?? DateTime.now();
+    // A fixed deposit is one lump sum, so its progress is time passing,
+    // not payments made.
+    if (plan.kind == PlanKind.fixedDeposit) {
+      var gone =
+          (today.year - plan.startDate.year) * 12 +
+          today.month -
+          plan.startDate.month +
+          (today.day >= plan.startDate.day ? 0 : -1);
+      gone = gone.clamp(0, plan.months > 0 ? plan.months : gone);
+      return (
+        paid: gone,
+        due: gone,
+        skipped: 0,
+        left: plan.months > 0 ? plan.months - gone : null,
+      );
+    }
     final paid = transactions
         .where(
           (e) =>
@@ -1574,6 +1768,8 @@ class AppStore extends ChangeNotifier {
       }
     }
     await _commit();
+    // A payment may have cleared a loan.
+    await settlePlans();
     return add.length;
   }
 

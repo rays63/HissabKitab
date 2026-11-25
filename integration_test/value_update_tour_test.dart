@@ -58,6 +58,7 @@ void main() {
           _account('nmb', 'NMB 50', 'investment'),
           _account('rd', 'Sanima RD', 'savings'),
           _account('loan', 'Scooter loan', 'loan'),
+          _account('fd', 'Global IME FD', 'savings'),
         ],
         'transactions': [
           _entry(
@@ -97,6 +98,26 @@ void main() {
           ),
           _entry('rd1', 'rd', 5000, '2026-09-05', title: 'RD instalment'),
           _entry('rd2', 'rd', 5000, '2026-10-05', title: 'RD instalment'),
+          // A fixed deposit whose year is up, waiting to be recorded.
+          _entry(
+            'fd1',
+            'fd',
+            100000,
+            '2025-11-05',
+            title: 'Fixed deposit',
+            category: 'Savings',
+          ),
+          // A loan with one instalment paid.
+          _entry(
+            'loan0',
+            'loan',
+            180000,
+            '2026-09-05',
+            title: 'Opening balance',
+            type: 'cashOut',
+            category: 'Opening balance',
+          ),
+          _entry('loan1', 'loan', 8473, '2026-10-05', title: 'EMI'),
         ],
         'plans': [
           {
@@ -116,6 +137,25 @@ void main() {
             'amount': 5000.0,
             'months': 0,
             'startDate': '2026-08-05T00:00:00.000',
+            'fromBookId': 'nic',
+          },
+          {
+            'id': 'pl-fd',
+            'bookId': 'fd',
+            'kind': 'fixedDeposit',
+            'amount': 100000.0,
+            'rate': 9.0,
+            'months': 12,
+            'startDate': '2025-11-05T00:00:00.000',
+          },
+          {
+            'id': 'pl-loan',
+            'bookId': 'loan',
+            'kind': 'loanEmi',
+            'amount': 180000.0,
+            'rate': 12.0,
+            'months': 24,
+            'startDate': '2026-09-05T00:00:00.000',
             'fromBookId': 'nic',
           },
         ],
@@ -177,9 +217,30 @@ void main() {
     await tap(find.text('Accounts').last);
     await tap(find.text('Sanima RD'));
     await shot('plan_rd');
+    await tap(find.text('Create monthly payment'));
+    await shot('plan_payment');
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap(find.text('Global IME FD'));
+    await shot('plan_mature');
+    await tap(find.text('Record maturity'));
+    await shot('plan_maturity_sheet');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
     await tester.pageBack();
     await tester.pumpAndSettle();
     await tap(find.text('Scooter loan'));
+    await shot('plan_loan');
+    await tap(find.text('See the schedule'));
+    await shot('plan_schedule');
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+
+    await tester.pageBack();
+    await tester.pumpAndSettle();
+    await tap(find.text('NMB 50'));
     await shot('plan_none');
     await tap(find.text('Add a plan'));
     await shot('plan_setup');

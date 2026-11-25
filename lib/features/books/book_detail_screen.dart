@@ -9,7 +9,6 @@ import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/category_icons.dart';
 import '../../widgets/entry_kind_toggle.dart';
-import '../emi/emi_screen.dart';
 import '../insights/charts.dart';
 import '../plans/plan_card.dart';
 import '../../widgets/entry_row.dart';
@@ -293,10 +292,6 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     AccountType.investment,
                   }.contains(book.accountType)) ...[
                     PlanCard(bookId: book.id),
-                    const SizedBox(height: 14),
-                  ],
-                  if (book.accountType == AccountType.loan) ...[
-                    _EmiEntry(bookId: book.id),
                     const SizedBox(height: 14),
                   ],
                   SingleChildScrollView(
@@ -837,57 +832,6 @@ class _ChartKey extends StatelessWidget {
           style: pfText(11.5, weight: w800, color: c.sub),
         ),
       ],
-    );
-  }
-}
-
-class _EmiEntry extends StatelessWidget {
-  const _EmiEntry({required this.bookId});
-
-  final String bookId;
-
-  @override
-  Widget build(BuildContext context) {
-    final c = context.pf;
-    final l = context.l10n;
-    return Material(
-      color: c.card,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => EmiScreen(loanId: bookId))),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
-            children: [
-              PfIconTile(
-                icon: LucideIcons.calculator,
-                background: c.goldSoft,
-                foreground: c.gold,
-                size: 40,
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(l.emiTitle, style: pfText(15, weight: w900)),
-                    Text(
-                      l.emiEntryBody,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: pfText(12.5, weight: w700, color: c.sub),
-                    ),
-                  ],
-                ),
-              ),
-              Icon(LucideIcons.chevronRight, color: c.mute),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }

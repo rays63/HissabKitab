@@ -9,6 +9,8 @@ import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/pf.dart';
 import 'plan_edit_screen.dart';
+import 'plan_maturity_sheet.dart';
+import 'plan_schedule_screen.dart';
 
 /// The plan on a loan, savings or investment account: how it is going and
 /// what it ends at. Shows an invitation to add one when there is none.
@@ -89,6 +91,8 @@ class _PlanDetails extends StatelessWidget {
         : plan.paused
         ? c.mute
         : c.cashIn;
+    final mature = store.planIsMature(plan);
+    final payment = store.planPayment(plan);
     final share = plan.months > 0
         ? (progress.paid / plan.months).clamp(0.0, 1.0)
         : null;
@@ -115,7 +119,10 @@ class _PlanDetails extends StatelessWidget {
                       style: pfText(15, weight: w900),
                     ),
                     Text(
-                      plan.kind == PlanKind.fixedDeposit
+                      // The loan amount and a lump sum aren't monthly
+                      // figures; everything else is.
+                      plan.kind == PlanKind.fixedDeposit ||
+                              plan.kind == PlanKind.loanEmi
                           ? money(plan.amount, currency)
                           : '${money(plan.amount, currency)} · '
                                 '${l.repeatMonthly.toLowerCase()}',
@@ -153,11 +160,18 @@ class _PlanDetails extends StatelessWidget {
               children: [
                 Expanded(
                   child: Text(
-                    l.planProgress(progress.paid, plan.months),
+                    // A lump sum has no instalments to count down.
+                    plan.kind == PlanKind.fixedDeposit
+                        ? (progress.left ?? 0) > 0
+                              ? l.planMonthsLeft(progress.left!)
+                              : l.planMatured
+                        : l.planProgress(progress.paid, plan.months),
                     style: pfText(12.5, weight: w900),
                   ),
                 ),
                 Text(switch (plan.kind) {
+                  // Once the term is up, the date speaks for itself.
+                  _ when mature => DateFormat('d MMM y').format(plan.endsOn!),
                   PlanKind.loanEmi => l.planPayoff(
                     DateFormat('MMM y').format(plan.endsOn!),
                   ),
@@ -218,14 +232,104 @@ class _PlanDetails extends StatelessWidget {
                 ),
               ],
             ),
+            const SizedBox(height: 10),
+            PfSmallButton(
+              label: l.planSchedule,
+              icon: LucideIcons.listOrdered,
+              background: c.card2,
+              foreground: c.ink,
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => PlanScheduleScreen(planId: plan.id),
+                ),
+              ),
+            ),
           ],
           if (ended) ...[
             const SizedBox(height: 10),
             Text(
-              l.planEndedNote,
+              plan.kind == PlanKind.loanEmi
+                  ? l.planPaidOffNote
+                  : l.planEndedNote,
               style: pfText(12.5, weight: w700, color: c.gold),
             ),
           ] else ...[
+            if (mature) ...[
+              const SizedBox(height: 12),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 14,
+                  vertical: 12,
+                ),
+                decoration: BoxDecoration(
+                  color: c.goldSoft,
+                  borderRadius: BorderRadius.circular(16),
+                ),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      l.planMatureNote,
+                      style: pfText(12.5, weight: w700, color: c.sub),
+                    ),
+                    const SizedBox(height: 10),
+                    PfSmallButton(
+                      label: l.planMatureRecord,
+                      icon: LucideIcons.badgeCheck,
+                      background: c.gold,
+                      foreground: Colors.white,
+                      onPressed: () => showPlanMaturitySheet(context, plan),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            // The monthly payment: made on the user's say-so, and it only
+            // ever waits in the due list.
+            if (!mature && plan.kind.isMonthly && !plan.paused) ...[
+              const SizedBox(height: 10),
+              if (payment == null) ...[
+                Text(
+                  l.planPaymentBody,
+                  style: pfText(12.5, weight: w700, color: c.sub),
+                ),
+                const SizedBox(height: 8),
+                PfSmallButton(
+                  label: l.planPaymentCreate,
+                  icon: LucideIcons.calendarPlus,
+                  background: c.card2,
+                  foreground: c.ink,
+                  onPressed: () => _createPayment(context),
+                ),
+              ] else
+                Row(
+                  children: [
+                    Icon(LucideIcons.calendarClock, size: 16, color: c.sub),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l.planPaymentNext(
+                          DateFormat('d MMM').format(payment.nextDue),
+                        ),
+                        style: pfText(12.5, weight: w800, color: c.sub),
+                      ),
+                    ),
+                    PfSmallButton(
+                      label: l.planPaymentStop,
+                      height: 34,
+                      fontSize: 12.5,
+                      background: c.card2,
+                      foreground: c.sub,
+                      onPressed: () async {
+                        await store.removePlanPayment(plan.id);
+                        if (context.mounted) {
+                          showPfToast(context, l.planPaymentStopped);
+                        }
+                      },
+                    ),
+                  ],
+                ),
+            ],
             if (plan.paused) ...[
               const SizedBox(height: 8),
               Text(
@@ -257,6 +361,16 @@ class _PlanDetails extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _createPayment(BuildContext context) async {
+    final l = context.l10n;
+    if (plan.fromBookId == null) {
+      showPfToast(context, l.planPaymentNoFrom);
+      return;
+    }
+    await store.createPlanPayment(plan);
+    if (context.mounted) showPfToast(context, l.planPaymentMade);
   }
 
   Future<void> _confirmEnd(BuildContext context) async {

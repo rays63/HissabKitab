@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paisa_flow/data/app_store.dart';
+import 'package:paisa_flow/data/models.dart';
 import 'package:paisa_flow/data/plans.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -127,6 +128,18 @@ void main() {
       expect(progress.skipped, 0);
     });
 
+    test('a fixed deposit counts time, not instalments', () async {
+      final store = await _store();
+      final fd = _plan(kind: PlanKind.fixedDeposit, amount: 100000, months: 12);
+      // Six months in: half way, and nothing can be skipped.
+      final half = store.planProgress(fd, now: DateTime(2027, 3, 5));
+      expect(half.paid, 6);
+      expect(half.skipped, 0);
+      expect(half.left, 6);
+      // It never runs past its term.
+      expect(store.planProgress(fd, now: DateTime(2030, 1, 1)).left, 0);
+    });
+
     test('a plan with no end has no months left', () async {
       final store = await _store();
       final progress = store.planProgress(
@@ -186,6 +199,170 @@ void main() {
       await store.savePlan(_plan());
       await store.deletePlan('pl1');
       expect(store.planFor('RD'), isNull);
+    });
+  });
+
+  group('the monthly payment', () {
+    test('is a transfer that waits in the due list', () async {
+      final store = await _store();
+      await store.savePlan(_plan());
+      await store.createPlanPayment(
+        store.planFor('RD')!,
+        now: DateTime(2026, 11, 20),
+      );
+      final plan = store.planFor('RD')!;
+      final payment = store.planPayment(plan)!;
+      expect(plan.recurringId, payment.id);
+      expect(payment.bookId, 'NIC');
+      expect(payment.toBookId, 'RD');
+      expect(payment.amount, 5000);
+      expect(payment.anchorDay, 5);
+      // The 5th of November has gone, so the next one is in December.
+      expect(payment.nextDue.month, 12);
+      expect(payment.nextDue.day, 5);
+      // Nothing is recorded until the user confirms it.
+      expect(store.transactions, isEmpty);
+      expect(store.dueEntries(now: DateTime(2026, 12, 6)).length, 1);
+    });
+
+    test('a loan pays its instalment, not the loan amount', () async {
+      final store = await _store();
+      final loan = _plan(
+        kind: PlanKind.loanEmi,
+        amount: 180000,
+        rate: 12,
+        months: 24,
+      );
+      await store.savePlan(loan);
+      await store.createPlanPayment(loan, now: DateTime(2026, 9, 1));
+      expect(store.planPayment(store.planFor('RD')!)!.amount, closeTo(8473, 1));
+    });
+
+    test(
+      'pausing takes it out of the due list, resuming puts it back',
+      () async {
+        final store = await _store();
+        await store.savePlan(_plan());
+        await store.createPlanPayment(
+          store.planFor('RD')!,
+          now: DateTime(2026, 11, 20),
+        );
+        await store.setPlanPaused('pl1', true);
+        expect(store.recurring, isEmpty);
+        expect(store.planFor('RD')!.recurringId, isNull);
+
+        await store.setPlanPaused('pl1', false);
+        expect(store.recurring.length, 1);
+        expect(store.planFor('RD')!.recurringId, store.recurring.first.id);
+      },
+    );
+
+    test('editing the plan moves the payment with it', () async {
+      final store = await _store();
+      await store.savePlan(_plan());
+      await store.createPlanPayment(
+        store.planFor('RD')!,
+        now: DateTime(2026, 11, 20),
+      );
+      await store.savePlan(store.planFor('RD')!.copyWith(amount: 6000));
+      expect(store.planPayment(store.planFor('RD')!)!.amount, 6000);
+    });
+
+    test('ending the plan stops it', () async {
+      final store = await _store();
+      await store.savePlan(_plan());
+      await store.createPlanPayment(
+        store.planFor('RD')!,
+        now: DateTime(2026, 11, 20),
+      );
+      await store.endPlan('pl1');
+      expect(store.recurring, isEmpty);
+    });
+  });
+
+  group('maturity and payoff', () {
+    test('a deposit is mature once its term is up', () async {
+      final store = await _store();
+      final plan = _plan();
+      expect(store.planIsMature(plan, now: DateTime(2028, 9, 4)), isFalse);
+      expect(store.planIsMature(plan, now: DateTime(2028, 9, 6)), isTrue);
+      // A SIP has no term, so it never matures on its own.
+      expect(
+        store.planIsMature(
+          _plan(kind: PlanKind.sip, months: 0, book: 'SIP'),
+          now: DateTime(2030, 1, 1),
+        ),
+        isFalse,
+      );
+    });
+
+    test('recording maturity books the interest and ends the plan', () async {
+      final store = await _store(
+        entries: [
+          _payment('p1', 'RD', '2026-09-05'),
+          _payment('p2', 'RD', '2026-10-05'),
+        ],
+      );
+      await store.savePlan(_plan());
+      await store.recordMaturity(
+        store.planFor('RD')!,
+        total: 10400,
+        when: DateTime(2028, 9, 5),
+      );
+      // Rs 10,000 went in, so Rs 400 is interest.
+      expect(store.balanceFor('RD'), closeTo(10400, .01));
+      final interest = store.transactions.firstWhere(
+        (e) => e.category == 'Interest',
+      );
+      expect(interest.amount, closeTo(400, .01));
+      expect(store.planFor('RD')!.endedAt, DateTime(2028, 9, 5));
+    });
+
+    test('the matured total can move to another account', () async {
+      final store = await _store(entries: [_payment('p1', 'RD', '2026-09-05')]);
+      await store.savePlan(_plan());
+      await store.recordMaturity(
+        store.planFor('RD')!,
+        total: 5200,
+        toBookId: 'NIC',
+        when: DateTime(2028, 9, 5),
+      );
+      expect(store.balanceFor('RD'), closeTo(0, .01));
+      expect(store.balanceFor('NIC'), closeTo(5200, .01));
+    });
+
+    test('a loan ends once nothing is owed', () async {
+      final store = await _store();
+      final loanId = await store.saveBook(
+        name: 'Scooter',
+        type: AccountType.loan,
+        openingBalance: 4000,
+      );
+      final loan = store.bookById(loanId)!;
+      await store.savePlan(
+        Plan(
+          id: 'pl-loan',
+          bookId: loan.id,
+          kind: PlanKind.loanEmi,
+          amount: 50000,
+          rate: 12,
+          months: 12,
+          startDate: DateTime(2026, 9, 5),
+          fromBookId: 'NIC',
+        ),
+      );
+      // Nothing paid yet: a fresh plan on an empty account stays open.
+      await store.settlePlans(now: DateTime(2026, 10, 1));
+      expect(store.planFor(loan.id)!.endedAt, isNull);
+
+      await store.saveTransfer(
+        fromId: 'NIC',
+        toId: loan.id,
+        amount: 4000,
+        when: DateTime(2026, 10, 5),
+      );
+      await store.settlePlans(now: DateTime(2026, 10, 6));
+      expect(store.planFor(loan.id)!.endedAt, isNotNull);
     });
   });
 }

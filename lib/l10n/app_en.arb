@@ -2186,15 +2186,8 @@
   "lockHidden": "Content hidden",
   "settingsOn": "On",
   "settingsOff": "Off",
-  "emiTitle": "EMI calculator",
-  "emiEntryBody": "Work out the monthly payment and set a reminder",
-  "emiPrincipal": "Loan amount (principal)",
-  "emiRate": "Interest rate · per year",
-  "emiTenure": "Tenure",
   "emiTotalInterest": "Total interest",
   "emiTotalPayable": "Total payable",
-  "emiRepeat": "Repeat as a monthly transfer",
-  "emiRepeatBody": "You’ll get a popup to confirm each EMI. Nothing is added on its own.",
   "emiNote": "Estimate using the reducing-balance method. Your bank’s figure may differ slightly because of processing fees and rounding.",
   "repeatLabel": "Repeat",
   "repeatConfirmEach": "You’ll be asked to confirm each one",
@@ -2283,75 +2276,10 @@
       }
     }
   },
-  "emiOutstanding": "{loan} · Outstanding {amount}",
-  "@emiOutstanding": {
-    "placeholders": {
-      "loan": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "emiUseOutstanding": "Use outstanding {amount}",
-  "@emiUseOutstanding": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "emiYears": "years · {months} months",
-  "@emiYears": {
-    "placeholders": {
-      "months": {
-        "type": "int"
-      }
-    }
-  },
-  "emiYearsChip": "{years, plural, =1{1 yr} other{{years} yrs}}",
-  "@emiYearsChip": {
-    "placeholders": {
-      "years": {
-        "type": "int"
-      }
-    }
-  },
-  "emiMonthly": "Monthly EMI · {months} months",
-  "@emiMonthly": {
-    "placeholders": {
-      "months": {
-        "type": "int"
-      }
-    }
-  },
   "emiMonth": "MONTH",
   "emiPrincipalCol": "PRINCIPAL",
   "emiInterestCol": "INTEREST",
   "emiBalanceCol": "BALANCE",
-  "emiPayFrom": "Pay from · day {day} of each month",
-  "@emiPayFrom": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      }
-    }
-  },
-  "emiSetUp": "Set up monthly EMI · {amount}",
-  "@emiSetUp": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "emiDone": "Done",
-  "emiSaved": "EMI set up · you’ll confirm each one",
-  "emiErrAmount": "Enter the loan amount",
-  "emiErrTenure": "Enter a tenure of at least 1 month",
-  "emiErrRate": "Enter a yearly rate between 0 and 60%",
-  "emiNoFrom": "Add a bank, cash or wallet account to pay the EMI from.",
   "historyRepeated": "Added from a repeating entry",
   "insightsCustomize": "Customize",
   "chartFlow": "Flow",
@@ -2846,5 +2774,35 @@
         "type": "String"
       }
     }
-  }
+  },
+  "planPaymentCreate": "Create monthly payment",
+  "planPaymentBody": "It waits in the due list each month. Nothing is recorded on its own.",
+  "planPaymentNext": "Next payment {date}",
+  "@planPaymentNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planPaymentMade": "Monthly payment created",
+  "planPaymentStop": "Stop payment",
+  "planPaymentStopped": "Monthly payment stopped",
+  "planPaymentNoFrom": "Choose an account to pay from first.",
+  "planMatureNote": "This plan has reached the end of its term.",
+  "planMatureRecord": "Record maturity",
+  "planMaturityReceived": "Amount received",
+  "planMaturityMove": "Move it to",
+  "planMaturityStay": "Leave it here",
+  "planMaturityInterest": "Interest {amount}",
+  "@planMaturityInterest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planMaturityDone": "Maturity recorded",
+  "planPaidOffNote": "Paid off — nothing is owed on this loan.",
+  "planScheduleTitle": "Payment schedule"
 }

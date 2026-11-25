@@ -2898,32 +2898,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsOff => 'बन्द';
 
   @override
-  String get emiTitle => 'EMI क्याल्कुलेटर';
-
-  @override
-  String get emiEntryBody => 'मासिक किस्ता हिसाब गरेर रिमाइन्डर राख्नुहोस्';
-
-  @override
-  String get emiPrincipal => 'ऋण रकम (साँवा)';
-
-  @override
-  String get emiRate => 'ब्याज दर · वार्षिक';
-
-  @override
-  String get emiTenure => 'अवधि';
-
-  @override
   String get emiTotalInterest => 'कुल ब्याज';
 
   @override
   String get emiTotalPayable => 'कुल तिर्नुपर्ने';
-
-  @override
-  String get emiRepeat => 'मासिक ट्रान्सफरको रूपमा दोहोर्याउनुहोस्';
-
-  @override
-  String get emiRepeatBody =>
-      'हरेक EMI पुष्टि गर्न पपअप आउँछ। आफैं केही थपिँदैन।';
 
   @override
   String get emiNote =>
@@ -3022,31 +3000,6 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String emiOutstanding(String loan, String amount) {
-    return '$loan · तिर्न बाँकी $amount';
-  }
-
-  @override
-  String emiUseOutstanding(String amount) {
-    return 'तिर्न बाँकी $amount प्रयोग गर्नुहोस्';
-  }
-
-  @override
-  String emiYears(int months) {
-    return 'वर्ष · $months महिना';
-  }
-
-  @override
-  String emiYearsChip(int years) {
-    return '$years वर्ष';
-  }
-
-  @override
-  String emiMonthly(int months) {
-    return 'मासिक किस्ता · $months महिना';
-  }
-
-  @override
   String get emiMonth => 'महिना';
 
   @override
@@ -3057,34 +3010,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get emiBalanceCol => 'बाँकी';
-
-  @override
-  String emiPayFrom(int day) {
-    return 'हरेक महिनाको $day गते यहाँबाट तिर्ने';
-  }
-
-  @override
-  String emiSetUp(String amount) {
-    return 'मासिक EMI राख्नुहोस् · $amount';
-  }
-
-  @override
-  String get emiDone => 'सकियो';
-
-  @override
-  String get emiSaved => 'EMI राखियो · हरेक पटक पुष्टि गर्नुहुनेछ';
-
-  @override
-  String get emiErrAmount => 'ऋण रकम लेख्नुहोस्';
-
-  @override
-  String get emiErrTenure => 'कम्तीमा 1 महिनाको अवधि लेख्नुहोस्';
-
-  @override
-  String get emiErrRate => '0 देखि 60% बीचको वार्षिक दर लेख्नुहोस्';
-
-  @override
-  String get emiNoFrom => 'EMI तिर्न बैंक, नगद वा वालेट खाता थप्नुहोस्।';
 
   @override
   String get historyRepeated => 'दोहोरिने कारोबारबाट थपियो';
@@ -3565,4 +3490,57 @@ class AppLocalizationsNe extends AppLocalizations {
   String amountTooLarge(String max) {
     return 'रकम बढीमा $max सम्म हुन सक्छ।';
   }
+
+  @override
+  String get planPaymentCreate => 'मासिक भुक्तानी बनाउनुहोस्';
+
+  @override
+  String get planPaymentBody =>
+      'यो हरेक महिना बाँकी सूचीमा पर्खन्छ। आफैँ केही दर्ता हुँदैन।';
+
+  @override
+  String planPaymentNext(String date) {
+    return 'अर्को भुक्तानी $date';
+  }
+
+  @override
+  String get planPaymentMade => 'मासिक भुक्तानी बनाइयो';
+
+  @override
+  String get planPaymentStop => 'भुक्तानी रोक्नुहोस्';
+
+  @override
+  String get planPaymentStopped => 'मासिक भुक्तानी रोकियो';
+
+  @override
+  String get planPaymentNoFrom => 'पहिले कुन खाताबाट तिर्ने हो छान्नुहोस्।';
+
+  @override
+  String get planMatureNote => 'यो योजनाको अवधि पूरा भयो।';
+
+  @override
+  String get planMatureRecord => 'परिपक्वता दर्ता गर्नुहोस्';
+
+  @override
+  String get planMaturityReceived => 'प्राप्त रकम';
+
+  @override
+  String get planMaturityMove => 'यहाँ सार्नुहोस्';
+
+  @override
+  String get planMaturityStay => 'यहीँ राख्नुहोस्';
+
+  @override
+  String planMaturityInterest(String amount) {
+    return 'ब्याज $amount';
+  }
+
+  @override
+  String get planMaturityDone => 'परिपक्वता दर्ता भयो';
+
+  @override
+  String get planPaidOffNote => 'चुक्ता भयो — यो ऋणमा केही बाँकी छैन।';
+
+  @override
+  String get planScheduleTitle => 'भुक्तानी तालिका';
 }
