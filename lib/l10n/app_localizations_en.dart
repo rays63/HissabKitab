@@ -1934,7 +1934,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String valueUpdateRowSub(String value) {
-    return 'Now $value · not income or spending';
+    return 'Now $value';
   }
 
   @override
@@ -3686,4 +3686,13 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get commitNoneAction => 'See accounts';
+
+  @override
+  String planEndsOn(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get planRemoveConfirm =>
+      'Remove this plan from the account? The entries it recorded stay.';
 }

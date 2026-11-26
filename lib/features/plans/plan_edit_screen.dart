@@ -59,11 +59,19 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
     store.bookById(widget.bookId)?.accountType ?? AccountType.other,
   );
   late PlanKind kind = widget.existing?.kind ?? kinds.first;
-  late final amount = TextEditingController(
-    text: widget.existing == null
-        ? ''
-        : widget.existing!.amount.toStringAsFixed(0),
-  );
+  late final amount = TextEditingController(text: _startingAmount());
+
+  /// A new loan plan starts from what the account says is owed.
+  String _startingAmount() {
+    if (widget.existing != null) {
+      return widget.existing!.amount.toStringAsFixed(0);
+    }
+    final owed = -store.balanceFor(widget.bookId);
+    return kinds.first == PlanKind.loanEmi && owed > 0
+        ? owed.round().toString()
+        : '';
+  }
+
   late final rate = TextEditingController(
     text: (widget.existing?.rate ?? 0) == 0
         ? ''
@@ -73,7 +81,9 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
     text: widget.existing?.maturityOverride?.toStringAsFixed(0) ?? '',
   );
   late int months = widget.existing?.months ?? 24;
-  late DateTime start = widget.existing?.startDate ?? DateTime.now();
+  late DateTime start = DateUtils.dateOnly(
+    widget.existing?.startDate ?? DateTime.now(),
+  );
   late String? fromId = widget.existing?.fromBookId ?? _defaultFrom();
   String? error;
 
@@ -343,7 +353,6 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
               PfCard(
                 child: PfField(
                   label: l.planMaturityOverride,
-                  optional: true,
                   child: TextField(
                     controller: bank,
                     keyboardType: TextInputType.number,

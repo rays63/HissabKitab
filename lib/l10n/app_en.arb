@@ -1495,7 +1495,7 @@
   "valueUpdateErrEmpty": "Enter what the account is worth today.",
   "valueUpdateSaved": "Value updated",
   "valueUpdateRowTitle": "Value update",
-  "valueUpdateRowSub": "Now {value} · not income or spending",
+  "valueUpdateRowSub": "Now {value}",
   "@valueUpdateRowSub": {
     "placeholders": {
       "value": {
@@ -2850,5 +2850,14 @@
         "type": "int"
       }
     }
-  }
+  },
+  "planEndsOn": "Ends {date}",
+  "@planEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planRemoveConfirm": "Remove this plan from the account? The entries it recorded stay."
 }

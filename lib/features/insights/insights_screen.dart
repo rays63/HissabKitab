@@ -814,7 +814,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
   Widget _commitmentsCard(_Scope s, PfColors c, AppLocalizations l) {
     final store = AppScope.watch(context);
     final committed = store.commitments(scope: s.scopeIds);
-    final income = s.summary.inflow;
+    final income = s.summary.income;
     final share = income > 0 ? committed.total / income : null;
     final high = share != null && share > .5;
     final tone = high ? c.gold : c.sub;

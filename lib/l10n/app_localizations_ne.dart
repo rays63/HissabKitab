@@ -1922,7 +1922,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String valueUpdateRowSub(String value) {
-    return 'अहिले $value · आम्दानी वा खर्च होइन';
+    return 'अहिले $value';
   }
 
   @override
@@ -3595,4 +3595,13 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get commitNoneAction => 'खाताहरू हेर्नुहोस्';
+
+  @override
+  String planEndsOn(String date) {
+    return '$date मा सकिन्छ';
+  }
+
+  @override
+  String get planRemoveConfirm =>
+      'यो योजना खाताबाट हटाउने? यसले दर्ता गरेका प्रविष्टिहरू रहनेछन्।';
 }

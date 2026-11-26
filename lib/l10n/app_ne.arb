@@ -503,7 +503,7 @@
   "valueUpdateErrEmpty": "आजको मूल्य हाल्नुहोस्।",
   "valueUpdateSaved": "मूल्य अद्यावधिक भयो",
   "valueUpdateRowTitle": "मूल्य अद्यावधिक",
-  "valueUpdateRowSub": "अहिले {value} · आम्दानी वा खर्च होइन",
+  "valueUpdateRowSub": "अहिले {value}",
   "valueUpdatePaidIn": "जम्मा हालेको",
   "valueUpdateNoGain": "मूल्य अझै छैन",
   "valueUpdateStale": "{days} दिनअघि अद्यावधिक",
@@ -951,5 +951,7 @@
   "commitMetaShare": "{amount} को मासिक हिस्सा",
   "commitNoneTitle": "अहिलेसम्म केही छुट्टिएको छैन",
   "commitNoneBody": "योजना र दोहोरिने प्रविष्टिहरू यहाँ देखिन्छन्, जसले खर्च गर्नुअघि हरेक महिना कति जान्छ भन्ने देखाउँछ।",
-  "commitNoneAction": "खाताहरू हेर्नुहोस्"
+  "commitNoneAction": "खाताहरू हेर्नुहोस्",
+  "planEndsOn": "{date} मा सकिन्छ",
+  "planRemoveConfirm": "यो योजना खाताबाट हटाउने? यसले दर्ता गरेका प्रविष्टिहरू रहनेछन्।"
 }

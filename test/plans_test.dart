@@ -121,6 +121,35 @@ void main() {
       expect(progress.left, 21);
     });
 
+    test('a payment due today is not already skipped', () async {
+      final store = await _store();
+      // The plan starts today and nothing has been paid yet.
+      final progress = store.planProgress(_plan(), now: DateTime(2026, 9, 5));
+      expect(progress.due, 0);
+      expect(progress.skipped, 0);
+      // Tomorrow it is late.
+      expect(store.planProgress(_plan(), now: DateTime(2026, 9, 6)).due, 1);
+    });
+
+    test('a payment made earlier the same day counts', () async {
+      // The plan was set up in the evening; the payment went out at 10am.
+      final store = await _store(entries: [_payment('p1', 'RD', '2026-09-05')]);
+      final evening = Plan(
+        id: 'pl1',
+        bookId: 'RD',
+        kind: PlanKind.recurringDeposit,
+        amount: 5000,
+        rate: 8,
+        months: 24,
+        startDate: DateTime(2026, 9, 5, 21, 30),
+        fromBookId: 'NIC',
+      );
+      expect(
+        store.planProgress(evening, now: DateTime(2026, 9, 5, 22)).paid,
+        1,
+      );
+    });
+
     test('nothing is overdue before the first payment date', () async {
       final store = await _store();
       final progress = store.planProgress(_plan(), now: DateTime(2026, 9, 1));
@@ -410,6 +439,37 @@ void main() {
       );
       expect(store.balanceFor('RD'), closeTo(0, .01));
       expect(store.balanceFor('NIC'), closeTo(5200, .01));
+    });
+
+    test('the opening balance leads the running balance', () async {
+      final store = await _store();
+      // The account is made today; the deposit it holds is back-dated.
+      final id = await store.saveBook(name: 'FD', openingBalance: 200000);
+      await store.savePlan(
+        Plan(
+          id: 'pl-fd',
+          bookId: id,
+          kind: PlanKind.fixedDeposit,
+          amount: 200000,
+          rate: 8,
+          months: 6,
+          startDate: DateTime(2026, 5, 5),
+        ),
+      );
+      await store.recordMaturity(
+        store.planFor(id)!,
+        total: 208080,
+        toBookId: 'NIC',
+        when: DateTime(2026, 11, 5),
+      );
+      // The account never went negative, so no row may say it did.
+      final balances = store
+          .transactionsForBook(id)
+          .map((e) => e.runningBalance)
+          .toList();
+      expect(balances.every((b) => b >= -0.01), isTrue);
+      expect(balances.reduce((a, b) => a > b ? a : b), closeTo(208080, .01));
+      expect(store.balanceFor(id), closeTo(0, .01));
     });
 
     test('a loan ends once nothing is owed', () async {

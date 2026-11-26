@@ -112,7 +112,13 @@ class EntryDetailScreen extends StatelessWidget {
         ? null
         : store.transferLegs(entry.transferId!);
     final transfer = entry.isTransferLeg && legs != null;
-    final color = transfer ? c.blue : c.amount(isIn);
+    // A value update is drawn in plain ink: it is neither income nor
+    // spending, so green or red would mislead.
+    final color = entry.valueUpdate
+        ? c.ink
+        : transfer
+        ? c.blue
+        : c.amount(isIn);
     final goal = entry.goalId == null || entry.goalId!.isEmpty
         ? null
         : store.goals.where((g) => g.id == entry.goalId).firstOrNull;
@@ -142,12 +148,15 @@ class EntryDetailScreen extends StatelessWidget {
             PfHeader(
               title: l.entryTitle,
               actions: [
-                PfIconButton(
-                  icon: LucideIcons.pencil,
-                  size: 18,
-                  tooltip: l.entryEditTitle,
-                  onPressed: () => openEditEntry(context, entry),
-                ),
+                // A value update isn't an entry the user typed, so there
+                // is nothing to edit here: record a new value or delete it.
+                if (!entry.valueUpdate)
+                  PfIconButton(
+                    icon: LucideIcons.pencil,
+                    size: 18,
+                    tooltip: l.entryEditTitle,
+                    onPressed: () => openEditEntry(context, entry),
+                  ),
               ],
             ),
             const SizedBox(height: 16),
@@ -157,15 +166,21 @@ class EntryDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   PfBadge(
-                    label: transfer
+                    label: entry.valueUpdate
+                        ? l.valueUpdateRowTitle
+                        : transfer
                         ? l.transfer
                         : isIn
                         ? l.entryBadgeCashIn
                         : l.entryBadgeCashOut,
                     pill: true,
                     fontSize: 12,
-                    background: transfer ? c.blueSoft : c.amountSoft(isIn),
-                    foreground: color,
+                    background: entry.valueUpdate
+                        ? c.card2
+                        : transfer
+                        ? c.blueSoft
+                        : c.amountSoft(isIn),
+                    foreground: entry.valueUpdate ? c.ink : color,
                   ),
                   const SizedBox(height: 8),
                   FittedBox(
@@ -275,6 +290,7 @@ class EntryDetailScreen extends StatelessWidget {
             // Split a cash-out once; entries a split created (expenses,
             // settlements) can't be split again.
             if (!isIn &&
+                !entry.valueUpdate &&
                 entry.transferId == null &&
                 currency == store.defaultCurrency &&
                 !store.isSplitEntry(entry.id)) ...[

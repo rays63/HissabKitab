@@ -164,6 +164,39 @@ void main() {
     expect(reloaded.paidInFor('SIP'), 15000);
   });
 
+  test('a value update is neither income nor spending', () async {
+    final store = await _store();
+    await store.recordValueUpdate(
+      bookId: 'SIP',
+      value: 16200,
+      when: DateTime(2026, 11, 20),
+    );
+    await store.recordValueUpdate(
+      bookId: 'SIP',
+      value: 14000,
+      when: DateTime(2026, 11, 21),
+    );
+    // The month's income is the November instalment, not the revaluations.
+    final month = Insights(
+      store.transactions.where((e) => e.bookId == 'SIP').toList(),
+    ).month(DateTime(2026, 11));
+    expect(month.inflow, 5000);
+    expect(month.outflow, 0);
+    expect(month.income, 5000);
+    // The balance still follows the market.
+    expect(store.balanceFor('SIP'), 14000);
+  });
+
+  test('an opening balance is not income', () async {
+    final store = await _store();
+    final id = await store.saveBook(name: 'Cash', openingBalance: 20000);
+    final month = Insights(
+      store.transactions.where((e) => e.bookId == id).toList(),
+    ).month(DateTime.now());
+    expect(month.inflow, 20000);
+    expect(month.income, 0);
+  });
+
   test('an account untouched for 30 days is flagged as stale', () async {
     final store = await _store();
     await store.recordValueUpdate(

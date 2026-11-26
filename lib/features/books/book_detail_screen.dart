@@ -224,7 +224,10 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     ];
     var inflow = 0.0, outflow = 0.0, transfers = 0.0;
     for (final entry in filtered) {
-      if (entry.isTransferLeg) {
+      // A value update moves the balance without being money in or out.
+      if (entry.valueUpdate) {
+        continue;
+      } else if (entry.isTransferLeg) {
         transfers += entry.signedAmount;
       } else if (entry.type == TransactionType.cashIn) {
         inflow += entry.amount;

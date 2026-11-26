@@ -645,9 +645,10 @@ class AppStore extends ChangeNotifier {
 
   /// What leaves the From account each month: the instalment for a loan,
   /// the agreed amount for anything else.
+  /// Whole rupees for an instalment, so the figure on the card is the one
+  /// that gets paid.
   double planPaymentAmount(Plan plan) => plan.kind == PlanKind.loanEmi
-      ? (emiFor(plan.amount, plan.rate, plan.months) * 100).roundToDouble() /
-            100
+      ? emiFor(plan.amount, plan.rate, plan.months).roundToDouble()
       : plan.amount;
 
   /// The repeating transfer that pays a plan, once one has been made.
@@ -918,6 +919,9 @@ class AppStore extends ChangeNotifier {
         left: plan.months > 0 ? plan.months - gone : null,
       );
     }
+    // From the start of that day: a payment made in the morning still
+    // belongs to a plan set up in the evening.
+    final from = DateUtils.dateOnly(plan.startDate);
     final paid = transactions
         .where(
           (e) =>
@@ -925,15 +929,16 @@ class AppStore extends ChangeNotifier {
               !e.valueUpdate &&
               !e.isOpeningBalance &&
               e.type == TransactionType.cashIn &&
-              !e.occurredAt.isBefore(plan.startDate),
+              !e.occurredAt.isBefore(from),
         )
         .length;
-    // Whole months from the start up to today.
+    // Whole months from the start up to today. A payment due today isn't
+    // late yet, so it only counts from the day after.
     var due =
         (today.year - plan.startDate.year) * 12 +
         today.month -
         plan.startDate.month +
-        (today.day >= plan.startDate.day ? 1 : 0);
+        (today.day > plan.startDate.day ? 1 : 0);
     if (due < 0) due = 0;
     if (plan.months > 0 && due > plan.months) due = plan.months;
     return (
@@ -2950,6 +2955,11 @@ class AppStore extends ChangeNotifier {
     }
     final sorted = [for (final i in positions.values) transactions[i]]
       ..sort((a, b) {
+        // What the account started with comes first, whatever its date:
+        // a back-dated entry shouldn't run the balance negative.
+        if (a.isOpeningBalance != b.isOpeningBalance) {
+          return a.isOpeningBalance ? -1 : 1;
+        }
         final date = a.occurredAt.compareTo(b.occurredAt);
         return date == 0 ? a.createdAt.compareTo(b.createdAt) : date;
       });

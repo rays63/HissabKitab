@@ -3124,7 +3124,7 @@ abstract class AppLocalizations {
   /// No description provided for @valueUpdateRowSub.
   ///
   /// In en, this message translates to:
-  /// **'Now {value} · not income or spending'**
+  /// **'Now {value}'**
   String valueUpdateRowSub(String value);
 
   /// No description provided for @valueUpdatePaidIn.
@@ -5814,6 +5814,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'See accounts'**
   String get commitNoneAction;
+
+  /// No description provided for @planEndsOn.
+  ///
+  /// In en, this message translates to:
+  /// **'Ends {date}'**
+  String planEndsOn(String date);
+
+  /// No description provided for @planRemoveConfirm.
+  ///
+  /// In en, this message translates to:
+  /// **'Remove this plan from the account? The entries it recorded stay.'**
+  String get planRemoveConfirm;
 }
 
 class _AppLocalizationsDelegate

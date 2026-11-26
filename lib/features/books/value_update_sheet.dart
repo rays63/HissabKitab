@@ -42,11 +42,11 @@ class _ValueUpdateSheetState extends State<_ValueUpdateSheet> {
   }
 
   Future<void> _pickDate(AppStore store) async {
-    final book = store.bookById(widget.bookId);
     final picked = await showDatePicker(
       context: context,
       initialDate: when,
-      firstDate: book?.createdAt ?? DateTime(2000),
+      // Last month's statement figure is a fair thing to enter.
+      firstDate: DateTime(DateTime.now().year - 5),
       lastDate: DateTime.now(),
     );
     if (picked != null) setState(() => when = picked);

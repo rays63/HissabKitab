@@ -172,12 +172,19 @@ class _PlanDetails extends StatelessWidget {
                 Text(switch (plan.kind) {
                   // Once the term is up, the date speaks for itself.
                   _ when mature => DateFormat('d MMM y').format(plan.endsOn!),
+                  // The month of the last instalment, not the one after.
                   PlanKind.loanEmi => l.planPayoff(
-                    DateFormat('MMM y').format(plan.endsOn!),
+                    DateFormat('MMM y').format(
+                      DateTime(
+                        plan.startDate.year,
+                        plan.startDate.month + plan.months - 1,
+                      ),
+                    ),
                   ),
-                  _ => l.planMatures(
-                    DateFormat('d MMM y').format(plan.endsOn!),
-                  ),
+                  // Only a deposit matures; a SIP simply ends.
+                  PlanKind.recurringDeposit || PlanKind.fixedDeposit =>
+                    l.planMatures(DateFormat('d MMM y').format(plan.endsOn!)),
+                  _ => l.planEndsOn(DateFormat('d MMM y').format(plan.endsOn!)),
                 }, style: pfText(12.5, weight: w700, color: c.sub)),
               ],
             ),
@@ -252,6 +259,18 @@ class _PlanDetails extends StatelessWidget {
                   ? l.planPaidOffNote
                   : l.planEndedNote,
               style: pfText(12.5, weight: w700, color: c.gold),
+            ),
+            // Clearing it makes room for the next plan on this account.
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: PfSmallButton(
+                label: l.planDelete,
+                icon: LucideIcons.trash2,
+                background: c.card2,
+                foreground: c.ink,
+                onPressed: () => _confirmRemove(context),
+              ),
             ),
           ] else ...[
             if (mature) ...[
@@ -340,14 +359,17 @@ class _PlanDetails extends StatelessWidget {
             const SizedBox(height: 12),
             Row(
               children: [
-                PfSmallButton(
-                  label: plan.paused ? l.planResume : l.planPause,
-                  icon: plan.paused ? LucideIcons.play : LucideIcons.pause,
-                  background: c.card2,
-                  foreground: c.ink,
-                  onPressed: () => store.setPlanPaused(plan.id, !plan.paused),
-                ),
-                const SizedBox(width: 8),
+                // Pausing a deposit whose term is up would mean nothing.
+                if (!mature) ...[
+                  PfSmallButton(
+                    label: plan.paused ? l.planResume : l.planPause,
+                    icon: plan.paused ? LucideIcons.play : LucideIcons.pause,
+                    background: c.card2,
+                    foreground: c.ink,
+                    onPressed: () => store.setPlanPaused(plan.id, !plan.paused),
+                  ),
+                  const SizedBox(width: 8),
+                ],
                 PfSmallButton(
                   label: l.planEnd,
                   icon: LucideIcons.flag,
@@ -361,6 +383,37 @@ class _PlanDetails extends StatelessWidget {
         ],
       ),
     );
+  }
+
+  Future<void> _confirmRemove(BuildContext context) async {
+    final l = context.l10n;
+    final c = context.pf;
+    final ok = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text(l.planDelete, style: pfText(19, weight: w900)),
+        content: Text(
+          l.planRemoveConfirm,
+          style: pfText(14, weight: w600, color: c.sub),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context, false),
+            child: Text(l.cancel, style: pfText(14, color: c.sub)),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(context, true),
+            child: Text(
+              l.planDelete,
+              style: pfText(14, weight: w900, color: c.cashOut),
+            ),
+          ),
+        ],
+      ),
+    );
+    if (ok != true || !context.mounted) return;
+    await store.deletePlan(plan.id);
+    if (context.mounted) showPfToast(context, l.planDeleted);
   }
 
   Future<void> _createPayment(BuildContext context) async {
