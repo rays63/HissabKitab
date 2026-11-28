@@ -1000,10 +1000,19 @@ class AppStore extends ChangeNotifier {
     return transactions
         .where((transaction) => transaction.bookId == bookId)
         .toList()
-      ..sort((a, b) {
-        final date = b.occurredAt.compareTo(a.occurredAt);
-        return date == 0 ? b.createdAt.compareTo(a.createdAt) : date;
-      });
+      ..sort((a, b) => -ledgerOrder(a, b));
+  }
+
+  /// The order a ledger runs in, oldest first: what the account started
+  /// with, then everything by when it happened. The opening balance leads
+  /// however it is dated, so the running balance reads down the page even
+  /// when older entries are added to an account later.
+  static int ledgerOrder(LedgerTransaction a, LedgerTransaction b) {
+    if (a.isOpeningBalance != b.isOpeningBalance) {
+      return a.isOpeningBalance ? -1 : 1;
+    }
+    final date = a.occurredAt.compareTo(b.occurredAt);
+    return date == 0 ? a.createdAt.compareTo(b.createdAt) : date;
   }
 
   /// Searches the user ran, newest first (kept on this phone only).
@@ -2986,15 +2995,7 @@ class AppStore extends ChangeNotifier {
       if (transactions[i].bookId == bookId) positions[transactions[i].id] = i;
     }
     final sorted = [for (final i in positions.values) transactions[i]]
-      ..sort((a, b) {
-        // What the account started with comes first, whatever its date:
-        // a back-dated entry shouldn't run the balance negative.
-        if (a.isOpeningBalance != b.isOpeningBalance) {
-          return a.isOpeningBalance ? -1 : 1;
-        }
-        final date = a.occurredAt.compareTo(b.occurredAt);
-        return date == 0 ? a.createdAt.compareTo(b.createdAt) : date;
-      });
+      ..sort(ledgerOrder);
     var balance = 0.0;
     for (final transaction in sorted) {
       balance += transaction.signedAmount;

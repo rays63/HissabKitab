@@ -960,14 +960,14 @@ class AppLocalizationsNe extends AppLocalizations {
   String get importPdfAction => 'PDF छान्नुहोस् →';
 
   @override
-  String get importXlsTitle => 'XLS वालेट विवरण';
+  String get importXlsTitle => 'एक्सेल वा CSV फाइल';
 
   @override
   String get importXlsBody =>
-      'वालेटबाट निर्यात गरिएका पुराना .xls फाइल। मूल विवरण र सन्दर्भ कोड जस्ताको तस्तै रहन्छन्।';
+      'वालेटका .xls, .xlsx र .csv — यो एपले निकालेको CSV पनि।';
 
   @override
-  String get importXlsAction => 'XLS छान्नुहोस् →';
+  String get importXlsAction => 'फाइल छान्नुहोस् →';
 
   @override
   String get importTipReview => 'सेभ हुनुअघि तपाईं सबै कुरा हेर्न सक्नुहुन्छ।';
@@ -3621,4 +3621,11 @@ class AppLocalizationsNe extends AppLocalizations {
   String owedShort(String amount) {
     return '$amount तिर्न बाँकी';
   }
+
+  @override
+  String get reportExportCsv => 'CSV निर्यात';
+
+  @override
+  String get reportExportCsvNote =>
+      'CSV जुनसुकै स्प्रेडसिटमा खुल्छ, र यो एपले फेरि पढ्न सक्छ।';
 }

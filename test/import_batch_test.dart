@@ -251,7 +251,7 @@ void main() {
     await tester.pumpAndSettle(const Duration(seconds: 3));
     openImport(tester.element(find.byType(IndexedStack)), bookId: 'b');
     await tester.pumpAndSettle();
-    await tester.tap(find.text('Choose XLS →'));
+    await tester.tap(find.text('Choose a file →'));
     await tester.pumpAndSettle();
 
     expect(find.text('Review import'), findsOneWidget);

@@ -760,9 +760,9 @@
   "importPdfTitle": "PDF bank statement",
   "importPdfBody": "Text-based PDFs with date, description, withdraw, deposit and balance columns.",
   "importPdfAction": "Choose PDF →",
-  "importXlsTitle": "XLS wallet statement",
-  "importXlsBody": "Legacy .xls exports from wallets. Keeps original descriptions and reference codes.",
-  "importXlsAction": "Choose XLS →",
+  "importXlsTitle": "Excel or CSV file",
+  "importXlsBody": "Wallet exports (.xls, .xlsx) and .csv — including this app's own CSV export.",
+  "importXlsAction": "Choose a file →",
   "importTipReview": "You’ll review everything before it’s saved.",
   "importTipDuplicates": "Re-importing the same statement won’t create duplicates.",
   "importTipScanned": "Scanned, image-only PDFs aren’t supported yet.",
@@ -2871,5 +2871,7 @@
         "type": "String"
       }
     }
-  }
+  },
+  "reportExportCsv": "Export CSV",
+  "reportExportCsvNote": "CSV opens in any spreadsheet, and this app reads it back."
 }

@@ -1625,19 +1625,19 @@ abstract class AppLocalizations {
   /// No description provided for @importXlsTitle.
   ///
   /// In en, this message translates to:
-  /// **'XLS wallet statement'**
+  /// **'Excel or CSV file'**
   String get importXlsTitle;
 
   /// No description provided for @importXlsBody.
   ///
   /// In en, this message translates to:
-  /// **'Legacy .xls exports from wallets. Keeps original descriptions and reference codes.'**
+  /// **'Wallet exports (.xls, .xlsx) and .csv — including this app\'s own CSV export.'**
   String get importXlsBody;
 
   /// No description provided for @importXlsAction.
   ///
   /// In en, this message translates to:
-  /// **'Choose XLS →'**
+  /// **'Choose a file →'**
   String get importXlsAction;
 
   /// No description provided for @importTipReview.
@@ -5856,6 +5856,18 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Owed {amount}'**
   String owedShort(String amount);
+
+  /// No description provided for @reportExportCsv.
+  ///
+  /// In en, this message translates to:
+  /// **'Export CSV'**
+  String get reportExportCsv;
+
+  /// No description provided for @reportExportCsvNote.
+  ///
+  /// In en, this message translates to:
+  /// **'CSV opens in any spreadsheet, and this app reads it back.'**
+  String get reportExportCsvNote;
 }
 
 class _AppLocalizationsDelegate

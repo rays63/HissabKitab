@@ -963,14 +963,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importPdfAction => 'Choose PDF →';
 
   @override
-  String get importXlsTitle => 'XLS wallet statement';
+  String get importXlsTitle => 'Excel or CSV file';
 
   @override
   String get importXlsBody =>
-      'Legacy .xls exports from wallets. Keeps original descriptions and reference codes.';
+      'Wallet exports (.xls, .xlsx) and .csv — including this app\'s own CSV export.';
 
   @override
-  String get importXlsAction => 'Choose XLS →';
+  String get importXlsAction => 'Choose a file →';
 
   @override
   String get importTipReview => 'You’ll review everything before it’s saved.';
@@ -3712,4 +3712,11 @@ class AppLocalizationsEn extends AppLocalizations {
   String owedShort(String amount) {
     return 'Owed $amount';
   }
+
+  @override
+  String get reportExportCsv => 'Export CSV';
+
+  @override
+  String get reportExportCsvNote =>
+      'CSV opens in any spreadsheet, and this app reads it back.';
 }

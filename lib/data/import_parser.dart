@@ -9,6 +9,7 @@ import 'package:syncfusion_flutter_pdf/pdf.dart' as sfpdf;
 import '../core/amount_input.dart' show maxAmount;
 import 'app_store.dart';
 import 'category_rules.dart';
+import 'csv.dart';
 import 'description_cleaner.dart';
 import 'legacy_xls_reader.dart';
 import 'models.dart';
@@ -149,6 +150,7 @@ class ImportParser {
     required String bookId,
     required List<int> bytes,
   }) {
+    final label = fileName.toLowerCase().endsWith('.csv') ? 'CSV' : 'XLS';
     List<List<String>> rows;
     try {
       if (LegacyXlsReader.isLegacyXls(bytes)) {
@@ -164,15 +166,19 @@ class ImportParser {
     } catch (_) {
       final text = utf8.decode(bytes, allowMalformed: true);
       rows = _delimitedRows(text);
-      if (_findHeader(rows) == null) {
+      // A table with no recognisable header is read line by line — unless
+      // it is one of this app's own exports, handled just below.
+      if (_findHeader(rows) == null &&
+          PaisaReportReader.fromTable(rows, bookId) == null &&
+          !PaisaReportReader.isSummaryTable(rows)) {
         final (parsed, lines) = _parseText(
           bookId: bookId,
-          source: 'XLS',
+          source: label,
           text: text,
         );
         return ParsedStatement(
           fileName: fileName,
-          format: 'XLS',
+          format: label,
           rows: _withSource(parsed, null),
           ignored: lines,
         );
@@ -182,7 +188,7 @@ class ImportParser {
     if (own != null) {
       return ParsedStatement(
         fileName: fileName,
-        format: 'XLS',
+        format: label,
         rows: own,
         ignored: const [],
         source: PaisaReportReader.source,
@@ -195,12 +201,12 @@ class ImportParser {
     final source = detectSource(head);
     final (records, ignored) = source == khalti
         ? _khaltiRecords(rows, bookId)
-        : _tableRecords(rows, bookId, 'XLS');
+        : _tableRecords(rows, bookId, label);
     final parsed = _withSource(records, source);
     final (opening, closing) = statementBalances(parsed);
     return ParsedStatement(
       fileName: fileName,
-      format: 'XLS',
+      format: label,
       rows: parsed,
       ignored: ignored,
       source: source,
@@ -743,35 +749,7 @@ class ImportParser {
     return null;
   }
 
-  static List<List<String>> _delimitedRows(String text) {
-    final lines = text.split(RegExp(r'\r?\n'));
-    final delimiter = lines.any((line) => line.contains('\t')) ? '\t' : ',';
-    return [for (final line in lines) _splitDelimited(line, delimiter)];
-  }
-
-  static List<String> _splitDelimited(String line, String delimiter) {
-    final cells = <String>[];
-    final current = StringBuffer();
-    var quoted = false;
-    for (var i = 0; i < line.length; i++) {
-      final char = line[i];
-      if (char == '"') {
-        if (quoted && i + 1 < line.length && line[i + 1] == '"') {
-          current.write('"');
-          i++;
-        } else {
-          quoted = !quoted;
-        }
-      } else if (char == delimiter && !quoted) {
-        cells.add(current.toString().trim());
-        current.clear();
-      } else {
-        current.write(char);
-      }
-    }
-    cells.add(current.toString().trim());
-    return cells;
-  }
+  static List<List<String>> _delimitedRows(String text) => readCsv(text);
 
   static (List<LedgerTransaction>, List<String>) _parseText({
     required String bookId,

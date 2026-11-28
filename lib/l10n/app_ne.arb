@@ -254,9 +254,9 @@
   "importPdfTitle": "PDF बैंक विवरण",
   "importPdfBody": "मिति, विवरण, निकासी, जम्मा र मौज्दात स्तम्भ भएका टेक्स्टमा आधारित PDF।",
   "importPdfAction": "PDF छान्नुहोस् →",
-  "importXlsTitle": "XLS वालेट विवरण",
-  "importXlsBody": "वालेटबाट निर्यात गरिएका पुराना .xls फाइल। मूल विवरण र सन्दर्भ कोड जस्ताको तस्तै रहन्छन्।",
-  "importXlsAction": "XLS छान्नुहोस् →",
+  "importXlsTitle": "एक्सेल वा CSV फाइल",
+  "importXlsBody": "वालेटका .xls, .xlsx र .csv — यो एपले निकालेको CSV पनि।",
+  "importXlsAction": "फाइल छान्नुहोस् →",
   "importTipReview": "सेभ हुनुअघि तपाईं सबै कुरा हेर्न सक्नुहुन्छ।",
   "importTipDuplicates": "एउटै विवरण फेरि आयात गर्दा दोहोरिएका प्रविष्टि बन्दैनन्।",
   "importTipScanned": "स्क्यान गरिएका, तस्बिर मात्र भएका PDF अहिले समर्थित छैनन्।",
@@ -958,5 +958,7 @@
   "discardBody": "यहाँ लेखेको कुरा हराउनेछ।",
   "discardKeep": "लेखिरहनुहोस्",
   "discardLeave": "हटाउनुहोस्",
-  "owedShort": "{amount} तिर्न बाँकी"
+  "owedShort": "{amount} तिर्न बाँकी",
+  "reportExportCsv": "CSV निर्यात",
+  "reportExportCsvNote": "CSV जुनसुकै स्प्रेडसिटमा खुल्छ, र यो एपले फेरि पढ्न सक्छ।"
 }

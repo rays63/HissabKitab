@@ -84,14 +84,16 @@ class _ReportScreenState extends State<ReportScreen> {
     preparedBy: store.profile.name.trim(),
   );
 
-  Future<void> _export(Report report, {required bool pdf}) async {
+  Future<void> _export(Report report, _Export kind) async {
     if (exporting) return;
     setState(() => exporting = true);
     final l = context.l10n;
     try {
-      final name = pdf
-          ? await ExportService.sharePdf(report)
-          : await ExportService.saveXlsx(report);
+      final name = switch (kind) {
+        _Export.pdf => await ExportService.sharePdf(report),
+        _Export.excel => await ExportService.saveXlsx(report),
+        _Export.csv => await ExportService.saveCsv(report),
+      };
       if (name != null && mounted) showPfToast(context, l.readyToShare(name));
     } catch (error) {
       if (mounted) showPfToast(context, l.exportFailed('$error'));
@@ -187,7 +189,7 @@ class _ReportScreenState extends State<ReportScreen> {
                     fontSize: 15,
                     onPressed: exporting
                         ? null
-                        : () => _export(report, pdf: true),
+                        : () => _export(report, _Export.pdf),
                   ),
                 ),
                 const SizedBox(width: 10),
@@ -200,10 +202,25 @@ class _ReportScreenState extends State<ReportScreen> {
                     fontSize: 15,
                     onPressed: exporting
                         ? null
-                        : () => _export(report, pdf: false),
+                        : () => _export(report, _Export.excel),
                   ),
                 ),
               ],
+            ),
+            const SizedBox(height: 10),
+            PfButton(
+              label: l.reportExportCsv,
+              icon: LucideIcons.fileDown,
+              style: PfButtonStyle.soft,
+              height: 56,
+              fontSize: 15,
+              spread: true,
+              onPressed: exporting ? null : () => _export(report, _Export.csv),
+            ),
+            const SizedBox(height: 8),
+            Text(
+              l.reportExportCsvNote,
+              style: pfText(12, weight: w700, color: c.sub),
             ),
             const SizedBox(height: 30),
           ],
@@ -212,6 +229,9 @@ class _ReportScreenState extends State<ReportScreen> {
     );
   }
 }
+
+/// The file a report can leave as.
+enum _Export { pdf, excel, csv }
 
 class _TypeTile extends StatelessWidget {
   const _TypeTile({
