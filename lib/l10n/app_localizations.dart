@@ -5952,6 +5952,12 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'{count, plural, =1{1 entry imported} other{{count} entries imported}}'**
   String mmImported(int count);
+
+  /// No description provided for @mmSample.
+  ///
+  /// In en, this message translates to:
+  /// **'A few of them, so you can check they read right:'**
+  String get mmSample;
 }
 
 class _AppLocalizationsDelegate

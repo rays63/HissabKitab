@@ -2,6 +2,7 @@ import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
+import '../../core/format.dart';
 import '../../data/app_store.dart';
 import '../../data/models.dart';
 import '../../data/money_manager_reader.dart';
@@ -252,6 +253,51 @@ class _MoneyManagerScreenState extends State<MoneyManagerScreen> {
                         l.mmLeftOut(counts.skipped),
                         style: pfText(13, weight: w700, color: c.sub),
                       ),
+                    ],
+                    // Shown before saving so a misread file is obvious:
+                    // an amount on the wrong side is easy to spot here
+                    // and impossible to spot in a count.
+                    if (adding > 0) ...[
+                      const SizedBox(height: 12),
+                      Text(
+                        l.mmSample,
+                        style: pfText(12.5, weight: w700, color: c.sub),
+                      ),
+                      const SizedBox(height: 6),
+                      for (final row
+                          in counts!.byBook.values
+                              .expand((preview) => preview.importable)
+                              .take(4))
+                        Padding(
+                          padding: const EdgeInsets.symmetric(vertical: 3),
+                          child: Row(
+                            children: [
+                              Expanded(
+                                child: Text(
+                                  '${dateText('d MMM', row.occurredAt)} · '
+                                  '${row.title}',
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: pfText(12.5, weight: w700),
+                                ),
+                              ),
+                              const SizedBox(width: 8),
+                              Text(
+                                signedMoney(
+                                  row.signedAmount,
+                                  store.bookById(row.bookId)?.currency ?? 'NPR',
+                                ),
+                                style: pfText(
+                                  12.5,
+                                  weight: w900,
+                                  color: c.amount(
+                                    row.type == TransactionType.cashIn,
+                                  ),
+                                ),
+                              ),
+                            ],
+                          ),
+                        ),
                     ],
                   ],
                 ),

@@ -3714,4 +3714,7 @@ class AppLocalizationsNe extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get mmSample => 'यीमध्ये केही, ठीक छन् कि हेर्न:';
 }

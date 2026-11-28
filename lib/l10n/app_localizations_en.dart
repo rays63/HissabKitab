@@ -3805,4 +3805,7 @@ class AppLocalizationsEn extends AppLocalizations {
     );
     return '$_temp0';
   }
+
+  @override
+  String get mmSample => 'A few of them, so you can check they read right:';
 }

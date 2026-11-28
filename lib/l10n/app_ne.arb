@@ -974,5 +974,6 @@
   "mmAlreadyHere": "{count, plural, =1{१ प्रविष्टि पहिल्यै छ} other{{count} प्रविष्टि पहिल्यै छन्}}",
   "mmLeftOut": "{count, plural, =1{१ प्रविष्टि छोडिएको खातामा छ} other{{count} प्रविष्टि छोडिएका खातामा छन्}}",
   "mmImport": "ल्याउनुहोस्",
-  "mmImported": "{count, plural, =1{१ प्रविष्टि ल्याइयो} other{{count} प्रविष्टि ल्याइए}}"
+  "mmImported": "{count, plural, =1{१ प्रविष्टि ल्याइयो} other{{count} प्रविष्टि ल्याइए}}",
+  "mmSample": "यीमध्ये केही, ठीक छन् कि हेर्न:"
 }
