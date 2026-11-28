@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/format.dart';
@@ -526,7 +525,7 @@ class _PreviewRow extends StatelessWidget {
     final l = context.l10n;
     final isIn = entry.type == TransactionType.cashIn;
     final meta = [
-      DateFormat('d MMM').format(entry.occurredAt),
+      dateText('d MMM', entry.occurredAt),
       entry.category,
       if (entry.externalReference.isNotEmpty)
         l.importRef(entry.externalReference),

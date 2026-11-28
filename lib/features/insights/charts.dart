@@ -1,7 +1,5 @@
 import 'dart:math';
 
-import 'package:intl/intl.dart' show DateFormat;
-
 import 'package:flutter/material.dart';
 
 import '../../core/format.dart';
@@ -908,7 +906,7 @@ class _ValuePainter extends CustomPainter {
     // First and last month, so the span is readable without crowding.
     for (final i in {0, points.length - 1}) {
       label(
-        DateFormat('MMM').format(points[i].$1),
+        dateText('MMM', points[i].$1),
         Offset(x(i), size.height - 8),
         align: i == 0 ? TextAlign.left : TextAlign.right,
       );

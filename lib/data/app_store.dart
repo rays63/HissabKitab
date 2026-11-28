@@ -5,6 +5,7 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../core/format.dart';
@@ -59,6 +60,12 @@ class AppStore extends ChangeNotifier {
     'Shopping',
     'Health',
   ];
+
+  /// The built-in categories that only make sense for money coming in.
+  /// A category the user added themselves is offered either way — only we
+  /// can be sure about ours.
+  static const incomeCategories = {'Salary', 'Freelance', 'Gift'};
+
   static const defaultPaymentModes = [
     'Cash',
     'eSewa',
@@ -72,6 +79,21 @@ class AppStore extends ChangeNotifier {
   final List<SavingsGoal> goals = [];
   final List<TransactionLog> logs = [];
   final List<String> categories = [...defaultCategories];
+
+  /// The categories worth offering for one kind of entry: Salary and the
+  /// like for money in, the rest for money out. Categories the user added
+  /// show up for both, and so does one already in use on the entry.
+  List<String> categoriesFor(TransactionType? type, {String? keep}) {
+    if (type == null) return categories;
+    final wantIncome = type == TransactionType.cashIn;
+    return [
+      for (final category in categories)
+        if (category == keep ||
+            !defaultCategories.contains(category) ||
+            incomeCategories.contains(category) == wantIncome)
+          category,
+    ];
+  }
 
   /// Entries the user saved with ★ to fill the form in one tap.
   final List<EntryTemplate> templates = [];
@@ -132,6 +154,7 @@ class AppStore extends ChangeNotifier {
     );
     final savedLanguage = preferences.getString(_languageKey);
     language = languages.contains(savedLanguage) ? savedLanguage! : 'en';
+    await _useLanguageForDates();
     typePromptLater = preferences.getBool(_typePromptLaterKey) ?? false;
     recentSearches
       ..clear()
@@ -381,9 +404,17 @@ class AppStore extends ChangeNotifier {
   Future<void> setLanguage(String code) async {
     if (!languages.contains(code)) return;
     language = code;
+    await _useLanguageForDates();
     notifyListeners();
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString(_languageKey, code);
+  }
+
+  /// Month and day names follow the app's language; the digits don't, so
+  /// a date reads beside the amounts.
+  Future<void> _useLanguageForDates() async {
+    await initializeDateFormatting(language);
+    appLanguage = language;
   }
 
   Future<void> saveProfile(UserProfile value) async {
@@ -403,6 +434,7 @@ class AppStore extends ChangeNotifier {
     required String name,
     required String currency,
     double openingBalance = 0,
+    AccountType type = AccountType.cash,
   }) async {
     if (books.length == 1 && entryCount(books.single.id) == 0) {
       books.clear();
@@ -415,7 +447,7 @@ class AppStore extends ChangeNotifier {
       name: name,
       currency: currency,
       openingBalance: openingBalance,
-      type: AccountType.cash,
+      type: type,
     );
   }
 

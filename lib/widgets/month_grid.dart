@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import '../core/format.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme/tokens.dart';
@@ -86,7 +87,7 @@ class MonthGrid extends StatelessWidget {
         selected: isSelected,
         button: true,
         label: l.daySemantics(
-          DateFormat('d MMMM').format(date),
+          dateText('d MMMM', date),
           '${hasIn ? l.hasCashIn : ''}${hasOut ? l.hasCashOut : ''}',
         ),
         excludeSemantics: true,
@@ -138,7 +139,7 @@ class MonthGrid extends StatelessWidget {
                   ),
                   Expanded(
                     child: Text(
-                      DateFormat('MMMM y').format(month),
+                      dateText('MMMM y', month),
                       textAlign: TextAlign.center,
                       style: pfText(17, weight: w900),
                     ),

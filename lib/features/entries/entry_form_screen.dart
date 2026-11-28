@@ -12,6 +12,7 @@ import '../../theme/tokens.dart';
 import '../../widgets/category_icons.dart';
 import '../../widgets/entry_kind_toggle.dart';
 import '../../widgets/option_sheet.dart';
+import '../../widgets/discard_guard.dart';
 import '../../widgets/pf.dart';
 import '../../widgets/tags.dart';
 import '../../widgets/store_sheets.dart';
@@ -88,9 +89,11 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
   bool get editing => widget.existing != null;
   bool get isIn => type == TransactionType.cashIn;
 
-  static String _plain(double value) => value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value.toStringAsFixed(2);
+  static String _plain(double value) => groupDigits(
+    value == value.roundToDouble()
+        ? value.toStringAsFixed(0)
+        : value.toStringAsFixed(2),
+  );
 
   static String? _goal(String? id) => id == null || id.isEmpty ? null : id;
 
@@ -335,6 +338,14 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
     setState(() => repeat = identical(picked, never) ? null : picked as Repeat);
   }
 
+  /// Something typed that isn't saved yet.
+  bool _dirty() =>
+      !saving &&
+      !editing &&
+      (amount.text.trim().isNotEmpty ||
+          title.text.trim().isNotEmpty ||
+          notes.text.trim().isNotEmpty);
+
   @override
   Widget build(BuildContext context) {
     final store = AppScope.watch(context);
@@ -346,300 +357,306 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
         ? l.entryEditTitle
         : (isIn ? l.entryNewCashIn : l.entryNewCashOut);
     final amountColor = c.amount(isIn);
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: pagePadding,
-          children: [
-            Row(
-              children: [
-                PfIconButton(
-                  icon: LucideIcons.x,
-                  tooltip: l.close,
-                  onPressed: () => Navigator.maybePop(context),
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Scaffold(
+        body: SafeArea(
+          child: ListView(
+            padding: pagePadding,
+            children: [
+              Row(
+                children: [
+                  PfIconButton(
+                    icon: LucideIcons.x,
+                    tooltip: l.close,
+                    onPressed: () => Navigator.maybePop(context),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          heading,
+                          style: pfText(20, weight: w900),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                        ),
+                        InkWell(
+                          onTap: editing
+                              ? null
+                              : () async {
+                                  final picked = await pickBook(
+                                    context,
+                                    selected: bookId,
+                                  );
+                                  if (picked != null) {
+                                    setState(() => bookId = picked);
+                                  }
+                                },
+                          child: Row(
+                            children: [
+                              Flexible(
+                                child: Text(
+                                  '${book?.name ?? ''} · ${currency.code}',
+                                  style: pfText(12, color: c.sub),
+                                  overflow: TextOverflow.ellipsis,
+                                ),
+                              ),
+                              if (!editing && store.books.length > 1)
+                                Icon(
+                                  LucideIcons.chevronDown,
+                                  size: 13,
+                                  color: c.sub,
+                                ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  const SizedBox(width: 8),
+                  Tooltip(
+                    message: l.templateStarHint,
+                    child: PfSmallButton(
+                      label: l.templateStar,
+                      icon: LucideIcons.star,
+                      background: c.card,
+                      foreground: c.gold,
+                      fontSize: 13,
+                      radius: 16,
+                      onPressed: _star,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
+              EntryKindToggle(
+                value: isIn ? EntryKind.cashIn : EntryKind.cashOut,
+                kinds: editing
+                    ? const [EntryKind.cashIn, EntryKind.cashOut]
+                    : EntryKind.values,
+                onChanged: (kind) => switch (kind) {
+                  EntryKind.cashIn => _setType(TransactionType.cashIn),
+                  EntryKind.cashOut => _setType(TransactionType.cashOut),
+                  EntryKind.transfer => _toTransfer(),
+                },
+              ),
+              if (!editing && store.templates.isNotEmpty) ...[
+                const SizedBox(height: 12),
+                _TemplateRow(
+                  templates: store.templates,
+                  currencyOf: (t) =>
+                      store.bookById(t.bookId)?.currency ?? currency.code,
+                  onPick: _applyTemplate,
+                  onManage: () => openTemplates(context),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(
-                        heading,
-                        style: pfText(20, weight: w900),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      InkWell(
-                        onTap: editing
-                            ? null
-                            : () async {
-                                final picked = await pickBook(
-                                  context,
-                                  selected: bookId,
-                                );
-                                if (picked != null) {
-                                  setState(() => bookId = picked);
-                                }
-                              },
-                        child: Row(
-                          children: [
-                            Flexible(
-                              child: Text(
-                                '${book?.name ?? ''} · ${currency.code}',
-                                style: pfText(12, color: c.sub),
-                                overflow: TextOverflow.ellipsis,
-                              ),
-                            ),
-                            if (!editing && store.books.length > 1)
-                              Icon(
-                                LucideIcons.chevronDown,
-                                size: 13,
-                                color: c.sub,
-                              ),
-                          ],
+              ],
+              const SizedBox(height: 16),
+              Container(
+                padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.line, width: 2)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      currency.symbol,
+                      style: pfText(24, weight: w900, color: c.sub),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: amount,
+                        focusNode: amountFocus,
+                        autofocus: !editing && widget.template == null,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [
+                          AmountInputFormatter(indian: currency.indianGrouping),
+                        ],
+                        onChanged: (_) {
+                          if (error != null) setState(() => error = null);
+                        },
+                        style: pfText(
+                          44,
+                          weight: w900,
+                          color: amountColor,
+                          letterSpacing: -1,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: '0',
+                          hintStyle: pfText(44, weight: w900, color: c.mute),
                         ),
                       ),
-                    ],
-                  ),
-                ),
-                const SizedBox(width: 8),
-                Tooltip(
-                  message: l.templateStarHint,
-                  child: PfSmallButton(
-                    label: l.templateStar,
-                    icon: LucideIcons.star,
-                    background: c.card,
-                    foreground: c.gold,
-                    fontSize: 13,
-                    radius: 16,
-                    onPressed: _star,
-                  ),
-                ),
-              ],
-            ),
-            const SizedBox(height: 16),
-            EntryKindToggle(
-              value: isIn ? EntryKind.cashIn : EntryKind.cashOut,
-              kinds: editing
-                  ? const [EntryKind.cashIn, EntryKind.cashOut]
-                  : EntryKind.values,
-              onChanged: (kind) => switch (kind) {
-                EntryKind.cashIn => _setType(TransactionType.cashIn),
-                EntryKind.cashOut => _setType(TransactionType.cashOut),
-                EntryKind.transfer => _toTransfer(),
-              },
-            ),
-            if (!editing && store.templates.isNotEmpty) ...[
-              const SizedBox(height: 12),
-              _TemplateRow(
-                templates: store.templates,
-                currencyOf: (t) =>
-                    store.bookById(t.bookId)?.currency ?? currency.code,
-                onPick: _applyTemplate,
-                onManage: () => openTemplates(context),
-              ),
-            ],
-            const SizedBox(height: 16),
-            Container(
-              padding: const EdgeInsets.fromLTRB(4, 8, 4, 8),
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: c.line, width: 2)),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    currency.symbol,
-                    style: pfText(24, weight: w900, color: c.sub),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: amount,
-                      focusNode: amountFocus,
-                      autofocus: !editing && widget.template == null,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [const AmountInputFormatter()],
-                      onChanged: (_) {
-                        if (error != null) setState(() => error = null);
-                      },
-                      style: pfText(
-                        44,
-                        weight: w900,
-                        color: amountColor,
-                        letterSpacing: -1,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: '0',
-                        hintStyle: pfText(44, weight: w900, color: c.mute),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            PfCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PfField(
-                    label: l.entryTitleLabel,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 13,
-                    ),
-                    child: TextField(
-                      controller: title,
-                      textCapitalization: TextCapitalization.sentences,
-                      onChanged: (_) => setState(() {
-                        error = null;
-                        suggest = !editing;
-                      }),
-                      style: pfText(16, color: c.ink),
-                      decoration: InputDecoration(
-                        hintText: l.entryTitleHint,
-                        hintStyle: pfText(16, color: c.mute),
-                      ),
-                    ),
-                  ),
-                  if (suggest)
-                    for (final past in store.titleSuggestions(title.text))
-                      _Suggestion(
-                        entry: past,
-                        typed: title.text,
-                        onTap: () => _applySuggestion(past),
-                      ),
-                  const PfDivider(),
-                  PfPickerRow(
-                    icon: categoryIcon(category),
-                    label: l.category,
-                    value: subcategoryLabel(category, subcategory),
-                    onTap: () async {
-                      final picked = await pickCategoryAndSub(
-                        context,
-                        category: category,
-                        subcategory: subcategory,
-                      );
-                      if (picked != null) {
-                        setState(() {
-                          category = picked.$1;
-                          subcategory = picked.$2;
-                        });
-                      }
-                    },
-                  ),
-                  const PfDivider(),
-                  PfPickerRow(
-                    icon: LucideIcons.wallet,
-                    label: l.paymentMode,
-                    value: mode,
-                    onTap: () async {
-                      final picked = await pickPaymentMode(
-                        context,
-                        selected: mode,
-                      );
-                      if (picked != null) setState(() => mode = picked);
-                    },
-                  ),
-                  const PfDivider(),
-                  PfPickerRow(
-                    icon: LucideIcons.clock,
-                    label: l.entryDateTime,
-                    value: entryWhenLabel(l, when),
-                    chevron: false,
-                    onTap: _pickWhen,
-                  ),
-                  if (!editing) ...[
-                    const PfDivider(),
-                    PfPickerRow(
-                      icon: LucideIcons.repeat,
-                      label: l.repeatLabel,
-                      value: repeatLabel(l, repeat),
-                      hint: repeat == null ? null : l.repeatConfirmEach,
-                      onTap: _pickRepeat,
                     ),
                   ],
-                  const PfDivider(),
-                  PfField(
-                    label: l.entryNotes,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 13,
-                    ),
-                    child: TextField(
-                      controller: notes,
-                      textCapitalization: TextCapitalization.sentences,
-                      style: pfText(15, weight: w700, color: c.ink),
-                      decoration: InputDecoration(
-                        hintText: l.optional,
-                        hintStyle: pfText(15, weight: w700, color: c.mute),
+                ),
+              ),
+              const SizedBox(height: 16),
+              PfCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    PfField(
+                      label: l.entryTitleLabel,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 13,
+                      ),
+                      child: TextField(
+                        controller: title,
+                        textCapitalization: TextCapitalization.sentences,
+                        onChanged: (_) => setState(() {
+                          error = null;
+                          suggest = !editing;
+                        }),
+                        style: pfText(16, color: c.ink),
+                        decoration: InputDecoration(
+                          hintText: l.entryTitleHint,
+                          hintStyle: pfText(16, color: c.mute),
+                        ),
                       ),
                     ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 16),
-            TagField(
-              tags: tags,
-              onChanged: (value) => setState(() => tags = value),
-            ),
-            // Goals are tracked in NPR; linking other currencies would mix
-            // amounts without conversion.
-            if (isIn && store.goals.isNotEmpty && currency.code == 'NPR') ...[
-              const SizedBox(height: 16),
-              PfSectionLabel(l.entryAddToGoal, optional: true),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final goal in store.goals)
-                    PfChoiceChip(
-                      label: goal.name,
-                      icon: LucideIcons.target,
-                      selected: goalId == goal.id,
-                      onTap: () => setState(
-                        () => goalId = goalId == goal.id ? null : goal.id,
+                    if (suggest)
+                      for (final past in store.titleSuggestions(title.text))
+                        _Suggestion(
+                          entry: past,
+                          typed: title.text,
+                          onTap: () => _applySuggestion(past),
+                        ),
+                    const PfDivider(),
+                    PfPickerRow(
+                      icon: categoryIcon(category),
+                      label: l.category,
+                      value: subcategoryLabel(category, subcategory),
+                      onTap: () async {
+                        final picked = await pickCategoryAndSub(
+                          context,
+                          category: category,
+                          subcategory: subcategory,
+                          type: type,
+                        );
+                        if (picked != null) {
+                          setState(() {
+                            category = picked.$1;
+                            subcategory = picked.$2;
+                          });
+                        }
+                      },
+                    ),
+                    const PfDivider(),
+                    PfPickerRow(
+                      icon: LucideIcons.wallet,
+                      label: l.paymentMode,
+                      value: mode,
+                      onTap: () async {
+                        final picked = await pickPaymentMode(
+                          context,
+                          selected: mode,
+                        );
+                        if (picked != null) setState(() => mode = picked);
+                      },
+                    ),
+                    const PfDivider(),
+                    PfPickerRow(
+                      icon: LucideIcons.clock,
+                      label: l.entryDateTime,
+                      value: entryWhenLabel(l, when),
+                      chevron: false,
+                      onTap: _pickWhen,
+                    ),
+                    if (!editing) ...[
+                      const PfDivider(),
+                      PfPickerRow(
+                        icon: LucideIcons.repeat,
+                        label: l.repeatLabel,
+                        value: repeatLabel(l, repeat),
+                        hint: repeat == null ? null : l.repeatConfirmEach,
+                        onTap: _pickRepeat,
+                      ),
+                    ],
+                    const PfDivider(),
+                    PfField(
+                      label: l.entryNotes,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 13,
+                      ),
+                      child: TextField(
+                        controller: notes,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: pfText(15, weight: w700, color: c.ink),
+                        decoration: InputDecoration(
+                          hintText: l.optional,
+                          hintStyle: pfText(15, weight: w700, color: c.mute),
+                        ),
                       ),
                     ),
-                ],
+                  ],
+                ),
               ),
-            ],
-            if (error != null) ...[
               const SizedBox(height: 16),
-              PfErrorBanner(error!),
-            ],
-            const SizedBox(height: 16),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                if (!editing) ...[
-                  Expanded(
-                    child: PfButton(
-                      label: l.entrySaveAnother,
-                      style: PfButtonStyle.soft,
-                      fontSize: 14.5,
-                      onPressed: saving ? null : () => _save(another: true),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                ],
-                Expanded(
-                  child: PfButton(
-                    label: l.entrySave,
-                    icon: LucideIcons.check,
-                    onPressed: saving ? null : _save,
-                  ),
+              TagField(
+                tags: tags,
+                onChanged: (value) => setState(() => tags = value),
+              ),
+              // Goals are tracked in NPR; linking other currencies would mix
+              // amounts without conversion.
+              if (isIn && store.goals.isNotEmpty && currency.code == 'NPR') ...[
+                const SizedBox(height: 16),
+                PfSectionLabel(l.entryAddToGoal, optional: true),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
+                  children: [
+                    for (final goal in store.goals)
+                      PfChoiceChip(
+                        label: goal.name,
+                        icon: LucideIcons.target,
+                        selected: goalId == goal.id,
+                        onTap: () => setState(
+                          () => goalId = goalId == goal.id ? null : goal.id,
+                        ),
+                      ),
+                  ],
                 ),
               ],
-            ),
-            const SizedBox(height: 30),
-          ],
+              if (error != null) ...[
+                const SizedBox(height: 16),
+                PfErrorBanner(error!),
+              ],
+              const SizedBox(height: 16),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  if (!editing) ...[
+                    Expanded(
+                      child: PfButton(
+                        label: l.entrySaveAnother,
+                        style: PfButtonStyle.soft,
+                        fontSize: 14.5,
+                        onPressed: saving ? null : () => _save(another: true),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  Expanded(
+                    child: PfButton(
+                      label: l.entrySave,
+                      icon: LucideIcons.check,
+                      onPressed: saving ? null : _save,
+                    ),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 30),
+            ],
+          ),
         ),
       ),
     );
@@ -650,7 +667,7 @@ class _EntryFormScreenState extends State<EntryFormScreen> {
 String entryWhenLabel(AppLocalizations l, DateTime value) {
   final now = DateTime.now();
   final day = sameDay(value, now)
-      ? l.entryWhenToday(DateFormat('d MMM').format(value))
+      ? l.entryWhenToday(dateText('d MMM', value))
       : DateFormat(
           value.year == now.year ? 'EEE, d MMM' : 'd MMM y',
         ).format(value);

@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import '../../core/format.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/app_info.dart';
@@ -28,7 +29,7 @@ class _BackupCreateScreenState extends State<BackupCreateScreen> {
   String? error;
 
   late final fileName =
-      'Paisa Flow ${DateFormat('yyyy-MM-dd').format(DateTime.now())}.pfbak';
+      'Paisa Flow ${dateText('yyyy-MM-dd', DateTime.now())}.pfbak';
 
   @override
   void dispose() {

@@ -72,7 +72,24 @@ String signedMoney(num value, [String currency = 'NPR']) =>
 String balanceMoney(num value, [String currency = 'NPR']) =>
     value < 0 ? '− ${money(value, currency)}' : money(value, currency);
 
-String timeLabel(DateTime date) => DateFormat('h:mm a').format(date);
+/// The language dates are written in, kept in step with the setting by
+/// [AppStore]. Exports stay English so the app can read them back.
+String appLanguage = 'en';
+
+final _devanagari = RegExp('[०-९]');
+
+/// A date written in the app's language, with Latin digits so it reads
+/// beside the amounts: `25 Nov 2026`, or `२५` → `25 नोभेम्बर 2026`.
+String dateText(String pattern, DateTime date) {
+  final text = DateFormat(pattern, appLanguage).format(date);
+  if (appLanguage == 'en') return text;
+  return text.replaceAllMapped(
+    _devanagari,
+    (match) => '${match[0]!.codeUnitAt(0) - 0x0966}',
+  );
+}
+
+String timeLabel(DateTime date) => dateText('h:mm a', date);
 
 String initials(String name) {
   final parts = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty);

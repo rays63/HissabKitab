@@ -6,8 +6,10 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import '../../core/amount_input.dart';
 import '../../core/format.dart';
 import '../../data/app_store.dart';
+import '../../data/models.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
+import '../../widgets/account_type.dart';
 import '../../widgets/pf.dart';
 import '../../widgets/store_sheets.dart';
 import 'profile_screen.dart';
@@ -25,6 +27,7 @@ class _SetupScreenState extends State<SetupScreen> {
   final name = TextEditingController(text: 'Personal');
   final opening = TextEditingController();
   String currency = 'NPR';
+  AccountType type = AccountType.cash;
   bool saving = false;
 
   @override
@@ -43,6 +46,7 @@ class _SetupScreenState extends State<SetupScreen> {
       await AppScope.read(context).finishSetup(
         name: name.text,
         currency: currency,
+        type: type,
         openingBalance:
             double.tryParse(opening.text.replaceAll(',', '').trim()) ?? 0,
       );
@@ -152,6 +156,27 @@ class _SetupScreenState extends State<SetupScreen> {
                                   ),
                                 ],
                               ),
+                            ),
+                          ),
+                          const PfDivider(),
+                          PfField(
+                            label: l.accountTypeLabel,
+                            child: Wrap(
+                              spacing: 8,
+                              runSpacing: 8,
+                              children: [
+                                for (final option in const [
+                                  AccountType.cash,
+                                  AccountType.bank,
+                                  AccountType.wallet,
+                                ])
+                                  PfChoiceChip(
+                                    label: accountTypeLabel(l, option),
+                                    icon: accountTypeIcon(option),
+                                    selected: option == type,
+                                    onTap: () => setState(() => type = option),
+                                  ),
+                              ],
                             ),
                           ),
                           const PfDivider(),

@@ -3695,4 +3695,21 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get planRemoveConfirm =>
       'Remove this plan from the account? The entries it recorded stay.';
+
+  @override
+  String get discardTitle => 'Leave without saving?';
+
+  @override
+  String get discardBody => 'What you typed here will be lost.';
+
+  @override
+  String get discardKeep => 'Keep editing';
+
+  @override
+  String get discardLeave => 'Discard';
+
+  @override
+  String owedShort(String amount) {
+    return 'Owed $amount';
+  }
 }

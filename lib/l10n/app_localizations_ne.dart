@@ -290,12 +290,12 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String splitFewerShares(String name) {
-    return '$name को भाग घटाउनुहोस्';
+    return '$nameको भाग घटाउनुहोस्';
   }
 
   @override
   String splitMoreShares(String name) {
-    return '$name को भाग बढाउनुहोस्';
+    return '$nameको भाग बढाउनुहोस्';
   }
 
   @override
@@ -1666,7 +1666,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String historySettled(String source) {
-    return '$source को हिसाब मिलाउँदा बनाइयो';
+    return '$sourceको हिसाब मिलाउँदा बनाइयो';
   }
 
   @override
@@ -1895,7 +1895,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String valueUpdateBody(String account) {
-    return '$account को आजको मूल्य कति छ? आफ्नो फन्डको विवरण वा एपबाट हेर्नुहोस्।';
+    return '$accountको आजको मूल्य कति छ? आफ्नो फन्डको विवरण वा एपबाट हेर्नुहोस्।';
   }
 
   @override
@@ -2190,7 +2190,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String transferFeePart(String from, String to) {
-    return 'ट्रान्सफर $from → $to को अंश। यो शुल्क मेटाउँदा ट्रान्सफर रहन्छ।';
+    return 'ट्रान्सफर $from → $toको अंश। यो शुल्क मेटाउँदा ट्रान्सफर रहन्छ।';
   }
 
   @override
@@ -2333,7 +2333,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String tagRenameTitle(String tag) {
-    return '#$tag को नाम बदल्नुहोस्';
+    return '#$tagको नाम बदल्नुहोस्';
   }
 
   @override
@@ -2740,7 +2740,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String restoreDoneReplace(String date) {
-    return 'तपाईंको डाटा अब $date को ब्याकअपसँग मिल्छ।';
+    return 'तपाईंको डाटा अब $dateको ब्याकअपसँग मिल्छ।';
   }
 
   @override
@@ -3038,7 +3038,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String flowTitle(String month) {
-    return '$month को प्रवाह';
+    return '$monthको प्रवाह';
   }
 
   @override
@@ -3455,7 +3455,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String subRename(String name) {
-    return '$name को नाम बदल्नुहोस्';
+    return '$nameको नाम बदल्नुहोस्';
   }
 
   @override
@@ -3555,7 +3555,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String commitShare(String percent, String month) {
-    return '$month को आम्दानीको $percent%';
+    return '$monthको आम्दानीको $percent%';
   }
 
   @override
@@ -3583,7 +3583,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String commitMetaShare(String amount) {
-    return '$amount को मासिक हिस्सा';
+    return '$amountको मासिक हिस्सा';
   }
 
   @override
@@ -3604,4 +3604,21 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get planRemoveConfirm =>
       'यो योजना खाताबाट हटाउने? यसले दर्ता गरेका प्रविष्टिहरू रहनेछन्।';
+
+  @override
+  String get discardTitle => 'नबचाई बाहिरिने?';
+
+  @override
+  String get discardBody => 'यहाँ लेखेको कुरा हराउनेछ।';
+
+  @override
+  String get discardKeep => 'लेखिरहनुहोस्';
+
+  @override
+  String get discardLeave => 'हटाउनुहोस्';
+
+  @override
+  String owedShort(String amount) {
+    return '$amount तिर्न बाँकी';
+  }
 }

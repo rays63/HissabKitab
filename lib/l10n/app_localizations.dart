@@ -5826,6 +5826,36 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Remove this plan from the account? The entries it recorded stay.'**
   String get planRemoveConfirm;
+
+  /// No description provided for @discardTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get discardTitle;
+
+  /// No description provided for @discardBody.
+  ///
+  /// In en, this message translates to:
+  /// **'What you typed here will be lost.'**
+  String get discardBody;
+
+  /// No description provided for @discardKeep.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep editing'**
+  String get discardKeep;
+
+  /// No description provided for @discardLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'Discard'**
+  String get discardLeave;
+
+  /// No description provided for @owedShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Owed {amount}'**
+  String owedShort(String amount);
 }
 
 class _AppLocalizationsDelegate

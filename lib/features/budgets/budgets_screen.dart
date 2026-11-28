@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/nav.dart';
@@ -144,10 +143,11 @@ class _BudgetsScreenState extends State<BudgetsScreen> {
                 const SizedBox(width: 8),
                 Text(
                   store.monthStartDay == 1
-                      ? l.budgetMonth(DateFormat('MMMM y').format(month))
+                      ? l.budgetMonth(dateText('MMMM y', month))
                       : l.budgetPeriod(
-                          DateFormat('d MMM').format(store.periodOf(month).$1),
-                          DateFormat('d MMM y').format(
+                          dateText('d MMM', store.periodOf(month).$1),
+                          dateText(
+                            'd MMM y',
                             store
                                 .periodOf(month)
                                 .$2

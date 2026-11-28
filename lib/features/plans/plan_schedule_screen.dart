@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../core/format.dart';
 import '../../data/app_store.dart';
@@ -82,7 +81,8 @@ class PlanScheduleScreen extends StatelessWidget {
                       // The months already paid are the ones behind us.
                       done: month.month <= paid,
                       cells: [
-                        DateFormat('MMM yy').format(
+                        dateText(
+                          'MMM yy',
                           DateTime(
                             plan.startDate.year,
                             plan.startDate.month + month.month - 1,

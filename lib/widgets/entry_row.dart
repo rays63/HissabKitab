@@ -192,9 +192,24 @@ class EntryRow extends StatelessWidget {
                           FittedBox(
                             fit: BoxFit.scaleDown,
                             child: Text(
-                              context.l10n.balanceShort(
-                                balanceMoney(entry.runningBalance, currency),
-                              ),
+                              // On a card or loan the figure is what is
+                              // owed, as the account header says it.
+                              (AppScope.read(
+                                        context,
+                                      ).bookById(entry.bookId)?.isLiability ??
+                                      false)
+                                  ? context.l10n.owedShort(
+                                      balanceMoney(
+                                        -entry.runningBalance,
+                                        currency,
+                                      ),
+                                    )
+                                  : context.l10n.balanceShort(
+                                      balanceMoney(
+                                        entry.runningBalance,
+                                        currency,
+                                      ),
+                                    ),
                               style: pfText(11, weight: w800, color: c.mute),
                             ),
                           ),

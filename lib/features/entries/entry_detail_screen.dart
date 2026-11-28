@@ -126,7 +126,7 @@ class EntryDetailScreen extends StatelessWidget {
         store.bookById(id)?.name ?? l.transferDeletedAccount;
     final when = (
       l.entryDateTime,
-      '${DateFormat('d MMM y').format(entry.occurredAt)} · ${timeLabel(entry.occurredAt)}',
+      '${dateText('d MMM y', entry.occurredAt)} · ${timeLabel(entry.occurredAt)}',
     );
     final fields = transfer
         ? _transferFields(l, store, legs, nameOf, when)
@@ -227,7 +227,12 @@ class EntryDetailScreen extends StatelessWidget {
                     const PfDivider(),
                     _FieldLine(
                       label: l.entryRunningBalance,
-                      value: balanceMoney(entry.runningBalance, currency),
+                      // A card or loan is read as what is owed.
+                      value: book?.isLiability ?? false
+                          ? l.owedShort(
+                              balanceMoney(-entry.runningBalance, currency),
+                            )
+                          : balanceMoney(entry.runningBalance, currency),
                       strong: true,
                     ),
                   ],
@@ -362,7 +367,7 @@ class EntryDetailScreen extends StatelessWidget {
                       text: entry.importSource.isEmpty
                           ? l.entryCreated
                           : l.entryImportedFrom(entry.importSource),
-                      when: DateFormat('d MMM, h:mm a').format(entry.createdAt),
+                      when: dateText('d MMM, h:mm a', entry.createdAt),
                       latest: true,
                     ),
                 ],

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/amount_input.dart';
@@ -152,7 +151,7 @@ class _ValueUpdateSheetState extends State<_ValueUpdateSheet> {
             child: PfPickerRow(
               icon: LucideIcons.calendar,
               label: l.entryDateTime,
-              value: DateFormat('d MMM y').format(when),
+              value: dateText('d MMM y', when),
               onTap: () => _pickDate(store),
             ),
           ),

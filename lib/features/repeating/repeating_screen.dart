@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/format.dart';
@@ -112,7 +111,7 @@ class _Row extends StatelessWidget {
                   style: pfText(12, weight: w700, color: c.sub),
                 ),
                 Text(
-                  l.repeatingNext(DateFormat('d MMM y').format(item.nextDue)),
+                  l.repeatingNext(dateText('d MMM y', item.nextDue)),
                   style: pfText(11.5, weight: w800, color: c.cashIn),
                 ),
               ],

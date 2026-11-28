@@ -9,6 +9,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/account_type.dart';
 import '../../widgets/entry_kind_toggle.dart';
+import '../../widgets/discard_guard.dart';
 import '../../widgets/pf.dart';
 import '../../widgets/tags.dart';
 import '../../widgets/store_sheets.dart';
@@ -68,9 +69,11 @@ class _TransferFormScreenState extends State<TransferFormScreen> {
 
   bool get editing => existing != null;
 
-  static String _plain(double value) => value == value.roundToDouble()
-      ? value.toStringAsFixed(0)
-      : value.toStringAsFixed(2);
+  static String _plain(double value) => groupDigits(
+    value == value.roundToDouble()
+        ? value.toStringAsFixed(0)
+        : value.toStringAsFixed(2),
+  );
 
   static double _parse(String text) =>
       double.tryParse(text.replaceAll(',', '').trim()) ?? 0;
@@ -212,6 +215,11 @@ class _TransferFormScreenState extends State<TransferFormScreen> {
     Navigator.pop(context);
   }
 
+  /// Something typed that isn't saved yet.
+  bool _dirty() =>
+      !editing &&
+      (amount.text.trim().isNotEmpty || notes.text.trim().isNotEmpty);
+
   @override
   Widget build(BuildContext context) {
     final store = AppScope.watch(context);
@@ -224,167 +232,170 @@ class _TransferFormScreenState extends State<TransferFormScreen> {
     final toCurrency = Currency.of(to.currency);
     final cross = from.currency != to.currency;
     final single = store.books.length < 2;
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: pagePadding,
-          children: [
-            Row(
-              children: [
-                PfIconButton(
-                  icon: LucideIcons.x,
-                  tooltip: l.close,
-                  onPressed: () => Navigator.maybePop(context),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Text(
-                    editing ? l.transferEditTitle : l.transfer,
-                    style: pfText(20, weight: w900),
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Scaffold(
+        body: SafeArea(
+          child: ListView(
+            padding: pagePadding,
+            children: [
+              Row(
+                children: [
+                  PfIconButton(
+                    icon: LucideIcons.x,
+                    tooltip: l.close,
+                    onPressed: () => Navigator.maybePop(context),
                   ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      editing ? l.transferEditTitle : l.transfer,
+                      style: pfText(20, weight: w900),
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ),
+                ],
+              ),
+              if (!editing) ...[
+                const SizedBox(height: 14),
+                EntryKindToggle(
+                  value: EntryKind.transfer,
+                  onChanged: (kind) => switch (kind) {
+                    EntryKind.cashIn => _toEntry(TransactionType.cashIn),
+                    EntryKind.cashOut => _toEntry(TransactionType.cashOut),
+                    EntryKind.transfer => null,
+                  },
                 ),
               ],
-            ),
-            if (!editing) ...[
               const SizedBox(height: 14),
-              EntryKindToggle(
-                value: EntryKind.transfer,
-                onChanged: (kind) => switch (kind) {
-                  EntryKind.cashIn => _toEntry(TransactionType.cashIn),
-                  EntryKind.cashOut => _toEntry(TransactionType.cashOut),
-                  EntryKind.transfer => null,
-                },
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 4),
+                child: Text(
+                  l.transferAmountIn(from.currency),
+                  style: pfText(12, weight: w800, color: c.sub),
+                ),
               ),
+              Container(
+                padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+                decoration: BoxDecoration(
+                  border: Border(bottom: BorderSide(color: c.line, width: 2)),
+                ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.baseline,
+                  textBaseline: TextBaseline.alphabetic,
+                  children: [
+                    Text(
+                      fromCurrency.symbol,
+                      style: pfText(24, weight: w900, color: c.sub),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: TextField(
+                        controller: amount,
+                        autofocus: !editing && amount.text.isEmpty,
+                        keyboardType: const TextInputType.numberWithOptions(
+                          decimal: true,
+                        ),
+                        inputFormatters: [const AmountInputFormatter()],
+                        onChanged: (_) => setState(() => error = null),
+                        style: pfText(
+                          42,
+                          weight: w900,
+                          color: c.blue,
+                          letterSpacing: -1,
+                        ),
+                        decoration: InputDecoration(
+                          hintText: '0',
+                          hintStyle: pfText(42, weight: w900, color: c.mute),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              _AccountsCard(
+                from: from,
+                to: to,
+                store: store,
+                onPickFrom: () => _pick(from: true),
+                onPickTo: () => _pick(from: false),
+                onSwap: _swap,
+              ),
+              if (single) ...[
+                const SizedBox(height: 14),
+                PfNote(icon: LucideIcons.info, text: l.transferNeedTwo),
+              ] else if (cross) ...[
+                const SizedBox(height: 14),
+                _CrossCurrencyCard(
+                  from: fromCurrency,
+                  to: toCurrency,
+                  controller: received,
+                  sent: _parse(amount.text),
+                  onChanged: () => setState(() => error = null),
+                ),
+              ] else if (fromId != toId)
+                ..._casePreview(store, l, c, from, to),
+              const SizedBox(height: 14),
+              PfCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    _FeeField(
+                      controller: fee,
+                      symbol: fromCurrency.symbol,
+                      // The balance preview includes the fee.
+                      onChanged: () => setState(() => error = null),
+                    ),
+                    const PfDivider(),
+                    PfPickerRow(
+                      icon: LucideIcons.clock,
+                      label: l.entryDateTime,
+                      value: entryWhenLabel(l, when),
+                      chevron: false,
+                      onTap: _pickWhen,
+                    ),
+                    const PfDivider(),
+                    PfField(
+                      label: l.entryNotes,
+                      padding: const EdgeInsets.symmetric(
+                        horizontal: 18,
+                        vertical: 13,
+                      ),
+                      child: TextField(
+                        controller: notes,
+                        textCapitalization: TextCapitalization.sentences,
+                        style: pfText(15, weight: w700, color: c.ink),
+                        decoration: InputDecoration(
+                          hintText: l.transferNotesHint,
+                          hintStyle: pfText(15, weight: w700, color: c.mute),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              TagField(
+                tags: tags,
+                onChanged: (value) => setState(() => tags = value),
+              ),
+              const SizedBox(height: 14),
+              PfNote(icon: LucideIcons.info, text: l.transferExplain),
+              if (error != null) ...[
+                const SizedBox(height: 14),
+                PfErrorBanner(error!),
+              ],
+              const SizedBox(height: 14),
+              PfButton(
+                label: l.entrySave,
+                icon: LucideIcons.check,
+                onPressed: saving || single ? null : _save,
+              ),
+              const SizedBox(height: 30),
             ],
-            const SizedBox(height: 14),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                l.transferAmountIn(from.currency),
-                style: pfText(12, weight: w800, color: c.sub),
-              ),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-              decoration: BoxDecoration(
-                border: Border(bottom: BorderSide(color: c.line, width: 2)),
-              ),
-              child: Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  Text(
-                    fromCurrency.symbol,
-                    style: pfText(24, weight: w900, color: c.sub),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: TextField(
-                      controller: amount,
-                      autofocus: !editing && amount.text.isEmpty,
-                      keyboardType: const TextInputType.numberWithOptions(
-                        decimal: true,
-                      ),
-                      inputFormatters: [const AmountInputFormatter()],
-                      onChanged: (_) => setState(() => error = null),
-                      style: pfText(
-                        42,
-                        weight: w900,
-                        color: c.blue,
-                        letterSpacing: -1,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: '0',
-                        hintStyle: pfText(42, weight: w900, color: c.mute),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            _AccountsCard(
-              from: from,
-              to: to,
-              store: store,
-              onPickFrom: () => _pick(from: true),
-              onPickTo: () => _pick(from: false),
-              onSwap: _swap,
-            ),
-            if (single) ...[
-              const SizedBox(height: 14),
-              PfNote(icon: LucideIcons.info, text: l.transferNeedTwo),
-            ] else if (cross) ...[
-              const SizedBox(height: 14),
-              _CrossCurrencyCard(
-                from: fromCurrency,
-                to: toCurrency,
-                controller: received,
-                sent: _parse(amount.text),
-                onChanged: () => setState(() => error = null),
-              ),
-            ] else if (fromId != toId)
-              ..._casePreview(store, l, c, from, to),
-            const SizedBox(height: 14),
-            PfCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  _FeeField(
-                    controller: fee,
-                    symbol: fromCurrency.symbol,
-                    // The balance preview includes the fee.
-                    onChanged: () => setState(() => error = null),
-                  ),
-                  const PfDivider(),
-                  PfPickerRow(
-                    icon: LucideIcons.clock,
-                    label: l.entryDateTime,
-                    value: entryWhenLabel(l, when),
-                    chevron: false,
-                    onTap: _pickWhen,
-                  ),
-                  const PfDivider(),
-                  PfField(
-                    label: l.entryNotes,
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 18,
-                      vertical: 13,
-                    ),
-                    child: TextField(
-                      controller: notes,
-                      textCapitalization: TextCapitalization.sentences,
-                      style: pfText(15, weight: w700, color: c.ink),
-                      decoration: InputDecoration(
-                        hintText: l.transferNotesHint,
-                        hintStyle: pfText(15, weight: w700, color: c.mute),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            TagField(
-              tags: tags,
-              onChanged: (value) => setState(() => tags = value),
-            ),
-            const SizedBox(height: 14),
-            PfNote(icon: LucideIcons.info, text: l.transferExplain),
-            if (error != null) ...[
-              const SizedBox(height: 14),
-              PfErrorBanner(error!),
-            ],
-            const SizedBox(height: 14),
-            PfButton(
-              label: l.entrySave,
-              icon: LucideIcons.check,
-              onPressed: saving || single ? null : _save,
-            ),
-            const SizedBox(height: 30),
-          ],
+          ),
         ),
       ),
     );

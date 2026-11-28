@@ -2859,5 +2859,17 @@
       }
     }
   },
-  "planRemoveConfirm": "Remove this plan from the account? The entries it recorded stay."
+  "planRemoveConfirm": "Remove this plan from the account? The entries it recorded stay.",
+  "discardTitle": "Leave without saving?",
+  "discardBody": "What you typed here will be lost.",
+  "discardKeep": "Keep editing",
+  "discardLeave": "Discard",
+  "owedShort": "Owed {amount}",
+  "@owedShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  }
 }

@@ -3,6 +3,7 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/format.dart';
 import '../data/app_store.dart';
+import '../data/models.dart';
 import 'category_icons.dart';
 import 'account_type.dart';
 import 'option_sheet.dart';
@@ -18,6 +19,9 @@ Future<String?> pickCategory(
   String? selected,
   bool manageOnly = false,
   bool markSubcategories = false,
+
+  /// Narrows the list to the categories that suit money in or money out.
+  TransactionType? type,
 }) {
   final store = AppScope.read(context);
   return _pickEditable(
@@ -28,7 +32,7 @@ Future<String?> pickCategory(
     title: context.l10n.category,
     selected: selected,
     manageOnly: manageOnly,
-    items: () => store.categories,
+    items: () => store.categoriesFor(type, keep: selected),
     icon: categoryIcon,
     rename: store.renameCategory,
     add: store.addCategory,
@@ -42,6 +46,7 @@ Future<(String, String)?> pickCategoryAndSub(
   BuildContext context, {
   String? category,
   String subcategory = '',
+  TransactionType? type,
 }) async {
   final store = AppScope.read(context);
   final l = context.l10n;
@@ -49,6 +54,7 @@ Future<(String, String)?> pickCategoryAndSub(
     context,
     selected: category,
     markSubcategories: true,
+    type: type,
   );
   if (picked == null || !context.mounted) return null;
   if (store.subcategoriesOf(picked).isEmpty) return (picked, '');

@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/amount_input.dart';
@@ -181,7 +180,7 @@ class _PlanMaturitySheetState extends State<_PlanMaturitySheet> {
                 PfPickerRow(
                   icon: LucideIcons.calendar,
                   label: l.entryDateTime,
-                  value: DateFormat('d MMM y').format(when),
+                  value: dateText('d MMM y', when),
                   onTap: () async {
                     final picked = await showDatePicker(
                       context: context,
@@ -226,11 +225,7 @@ class _PlanMaturitySheetState extends State<_PlanMaturitySheet> {
             ),
           ),
           const SizedBox(height: 16),
-          PfButton(
-            label: l.save,
-            icon: LucideIcons.check,
-            onPressed: _save,
-          ),
+          PfButton(label: l.save, icon: LucideIcons.check, onPressed: _save),
           const SizedBox(height: 8),
         ],
       ),

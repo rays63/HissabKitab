@@ -2,7 +2,8 @@ import 'dart:async';
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import '../../core/format.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/reminder.dart';
@@ -175,9 +176,7 @@ class _RestoreScreenState extends State<RestoreScreen> {
 
   String get _fileMeta {
     final kb = (widget.bytes.length / 1024).ceil();
-    final created = info == null
-        ? null
-        : DateFormat('d MMM y').format(info!.createdAt);
+    final created = info == null ? null : dateText('d MMM y', info!.createdAt);
     return [?created, '$kb KB'].join(' · ');
   }
 
@@ -301,7 +300,7 @@ class _RestoreScreenState extends State<RestoreScreen> {
     final dates = b.transactions.map((e) => e.occurredAt).toList()..sort();
     final range = dates.isEmpty
         ? '—'
-        : '${DateFormat('d MMM y').format(dates.first)} – ${DateFormat('d MMM y').format(dates.last)}';
+        : '${dateText('d MMM y', dates.first)} – ${dateText('d MMM y', dates.last)}';
     final store = AppScope.read(context);
     final merge = store.mergePreview(b);
     final facts = [
@@ -309,10 +308,7 @@ class _RestoreScreenState extends State<RestoreScreen> {
       (l.restoreEntriesLabel, '${b.transactions.length}'),
       (l.tags, '${b.allTags.length}'),
       (l.restoreRange, range),
-      (
-        l.restoreCreated,
-        DateFormat('d MMM y · h:mm a').format(info!.createdAt),
-      ),
+      (l.restoreCreated, dateText('d MMM y · h:mm a', info!.createdAt)),
       (l.restoreVersion, info!.appVersion),
     ];
     return [
@@ -509,9 +505,7 @@ class _RestoreScreenState extends State<RestoreScreen> {
       const SizedBox(height: 6),
       Text(
         replace
-            ? l.restoreDoneReplace(
-                DateFormat('d MMM y').format(info!.createdAt),
-              )
+            ? l.restoreDoneReplace(dateText('d MMM y', info!.createdAt))
             : l.restoreDoneMerge(added),
         style: pfText(14.5, weight: w600, color: c.sub, height: 1.45),
       ),

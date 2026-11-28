@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../core/format.dart';
@@ -171,10 +170,11 @@ class _PlanDetails extends StatelessWidget {
                 ),
                 Text(switch (plan.kind) {
                   // Once the term is up, the date speaks for itself.
-                  _ when mature => DateFormat('d MMM y').format(plan.endsOn!),
+                  _ when mature => dateText('d MMM y', plan.endsOn!),
                   // The month of the last instalment, not the one after.
                   PlanKind.loanEmi => l.planPayoff(
-                    DateFormat('MMM y').format(
+                    dateText(
+                      'MMM y',
                       DateTime(
                         plan.startDate.year,
                         plan.startDate.month + plan.months - 1,
@@ -183,8 +183,8 @@ class _PlanDetails extends StatelessWidget {
                   ),
                   // Only a deposit matures; a SIP simply ends.
                   PlanKind.recurringDeposit || PlanKind.fixedDeposit =>
-                    l.planMatures(DateFormat('d MMM y').format(plan.endsOn!)),
-                  _ => l.planEndsOn(DateFormat('d MMM y').format(plan.endsOn!)),
+                    l.planMatures(dateText('d MMM y', plan.endsOn!)),
+                  _ => l.planEndsOn(dateText('d MMM y', plan.endsOn!)),
                 }, style: pfText(12.5, weight: w700, color: c.sub)),
               ],
             ),
@@ -327,9 +327,7 @@ class _PlanDetails extends StatelessWidget {
                     const SizedBox(width: 8),
                     Expanded(
                       child: Text(
-                        l.planPaymentNext(
-                          DateFormat('d MMM').format(payment.nextDue),
-                        ),
+                        l.planPaymentNext(dateText('d MMM', payment.nextDue)),
                         style: pfText(12.5, weight: w800, color: c.sub),
                       ),
                     ),

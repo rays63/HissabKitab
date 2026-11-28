@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/nav.dart';
@@ -97,7 +96,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         selected.year == month.year && selected.month == month.month
         ? summary.byDay[selected.day] ?? const <LedgerTransaction>[]
         : const <LedgerTransaction>[];
-    final monthName = DateFormat('MMMM').format(month);
+    final monthName = dateText('MMMM', month);
     final budgetScope = book == null
         ? 'currency:$currency'
         : 'account:${book.id}';
@@ -219,7 +218,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        // Room to scroll the last chart out from under the + button.
+        const SizedBox(height: 96),
       ],
     );
   }
@@ -256,9 +256,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   final last = DateTime(until.year, until.month, until.day - 1);
                   return Text(
                     store.monthStartDay == 1
-                        ? DateFormat('MMMM y').format(month)
-                        : '${DateFormat('d MMM').format(from)} – '
-                              '${DateFormat('d MMM y').format(last)}',
+                        ? dateText('MMMM y', month)
+                        : '${dateText('d MMM', from)} – '
+                              '${dateText('d MMM y', last)}',
                     maxLines: 1,
                     style: pfText(18, weight: w900),
                   );
@@ -532,7 +532,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           style: pfText(24, weight: w900, color: c.cashOut),
         ),
         Text(
-          l.paceSpentBy(DateFormat('d MMM').format(throughDate)),
+          l.paceSpentBy(dateText('d MMM', throughDate)),
           style: pfText(12.5, weight: w700, color: c.sub),
         ),
         if (p.projected case final projected?)
@@ -638,7 +638,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         children: [
           Expanded(
             child: Text(
-              l.insightsActivityOn(DateFormat('MMMM d').format(selected)),
+              l.insightsActivityOn(dateText('MMMM d', selected)),
               style: pfText(16, weight: w900),
             ),
           ),

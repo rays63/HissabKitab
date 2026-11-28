@@ -11,6 +11,7 @@ import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/account_type.dart';
 import '../../widgets/option_sheet.dart';
+import '../../widgets/discard_guard.dart';
 import '../../widgets/pf.dart';
 
 IconData planKindIcon(PlanKind kind) => switch (kind) {
@@ -169,6 +170,12 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
     Navigator.pop(context);
   }
 
+  /// Anything typed that isn't saved yet.
+  bool _dirty() =>
+      amount.text.trim() != _startingAmount() ||
+      rate.text.trim().isNotEmpty ||
+      bank.text.trim().isNotEmpty;
+
   @override
   Widget build(BuildContext context) {
     final store = AppScope.watch(context);
@@ -179,215 +186,225 @@ class _PlanEditScreenState extends State<PlanEditScreen> {
     final typed = readAmount(amount.text).value ?? 0;
     final years = double.tryParse(rate.text.trim()) ?? 0;
     final lump = kind == PlanKind.fixedDeposit;
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: pagePadding,
-          children: [
-            PfHeader(
-              title: editing ? l.planEdit : l.planNew,
-              subtitle: book?.name,
-            ),
-            const SizedBox(height: 14),
-            if (kinds.length > 1) ...[
-              PfSectionLabel(l.planKindLabel),
-              const SizedBox(height: 8),
-              Wrap(
-                spacing: 8,
-                runSpacing: 8,
-                children: [
-                  for (final option in kinds)
-                    PfChoiceChip(
-                      label: planKindLabel(l, option),
-                      icon: planKindIcon(option),
-                      selected: option == kind,
-                      onTap: () => setState(() => kind = option),
-                    ),
-                ],
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Scaffold(
+        body: SafeArea(
+          child: ListView(
+            padding: pagePadding,
+            children: [
+              PfHeader(
+                title: editing ? l.planEdit : l.planNew,
+                subtitle: book?.name,
               ),
-              const SizedBox(height: 16),
-            ],
-            PfCard(
-              child: PfField(
-                label: switch (kind) {
-                  PlanKind.loanEmi => l.planAmountLoan,
-                  PlanKind.fixedDeposit => l.planAmountLump,
-                  _ => l.planAmountMonthly,
-                },
-                child: Row(
-                  crossAxisAlignment: CrossAxisAlignment.baseline,
-                  textBaseline: TextBaseline.alphabetic,
+              const SizedBox(height: 14),
+              if (kinds.length > 1) ...[
+                PfSectionLabel(l.planKindLabel),
+                const SizedBox(height: 8),
+                Wrap(
+                  spacing: 8,
+                  runSpacing: 8,
                   children: [
-                    Text(
-                      Currency.of(currency).symbol,
-                      style: pfText(20, weight: w900, color: c.sub),
-                    ),
-                    const SizedBox(width: 8),
-                    Expanded(
-                      child: TextField(
-                        controller: amount,
-                        autofocus: !editing,
-                        keyboardType: TextInputType.number,
-                        inputFormatters: const [
-                          AmountInputFormatter(decimals: false),
-                        ],
-                        onChanged: (_) => setState(() => error = null),
-                        style: pfText(26, weight: w900, color: c.ink),
-                        decoration: InputDecoration(
-                          hintText: '0',
-                          hintStyle: pfText(26, weight: w900, color: c.mute),
-                        ),
+                    for (final option in kinds)
+                      PfChoiceChip(
+                        label: planKindLabel(l, option),
+                        icon: planKindIcon(option),
+                        selected: option == kind,
+                        onTap: () => setState(() => kind = option),
                       ),
-                    ),
                   ],
                 ),
+                const SizedBox(height: 16),
+              ],
+              PfCard(
+                child: PfField(
+                  label: switch (kind) {
+                    PlanKind.loanEmi => l.planAmountLoan,
+                    PlanKind.fixedDeposit => l.planAmountLump,
+                    _ => l.planAmountMonthly,
+                  },
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.baseline,
+                    textBaseline: TextBaseline.alphabetic,
+                    children: [
+                      Text(
+                        Currency.of(currency).symbol,
+                        style: pfText(20, weight: w900, color: c.sub),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(
+                        child: TextField(
+                          controller: amount,
+                          autofocus: !editing,
+                          keyboardType: TextInputType.number,
+                          inputFormatters: const [
+                            AmountInputFormatter(decimals: false),
+                          ],
+                          onChanged: (_) => setState(() => error = null),
+                          style: pfText(26, weight: w900, color: c.ink),
+                          decoration: InputDecoration(
+                            hintText: '0',
+                            hintStyle: pfText(26, weight: w900, color: c.mute),
+                          ),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
               ),
-            ),
-            if (error != null) ...[
-              const SizedBox(height: 10),
-              PfErrorBanner(error!),
-            ],
-            const SizedBox(height: 12),
-            PfCard(
-              child: Column(
-                children: [
-                  if (kind != PlanKind.sip) ...[
-                    PfField(
-                      label: l.planRate,
-                      optional: true,
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: TextField(
-                              controller: rate,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
+              if (error != null) ...[
+                const SizedBox(height: 10),
+                PfErrorBanner(error!),
+              ],
+              const SizedBox(height: 12),
+              PfCard(
+                child: Column(
+                  children: [
+                    if (kind != PlanKind.sip) ...[
+                      PfField(
+                        label: l.planRate,
+                        optional: true,
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: TextField(
+                                controller: rate,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                onChanged: (_) => setState(() {}),
+                                style: pfText(16, weight: w800, color: c.ink),
+                                decoration: InputDecoration(
+                                  hintText: l.planRateHint,
+                                  hintStyle: pfText(
+                                    15,
+                                    weight: w700,
+                                    color: c.mute,
                                   ),
-                              onChanged: (_) => setState(() {}),
-                              style: pfText(16, weight: w800, color: c.ink),
-                              decoration: InputDecoration(
-                                hintText: l.planRateHint,
-                                hintStyle: pfText(
-                                  15,
-                                  weight: w700,
-                                  color: c.mute,
                                 ),
                               ),
                             ),
-                          ),
-                          Text('%', style: pfText(16, weight: w900)),
-                        ],
+                            Text('%', style: pfText(16, weight: w900)),
+                          ],
+                        ),
                       ),
+                      const PfDivider(),
+                    ],
+                    PfPickerRow(
+                      icon: LucideIcons.calendarRange,
+                      label: l.planMonths,
+                      value: months > 0
+                          ? l.planMonthsValue(months)
+                          : l.planNoEnd,
+                      onTap: _pickMonths,
                     ),
-                    const PfDivider(),
-                  ],
-                  PfPickerRow(
-                    icon: LucideIcons.calendarRange,
-                    label: l.planMonths,
-                    value: months > 0 ? l.planMonthsValue(months) : l.planNoEnd,
-                    onTap: _pickMonths,
-                  ),
-                  const PfDivider(),
-                  PfPickerRow(
-                    icon: LucideIcons.calendar,
-                    label: lump ? l.planStartLump : l.planStart,
-                    value: DateFormat('d MMM y').format(start),
-                    onTap: () async {
-                      final picked = await showDatePicker(
-                        context: context,
-                        initialDate: start,
-                        firstDate: DateTime(2000),
-                        lastDate: DateTime(2100),
-                      );
-                      if (picked != null) setState(() => start = picked);
-                    },
-                  ),
-                  if (kind.isMonthly) ...[
                     const PfDivider(),
                     PfPickerRow(
-                      icon: LucideIcons.wallet,
-                      label: l.planFrom,
-                      value: store.bookById(fromId ?? '')?.name ?? l.planNoEnd,
-                      onTap: _pickFrom,
+                      icon: LucideIcons.calendar,
+                      label: lump ? l.planStartLump : l.planStart,
+                      value: dateText('d MMM y', start),
+                      onTap: () async {
+                        final picked = await showDatePicker(
+                          context: context,
+                          initialDate: start,
+                          firstDate: DateTime(2000),
+                          lastDate: DateTime(2100),
+                        );
+                        if (picked != null) setState(() => start = picked);
+                      },
                     ),
-                  ],
-                ],
-              ),
-            ),
-            const SizedBox(height: 14),
-            // What the plan works out to, so the figures are visible before
-            // saving.
-            if (kind == PlanKind.loanEmi && typed > 0 && months > 0)
-              _Figure(
-                label: l.planEmi,
-                value: money(
-                  emiFor(typed, years, months).roundToDouble(),
-                  currency,
-                ),
-                note: l.planPayoff(
-                  DateFormat(
-                    'MMM y',
-                  ).format(DateTime(start.year, start.month + months)),
-                ),
-              )
-            else if (kind.hasMaturity && typed > 0 && months > 0)
-              _Figure(
-                label: bank.text.trim().isEmpty
-                    ? l.planMaturityEst
-                    : l.planMaturityBank,
-                value: money(
-                  (double.tryParse(bank.text.replaceAll(',', '').trim()) ??
-                          (kind == PlanKind.fixedDeposit
-                              ? fdMaturity(typed, years, months)
-                              : rdMaturity(typed, years, months)))
-                      .roundToDouble(),
-                  currency,
-                ),
-                note: l.planMaturityNote,
-              )
-            else if (kind == PlanKind.sip)
-              _Figure(label: l.planKindSip, value: '', note: l.planSipNote),
-            if (kind.hasMaturity) ...[
-              const SizedBox(height: 12),
-              PfCard(
-                child: PfField(
-                  label: l.planMaturityOverride,
-                  child: TextField(
-                    controller: bank,
-                    keyboardType: TextInputType.number,
-                    inputFormatters: const [
-                      AmountInputFormatter(decimals: false),
+                    if (kind.isMonthly) ...[
+                      const PfDivider(),
+                      PfPickerRow(
+                        icon: LucideIcons.wallet,
+                        label: l.planFrom,
+                        value:
+                            store.bookById(fromId ?? '')?.name ?? l.planNoEnd,
+                        onTap: _pickFrom,
+                      ),
                     ],
-                    onChanged: (_) => setState(() {}),
-                    style: pfText(16, weight: w800, color: c.ink),
-                    decoration: InputDecoration(
-                      hintText: Currency.of(currency).symbol,
-                      hintStyle: pfText(15, weight: w700, color: c.mute),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 14),
+              // What the plan works out to, so the figures are visible before
+              // saving.
+              if (kind == PlanKind.loanEmi && typed > 0 && months > 0)
+                _Figure(
+                  label: l.planEmi,
+                  value: money(
+                    emiFor(typed, years, months).roundToDouble(),
+                    currency,
+                  ),
+                  note: l.planPayoff(
+                    DateFormat(
+                      'MMM y',
+                    ).format(DateTime(start.year, start.month + months)),
+                  ),
+                )
+              else if (kind.hasMaturity && typed > 0 && months > 0)
+                _Figure(
+                  label: bank.text.trim().isEmpty
+                      ? l.planMaturityEst
+                      : l.planMaturityBank,
+                  value: money(
+                    (double.tryParse(bank.text.replaceAll(',', '').trim()) ??
+                            (kind == PlanKind.fixedDeposit
+                                ? fdMaturity(typed, years, months)
+                                : rdMaturity(typed, years, months)))
+                        .roundToDouble(),
+                    currency,
+                  ),
+                  note: l.planMaturityNote,
+                )
+              else if (kind == PlanKind.sip)
+                _Figure(label: l.planKindSip, value: '', note: l.planSipNote),
+              if (kind.hasMaturity) ...[
+                const SizedBox(height: 12),
+                PfCard(
+                  child: PfField(
+                    label: l.planMaturityOverride,
+                    child: TextField(
+                      controller: bank,
+                      keyboardType: TextInputType.number,
+                      inputFormatters: const [
+                        AmountInputFormatter(decimals: false),
+                      ],
+                      onChanged: (_) => setState(() {}),
+                      style: pfText(16, weight: w800, color: c.ink),
+                      decoration: InputDecoration(
+                        hintText: Currency.of(currency).symbol,
+                        hintStyle: pfText(15, weight: w700, color: c.mute),
+                      ),
                     ),
                   ),
                 ),
-              ),
-            ],
-            const SizedBox(height: 16),
-            PfButton(label: l.save, icon: LucideIcons.check, onPressed: _save),
-            if (editing) ...[
-              const SizedBox(height: 10),
+              ],
+              const SizedBox(height: 16),
               PfButton(
-                label: l.planDelete,
-                icon: LucideIcons.trash2,
-                style: PfButtonStyle.outlineDanger,
-                height: 50,
-                onPressed: () async {
-                  await store.deletePlan(widget.existing!.id);
-                  if (!context.mounted) return;
-                  showPfToast(context, l.planDeleted);
-                  Navigator.pop(context);
-                },
+                label: l.save,
+                icon: LucideIcons.check,
+                onPressed: _save,
               ),
+              if (editing) ...[
+                const SizedBox(height: 10),
+                PfButton(
+                  label: l.planDelete,
+                  icon: LucideIcons.trash2,
+                  style: PfButtonStyle.outlineDanger,
+                  height: 50,
+                  onPressed: () async {
+                    await store.deletePlan(widget.existing!.id);
+                    if (!context.mounted) return;
+                    showPfToast(context, l.planDeleted);
+                    Navigator.pop(context);
+                  },
+                ),
+              ],
+              const SizedBox(height: 24),
             ],
-            const SizedBox(height: 24),
-          ],
+          ),
         ),
       ),
     );
