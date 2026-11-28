@@ -11,6 +11,7 @@ import 'package:intl/intl.dart';
 import '../core/format.dart';
 import 'description_cleaner.dart' show genericImportTitles;
 import 'models.dart';
+import 'money_manager_reader.dart';
 import 'plans.dart';
 import 'split.dart';
 
@@ -2614,6 +2615,9 @@ class AppStore extends ChangeNotifier {
     required List<String> ignored,
     double? openingBalance,
     double? closingBalance,
+
+    /// Rows that will be saved as transfers, by entry id.
+    Map<String, String> transfers = const {},
   }) {
     // Counted rather than a set: a statement can legitimately contain two
     // identical rows, and only as many as already exist are duplicates.
@@ -2626,7 +2630,10 @@ class AppStore extends ChangeNotifier {
     final duplicates = <LedgerTransaction>[];
     for (final row in parsed) {
       final transaction = _withLearnedCategory(row);
-      final key = _duplicateKey(transaction);
+      final key = _duplicateKey(
+        transaction,
+        asTransfer: transfers.containsKey(row.id),
+      );
       final remaining = existing[key] ?? 0;
       if (remaining > 0) {
         existing[key] = remaining - 1;
@@ -2770,6 +2777,95 @@ class AppStore extends ChangeNotifier {
 
   /// Saves an import. [transfers] maps a row's id to the user's other account
   /// for rows the user turned into transfers in the preview.
+  /// Turns a Money Manager backup into entries here, one of their
+  /// accounts at a time. [mapping] says which account here each of theirs
+  /// belongs to; anything left out is skipped.
+  ///
+  /// A transfer between two mapped accounts becomes a transfer here; one
+  /// to an account that isn't being imported is just money leaving.
+  ({
+    Map<String, ImportPreview> byBook,
+    Map<String, String> transfers,
+    int skipped,
+  })
+  previewMoneyManager(
+    MoneyManagerBackup backup, {
+    required Map<String, String> mapping,
+  }) {
+    final rows = <String, List<LedgerTransaction>>{};
+    final transfers = <String, String>{};
+    var skipped = 0;
+    var sequence = 0;
+    for (final entry in backup.entries) {
+      final bookId = mapping[entry.accountId];
+      if (bookId == null) {
+        skipped++;
+        continue;
+      }
+      final other = entry.toAccountId == null
+          ? null
+          : mapping[entry.toAccountId];
+      // A transfer is recorded once there, so it is built on the account
+      // the money left and paired up on commit.
+      // A transfer leaves the account it is recorded on.
+      final cashIn = entry.kind == MoneyManagerKind.income;
+      final now = DateTime.now();
+      final row = LedgerTransaction(
+        id: AppStore.newId('txn'),
+        bookId: bookId,
+        title: entry.title.isEmpty
+            ? (entry.category.isEmpty ? 'Imported' : entry.category)
+            : entry.title,
+        amount: entry.amount,
+        type: cashIn ? TransactionType.cashIn : TransactionType.cashOut,
+        occurredAt: entry.date,
+        createdAt: now,
+        updatedAt: now,
+        category: entry.category.isEmpty ? 'Imported' : entry.category,
+        paymentMode: '',
+        notes: '',
+        goalId: null,
+        runningBalance: 0,
+        externalReference: '',
+        statementBalance: null,
+        sequence: sequence++,
+        importSource: MoneyManagerReader.source,
+        subcategory: entry.subcategory,
+      );
+      if (other != null && other != bookId) transfers[row.id] = other;
+      (rows[bookId] ??= []).add(row);
+    }
+    return (
+      byBook: {
+        for (final MapEntry(key: bookId, value: list) in rows.entries)
+          bookId: previewImport(
+            bookId: bookId,
+            source: MoneyManagerReader.source,
+            parsed: list,
+            ignored: const [],
+            transfers: transfers,
+          ),
+      },
+      transfers: transfers,
+      skipped: skipped,
+    );
+  }
+
+  /// Saves what [previewMoneyManager] worked out. Returns how many
+  /// entries were added.
+  Future<int> importMoneyManager(
+    MoneyManagerBackup backup, {
+    required Map<String, String> mapping,
+  }) async {
+    final preview = previewMoneyManager(backup, mapping: mapping);
+    var added = 0;
+    for (final entry in preview.byBook.values) {
+      added += entry.importable.length;
+      await commitImport(entry, transfers: preview.transfers);
+    }
+    return added;
+  }
+
   Future<void> commitImport(
     ImportPreview preview, {
     Map<String, String> transfers = const {},
@@ -3023,7 +3119,14 @@ class AppStore extends ChangeNotifier {
   /// statements. The statement's running balance pins a row to one point in
   /// the account history, so the description (whose line wrapping can differ
   /// between exports) and the row position are deliberately left out.
-  String _duplicateKey(LedgerTransaction transaction) {
+  /// A fingerprint for spotting a row the account already has. Pass
+  /// [asTransfer] for a row that is about to become a transfer: the leg
+  /// it would match is always titled "Transfer", whatever the file
+  /// called it.
+  String _duplicateKey(
+    LedgerTransaction transaction, {
+    bool asTransfer = false,
+  }) {
     // References alone are not unique: eSewa reuses a transfer's code for
     // its fee row, so the amount and direction are part of the key.
     final reference = transaction.externalReference.trim().toLowerCase();
@@ -3047,7 +3150,9 @@ class AppStore extends ChangeNotifier {
       day,
       transaction.type.name,
       transaction.amount.toStringAsFixed(2),
-      if (balance != null)
+      if (asTransfer || transaction.isTransferLeg)
+        'transfer'
+      else if (balance != null)
         'bal:${balance.toStringAsFixed(2)}'
       else
         transaction.title.trim().toLowerCase(),

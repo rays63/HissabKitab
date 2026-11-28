@@ -3719,4 +3719,90 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get reportExportCsvNote =>
       'CSV opens in any spreadsheet, and this app reads it back.';
+
+  @override
+  String get settingsImportApp => 'Import from another app';
+
+  @override
+  String get mmTitle => 'Money Manager backup';
+
+  @override
+  String get mmBody =>
+      'Choose the .mmbak file Money Manager saved. Its accounts, categories and entries are read here — nothing is saved until you say so.';
+
+  @override
+  String get mmChooseFile => 'Choose a backup';
+
+  @override
+  String get mmReading => 'Reading…';
+
+  @override
+  String mmUnreadable(String file, String reason) {
+    return '$file couldn’t be read as a Money Manager backup ($reason).';
+  }
+
+  @override
+  String mmAccountsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts in the backup',
+      one: '1 account in the backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mmNewAccount => 'Create a new account';
+
+  @override
+  String get mmSkipAccount => 'Leave this one out';
+
+  @override
+  String mmWillAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries will be added',
+      one: '1 entry will be added',
+      zero: 'Nothing to add',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mmAlreadyHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are already here',
+      one: '1 entry is already here',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mmLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are in accounts you left out',
+      one: '1 entry is in an account you left out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mmImport => 'Import';
+
+  @override
+  String mmImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries imported',
+      one: '1 entry imported',
+    );
+    return '$_temp0';
+  }
 }

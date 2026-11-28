@@ -3628,4 +3628,90 @@ class AppLocalizationsNe extends AppLocalizations {
   @override
   String get reportExportCsvNote =>
       'CSV जुनसुकै स्प्रेडसिटमा खुल्छ, र यो एपले फेरि पढ्न सक्छ।';
+
+  @override
+  String get settingsImportApp => 'अर्को एपबाट ल्याउनुहोस्';
+
+  @override
+  String get mmTitle => 'मनी म्यानेजर ब्याकअप';
+
+  @override
+  String get mmBody =>
+      'मनी म्यानेजरले बचाएको .mmbak फाइल छान्नुहोस्। त्यसका खाता, वर्ग र प्रविष्टिहरू यहाँ पढिन्छन् — तपाईंले नभनेसम्म केही बचत हुँदैन।';
+
+  @override
+  String get mmChooseFile => 'ब्याकअप छान्नुहोस्';
+
+  @override
+  String get mmReading => 'पढ्दै…';
+
+  @override
+  String mmUnreadable(String file, String reason) {
+    return '$file लाई मनी म्यानेजर ब्याकअपका रूपमा पढ्न सकिएन ($reason)।';
+  }
+
+  @override
+  String mmAccountsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ब्याकअपमा $count खाता',
+      one: 'ब्याकअपमा १ खाता',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mmNewAccount => 'नयाँ खाता बनाउनुहोस्';
+
+  @override
+  String get mmSkipAccount => 'यसलाई छोड्नुहोस्';
+
+  @override
+  String mmWillAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि थपिनेछन्',
+      one: '१ प्रविष्टि थपिनेछ',
+      zero: 'थप्न केही छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mmAlreadyHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि पहिल्यै छन्',
+      one: '१ प्रविष्टि पहिल्यै छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mmLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि छोडिएका खातामा छन्',
+      one: '१ प्रविष्टि छोडिएको खातामा छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mmImport => 'ल्याउनुहोस्';
+
+  @override
+  String mmImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि ल्याइए',
+      one: '१ प्रविष्टि ल्याइयो',
+    );
+    return '$_temp0';
+  }
 }

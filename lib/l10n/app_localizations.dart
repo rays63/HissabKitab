@@ -5868,6 +5868,90 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'CSV opens in any spreadsheet, and this app reads it back.'**
   String get reportExportCsvNote;
+
+  /// No description provided for @settingsImportApp.
+  ///
+  /// In en, this message translates to:
+  /// **'Import from another app'**
+  String get settingsImportApp;
+
+  /// No description provided for @mmTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Money Manager backup'**
+  String get mmTitle;
+
+  /// No description provided for @mmBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose the .mmbak file Money Manager saved. Its accounts, categories and entries are read here — nothing is saved until you say so.'**
+  String get mmBody;
+
+  /// No description provided for @mmChooseFile.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose a backup'**
+  String get mmChooseFile;
+
+  /// No description provided for @mmReading.
+  ///
+  /// In en, this message translates to:
+  /// **'Reading…'**
+  String get mmReading;
+
+  /// No description provided for @mmUnreadable.
+  ///
+  /// In en, this message translates to:
+  /// **'{file} couldn’t be read as a Money Manager backup ({reason}).'**
+  String mmUnreadable(String file, String reason);
+
+  /// No description provided for @mmAccountsFound.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 account in the backup} other{{count} accounts in the backup}}'**
+  String mmAccountsFound(int count);
+
+  /// No description provided for @mmNewAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Create a new account'**
+  String get mmNewAccount;
+
+  /// No description provided for @mmSkipAccount.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave this one out'**
+  String get mmSkipAccount;
+
+  /// No description provided for @mmWillAdd.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =0{Nothing to add} =1{1 entry will be added} other{{count} entries will be added}}'**
+  String mmWillAdd(int count);
+
+  /// No description provided for @mmAlreadyHere.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry is already here} other{{count} entries are already here}}'**
+  String mmAlreadyHere(int count);
+
+  /// No description provided for @mmLeftOut.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry is in an account you left out} other{{count} entries are in accounts you left out}}'**
+  String mmLeftOut(int count);
+
+  /// No description provided for @mmImport.
+  ///
+  /// In en, this message translates to:
+  /// **'Import'**
+  String get mmImport;
+
+  /// No description provided for @mmImported.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 entry imported} other{{count} entries imported}}'**
+  String mmImported(int count);
 }
 
 class _AppLocalizationsDelegate

@@ -2873,5 +2873,64 @@
     }
   },
   "reportExportCsv": "Export CSV",
-  "reportExportCsvNote": "CSV opens in any spreadsheet, and this app reads it back."
+  "reportExportCsvNote": "CSV opens in any spreadsheet, and this app reads it back.",
+  "settingsImportApp": "Import from another app",
+  "mmTitle": "Money Manager backup",
+  "mmBody": "Choose the .mmbak file Money Manager saved. Its accounts, categories and entries are read here — nothing is saved until you say so.",
+  "mmChooseFile": "Choose a backup",
+  "mmReading": "Reading…",
+  "mmUnreadable": "{file} couldn’t be read as a Money Manager backup ({reason}).",
+  "@mmUnreadable": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "mmAccountsFound": "{count, plural, =1{1 account in the backup} other{{count} accounts in the backup}}",
+  "@mmAccountsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mmNewAccount": "Create a new account",
+  "mmSkipAccount": "Leave this one out",
+  "mmWillAdd": "{count, plural, =0{Nothing to add} =1{1 entry will be added} other{{count} entries will be added}}",
+  "@mmWillAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mmAlreadyHere": "{count, plural, =1{1 entry is already here} other{{count} entries are already here}}",
+  "@mmAlreadyHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mmLeftOut": "{count, plural, =1{1 entry is in an account you left out} other{{count} entries are in accounts you left out}}",
+  "@mmLeftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mmImport": "Import",
+  "mmImported": "{count, plural, =1{1 entry imported} other{{count} entries imported}}",
+  "@mmImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  }
 }

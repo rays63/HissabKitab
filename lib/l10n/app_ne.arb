@@ -960,5 +960,19 @@
   "discardLeave": "हटाउनुहोस्",
   "owedShort": "{amount} तिर्न बाँकी",
   "reportExportCsv": "CSV निर्यात",
-  "reportExportCsvNote": "CSV जुनसुकै स्प्रेडसिटमा खुल्छ, र यो एपले फेरि पढ्न सक्छ।"
+  "reportExportCsvNote": "CSV जुनसुकै स्प्रेडसिटमा खुल्छ, र यो एपले फेरि पढ्न सक्छ।",
+  "settingsImportApp": "अर्को एपबाट ल्याउनुहोस्",
+  "mmTitle": "मनी म्यानेजर ब्याकअप",
+  "mmBody": "मनी म्यानेजरले बचाएको .mmbak फाइल छान्नुहोस्। त्यसका खाता, वर्ग र प्रविष्टिहरू यहाँ पढिन्छन् — तपाईंले नभनेसम्म केही बचत हुँदैन।",
+  "mmChooseFile": "ब्याकअप छान्नुहोस्",
+  "mmReading": "पढ्दै…",
+  "mmUnreadable": "{file} लाई मनी म्यानेजर ब्याकअपका रूपमा पढ्न सकिएन ({reason})।",
+  "mmAccountsFound": "{count, plural, =1{ब्याकअपमा १ खाता} other{ब्याकअपमा {count} खाता}}",
+  "mmNewAccount": "नयाँ खाता बनाउनुहोस्",
+  "mmSkipAccount": "यसलाई छोड्नुहोस्",
+  "mmWillAdd": "{count, plural, =0{थप्न केही छैन} =1{१ प्रविष्टि थपिनेछ} other{{count} प्रविष्टि थपिनेछन्}}",
+  "mmAlreadyHere": "{count, plural, =1{१ प्रविष्टि पहिल्यै छ} other{{count} प्रविष्टि पहिल्यै छन्}}",
+  "mmLeftOut": "{count, plural, =1{१ प्रविष्टि छोडिएको खातामा छ} other{{count} प्रविष्टि छोडिएका खातामा छन्}}",
+  "mmImport": "ल्याउनुहोस्",
+  "mmImported": "{count, plural, =1{१ प्रविष्टि ल्याइयो} other{{count} प्रविष्टि ल्याइए}}"
 }
