@@ -9,15 +9,41 @@ const _in = TransactionType.cashIn;
 const _out = TransactionType.cashOut;
 
 void main() {
-  test('keywords match whole words only, in any case', () {
+  test('short keywords match whole words only, in any case', () {
     expect(suggestCategory('NEA bill payment', _out), 'Utilities');
     expect(suggestCategory('nea/2081/bill', _out), 'Utilities');
-    expect(suggestCategory('NEAR GATE STORE', _out), isNull);
+    expect(suggestCategory('NEAR GATE', _out), isNull);
     expect(suggestCategory('Khanepani', _out), 'Utilities');
     expect(suggestCategory('QR PAYMENT, CAFE DU MONDE', _out), 'Cafe');
     expect(suggestCategory('Momo house', _out), 'Food');
     expect(suggestCategory('Thakali Restaurant', _out), 'Food');
     expect(suggestCategory('Cafeteria', _out), isNull);
+  });
+
+  test('a long keyword is found inside a run-together name', () {
+    // Statements squash merchant names: "PANCHESHWORSTORE", "GS PHARMA".
+    expect(suggestCategory('QR PAYMENT, PANCHESHWORSTORE', _out), 'Groceries');
+    expect(suggestCategory('SHREE MANAKAMANABAKERY UD', _out), 'Food');
+    expect(suggestCategory('SURYA CHANDRAFARMACY', _out), 'Health');
+    // ...but a hospitality business is a place to eat, not a hospital.
+    expect(suggestCategory('Zenith Hospitality P', _out), 'Food');
+  });
+
+  test('what the money was for beats how it moved', () {
+    expect(
+      suggestCategory('LoadeSewa/338133393 eSewa load', _out),
+      'Wallet top-up',
+    );
+    expect(
+      suggestCategory('CIPS//ACCOUNTFT:Raymond Maharjan/Chiya', _out),
+      'Cafe',
+    );
+    expect(
+      suggestCategory('Fund transfer for CASBA : SNOW', _out),
+      'Investment',
+    );
+    // Nothing says what for, so the channel is all there is.
+    expect(suggestCategory('FPY:IBFT:1416587491:5332:RA', _in), 'Transfer');
   });
 
   test('salary only matches money coming in', () {
@@ -53,7 +79,7 @@ void main() {
       [
         'Date,Description,Debit,Credit,Balance',
         '2026-01-01,NTC top up,100,,900',
-        '2026-01-02,Chiya,25,,875',
+        '2026-01-02,QR payment,25,,875',
         '2026-01-03,Salary January,,5000,5875',
       ].join('\n'),
     );
