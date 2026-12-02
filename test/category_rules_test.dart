@@ -169,27 +169,33 @@ void main() {
       expect(s.transactions.map((e) => e.category), contains('Gyanu Nepal'));
     });
 
-    test("a file's own categories stay with its entries", () async {
+    test(
+      "a category the file named joins, however few rows carry it",
+      () async {
+        final s = await store();
+        final preview = await read(s, [
+          'Date,Remark,Category,Cash In,Cash Out,Balance',
+          '2026-01-01,Keratin,Beauty,,1500,900',
+          '2026-01-02,Shrawan Wages,Wages,5000,,5900',
+        ]);
+        expect(preview.fileCategories, {'Beauty', 'Wages'});
+        await s.commitImport(preview);
+        expect(s.categories, containsAll(['Beauty', 'Wages']));
+      },
+    );
+
+    test('an app that has imported nothing has only its own list', () async {
       final s = await store();
-      final preview = await read(s, [
-        'Date,Remark,Category,Cash In,Cash Out,Balance',
-        '2026-01-01,Keratin,Beauty,,1500,900',
-        '2026-01-02,Shrawan Wages,Wages,5000,,5900',
-      ]);
-      expect(preview.fileCategories, {'Beauty', 'Wages'});
-      await s.commitImport(preview);
-      // They are not offered on every entry written by hand...
-      expect(s.categories, isNot(contains('Beauty')));
-      expect(s.categories, isNot(contains('Wages')));
-      // ...but the entries keep them, so there is something to filter
-      // and count by, and editing such an entry still shows its own.
+      expect(s.categories, AppStore.defaultCategories);
+    });
+
+    test('an entry keeps a category the list never held', () async {
+      final s = await store();
+      // Nothing registered it: the entry carries it on its own, and the
+      // picker for that entry still offers it rather than dropping it.
       expect(
-        s.transactions.map((e) => e.category),
-        containsAll(['Beauty', 'Wages']),
-      );
-      expect(
-        s.categoriesFor(TransactionType.cashOut, keep: 'Beauty'),
-        contains('Beauty'),
+        s.categoriesFor(TransactionType.cashOut, keep: 'Beauty & Fashion'),
+        contains('Beauty & Fashion'),
       );
     });
   });

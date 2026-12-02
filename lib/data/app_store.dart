@@ -2974,19 +2974,19 @@ class AppStore extends ChangeNotifier {
       if (mode.isNotEmpty && !paymentModes.contains(mode)) {
         paymentModes.add(mode);
       }
-      // Likewise a category suggested by a keyword rule ("Cellular
-      // topup"), or a shop read off the rows that the user clearly deals
-      // with often. A category the file brought with it is left out of
-      // the list on purpose: it belongs to that file's entries and shows
-      // up wherever they do — the filters, the category cards, the entry
-      // itself — without being offered on every entry written by hand. A
-      // merchant seen once or twice stays on its entry for the same
-      // reason.
+      // Likewise a category the file named in a column of its own, one
+      // suggested by a keyword rule ("Cellular topup"), or a shop read
+      // off the rows that the user clearly deals with often. The file's
+      // own categories are the user's words and all of them are kept,
+      // however few rows carry one — but they arrive with the file, so a
+      // fresh app still starts with nothing but its own list. A merchant
+      // only guessed at stays on its entry until a third row names it.
       final category = transaction.category;
       if (category != 'Imported' &&
           !categories.contains(category) &&
-          !preview.fileCategories.contains(category) &&
-          (ruleCategories.contains(category) || shopCount[category]! >= 3)) {
+          (preview.fileCategories.contains(category) ||
+              ruleCategories.contains(category) ||
+              shopCount[category]! >= 3)) {
         categories.add(category);
       }
     }
