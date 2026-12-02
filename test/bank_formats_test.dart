@@ -311,4 +311,109 @@ Closing Balance : 1026.66
       expect(deposit.paymentMode, ImportParser.khalti);
     });
   });
+
+  group('NIMB', () {
+    test('transfer codes become readable titles', () {
+      // "FT,<reference>,<the remark the user typed>,".
+      expect(
+        cleanDescription('FT,174787537,markhu,'),
+        // A remark the user typed in lower case stays as they wrote it;
+        // only the category made from it is capitalised.
+        'Fund transfer · markhu',
+      );
+      expect(cleanDescription('22400208mFNQ,foood,'), 'QR · foood');
+      expect(cleanDescription('142866873,EVBLNPKA;'), 'IBFT · Everest Bank');
+      expect(cleanDescription('SNMANPKA-132791584:'), 'IBFT · Sanima Bank');
+    });
+
+    test('the remark is what the row is filed under', () {
+      expect(
+        merchantCategory(cleanDescription('FT,174787537,markhu,')),
+        'Markhu',
+      );
+      // A reference with no remark names nothing.
+      expect(merchantCategory(cleanDescription('142866873,EVBLNPKA;')), isNull);
+    });
+
+    test('its statement is told from the same template by the logo', () {
+      // NIMB, Nabil and Sanima all print this JasperReports template and
+      // the text names none of them, so detectSource can only guess; the
+      // logo settles it. The real files are local (statement_import_test).
+      const shared =
+          'Electronic Account Statement\n'
+          "Account Holder's Name :\nWithdraw\nS.N\nAccrued Interest";
+      expect(ImportParser.detectSource(shared), ImportParser.sanima);
+      expect(ImportParser.bankByLogo('no images here'.codeUnits), isNull);
+    });
+
+    test('every image in a PDF is hashed, the same way every time', () {
+      List<int> pdf(String image) =>
+          '%PDF-1.4\n<< /Subtype /Image /Width 400 >>\nstream\n'
+                  '${image}endstream\n'
+              .codeUnits;
+      final once = ImportParser.imageHashes(pdf('a-logo'));
+      expect(once, hasLength(1));
+      expect(ImportParser.imageHashes(pdf('a-logo')), once);
+      expect(ImportParser.imageHashes(pdf('another-logo')), isNot(once));
+      expect(ImportParser.imageHashes('%PDF-1.4'.codeUnits), isEmpty);
+    });
+  });
+
+  group('a ledger kept by hand', () {
+    // Not a bank's statement: a spreadsheet of the user's own, with the
+    // money in and out in named columns and their own categories.
+    ParsedStatement read(List<String> lines) => ImportParser.readXls(
+      fileName: 'ledger.csv',
+      bookId: 'book',
+      bytes: lines.join('\n').codeUnits,
+    );
+
+    test('cash in and cash out columns are read as credit and debit', () {
+      final parsed = read([
+        'Date,Remark,Category,Cash In,Cash Out,Balance,Counterparty',
+        '2026-08-17,Shrawan Wages,Wages,32174.25,,32174.25,',
+        '2026-08-19,Vegetables,Food,,370,31804.25,',
+      ]);
+      expect(parsed.rows, hasLength(2));
+      final wages = parsed.rows.first;
+      expect(wages.type, TransactionType.cashIn);
+      expect(wages.amount, 32174.25);
+      expect(wages.title, 'Shrawan Wages');
+      final veg = parsed.rows.last;
+      expect(veg.type, TransactionType.cashOut);
+      expect(veg.amount, 370);
+      expect(veg.statementBalance, 31804.25);
+    });
+
+    test("the sheet's own category wins over the keyword rules", () {
+      final parsed = read([
+        'Date,Remark,Category,Cash In,Cash Out,Balance',
+        '2026-08-19,Chiya Dailo,Personal,,1495,100',
+        '2026-08-20,Donut,,,940,99',
+      ]);
+      // Chiya would be Chiya by the rules; the ledger says Personal.
+      expect(parsed.rows.first.category, 'Personal');
+      // An empty cell leaves the rules to it.
+      expect(parsed.rows.last.category, isNot('Personal'));
+    });
+
+    test('a date stored as an Excel serial number is a date', () {
+      final parsed = read([
+        'Date,Remark,Category,Cash In,Cash Out,Balance',
+        '46251,Shrawan Wages,Wages,32174.25,,32174.25',
+      ]);
+      expect(parsed.rows.single.occurredAt, DateTime(2026, 8, 17));
+    });
+
+    test('totals and stray label rows are left out', () {
+      final parsed = read([
+        'Date,Remark,Category,Cash In,Cash Out,Balance',
+        ',Formula,,,,',
+        '2026-08-19,Vegetables,Food,,370,31804.25',
+        ',Balance,,,,31804.25',
+      ]);
+      expect(parsed.rows, hasLength(1));
+      expect(parsed.ignored, hasLength(2));
+    });
+  });
 }

@@ -15,7 +15,7 @@ final _statements = Directory('test_statements');
 const _notSupportedYet = <String>{};
 
 bool _isSupportedStatement(File file) =>
-    RegExp(r'\.(pdf|xls)$').hasMatch(file.path) &&
+    RegExp(r'\.(pdf|xlsx?|csv)$').hasMatch(file.path) &&
     !_notSupportedYet.contains(file.uri.pathSegments.last);
 
 File _file(String name) => File('${_statements.path}/$name');
@@ -198,8 +198,13 @@ void main() {
   }, skip: skip);
 
   group('payment mode from source', () {
-    String expectedSource(String name) {
+    /// The bank a file comes from, or null for a file that is nobody's
+    /// statement — a ledger of the user's own.
+    String? expectedSource(String name) {
       if (name.startsWith('Nic/')) return ImportParser.nicAsia;
+      // NIMB prints the same template as Sanima; the logo tells them apart.
+      if (name.startsWith('NIMB/nov')) return ImportParser.nimb;
+      if (name.endsWith('aug-dec.xlsx')) return null;
       if (name.startsWith('Nabil/')) return ImportParser.nabil;
       // Sanima uses Nabil's statement template; these are Sanima's.
       if (name.startsWith('Statements-') || name.startsWith('17954509')) {
@@ -232,7 +237,10 @@ void main() {
       for (final file in files) {
         final name = file.path.substring(_statements.path.length + 1);
         final rows = _parse(AppStore(), 'book', file).importable;
-        final allowed = {...channels, expectedSource(name)};
+        final expected = expectedSource(name);
+        // Nothing names the source of a hand-kept ledger, so its rows
+        // carry no payment mode.
+        final allowed = {...channels, expected ?? ''};
         for (final row in rows) {
           expect(
             allowed,
@@ -283,7 +291,13 @@ void main() {
         final bookId = store.books.first.id;
         final preview = _parse(store, bookId, file);
         expect(preview.openingBalance, isNotNull, reason: name);
-        expect(store.importSetsOpeningBalance(bookId, preview), isTrue);
+        // A ledger that starts from nothing gets no opening row: there is
+        // no balance to carry in.
+        expect(
+          store.importSetsOpeningBalance(bookId, preview),
+          preview.openingBalance != 0,
+          reason: name,
+        );
 
         final summary = file.path.endsWith('.pdf') ? _summary(file) : null;
         if (summary != null) {
@@ -301,7 +315,11 @@ void main() {
         final openings = store
             .transactionsForBook(bookId)
             .where((entry) => entry.category == 'Opening balance');
-        expect(openings, hasLength(1), reason: name);
+        expect(
+          openings,
+          hasLength(preview.openingBalance == 0 ? 0 : 1),
+          reason: name,
+        );
       }
     });
 

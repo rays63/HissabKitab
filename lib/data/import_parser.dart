@@ -25,6 +25,10 @@ typedef _TableHeader = ({
   int? balance,
   int? reference,
   int? status,
+
+  /// A ledger kept by hand often labels its own rows; those labels beat
+  /// anything guessed from the description.
+  int? category,
 });
 
 /// The statement PDF is password protected.
@@ -113,7 +117,12 @@ class ImportParser {
         source: PaisaReportReader.source,
       );
     }
-    final source = detectSource(text);
+    // Nabil names itself in a footer; the others sharing that template
+    // only differ by their logo.
+    final detected = detectSource(text);
+    final source = detected == sanima
+        ? bankByLogo(bytes) ?? detected
+        : detected;
     final (records, ignored) = source == nmb
         ? _nmbRecords(text, bookId)
         : _statementRecords(text, bookId, 'PDF');
@@ -242,6 +251,48 @@ class ImportParser {
   static const sanima = 'Sanima Bank';
   static const siddhartha = 'Siddhartha Bank';
 
+  /// Nepal Investment Mega Bank, by the name on its logo.
+  static const nimb = 'NIMB';
+
+  /// Banks printing the very same statement template as Sanima's, told
+  /// apart by the logo on the page: the text names no bank at all, so
+  /// [detectSource] cannot. Keyed by the hash of the logo image.
+  static const _logos = {0x7fffd1c7: nimb, 0x5a34b277: nimb};
+
+  /// The bank whose logo is in [bytes], or null when none is recognised.
+  static String? bankByLogo(List<int> bytes) {
+    for (final hash in imageHashes(bytes)) {
+      final bank = _logos[hash];
+      if (bank != null) return bank;
+    }
+    return null;
+  }
+
+  /// The hash of every image embedded in a PDF. Reading the file as
+  /// Latin-1 keeps every byte: only the ASCII markers around a stream
+  /// are being looked for.
+  @visibleForTesting
+  static Set<int> imageHashes(List<int> bytes) {
+    final data = latin1.decode(bytes, allowInvalid: true);
+    final hashes = <int>{};
+    for (final match in RegExp(
+      r'/Subtype\s*/Image[\s\S]{0,400}?stream\r?\n',
+    ).allMatches(data)) {
+      final end = data.indexOf('endstream', match.end);
+      if (end > match.end) hashes.add(_hash(data, match.end, end));
+    }
+    return hashes;
+  }
+
+  /// FNV-1a, kept to 32 bits so it is the same number everywhere.
+  static int _hash(String data, int from, int to) {
+    var hash = 0x811c9dc5;
+    for (var i = from; i < to; i++) {
+      hash = ((hash ^ data.codeUnitAt(i)) * 0x01000193) & 0xffffffff;
+    }
+    return hash;
+  }
+
   /// Which bank or wallet a statement came from, recognised by its layout
   /// (the bank's name is rarely in the text, and transaction remarks often
   /// mention other banks). Null for formats the parser doesn't know.
@@ -350,16 +401,19 @@ class ImportParser {
       paymentMode: channelOf(raw) ?? source ?? row.paymentMode,
       // The cleaned title too: some banks run a remark into a reference
       // ("Utilities2WDGLS66QR9"), hiding the keyword in the raw text.
-      // What the money was for, then who it was paid to, then how it
+      // A category the file itself carried (a ledger kept by hand has a
+      // column for it) is the user's own word and stands. Otherwise:
+      // what the money was for, then who it was paid to, then how it
       // moved. The raw text and the cleaned title are read together so
       // the rule order decides rather than which was looked at first: a
       // dividend credit reads "IPS/NMB/12.5%CBBLDIV…", and what it was
       // for beats the channel it came through.
-      category:
-          suggestCategory('$raw $title', row.type) ??
-          merchantCategory(title) ??
-          suggestCategory('$raw $title', row.type, rules: channelRules) ??
-          row.category,
+      category: row.category != 'Imported'
+          ? row.category
+          : suggestCategory('$raw $title', row.type) ??
+                merchantCategory(title) ??
+                suggestCategory('$raw $title', row.type, rules: channelRules) ??
+                row.category,
     );
   }
 
@@ -630,6 +684,17 @@ class ImportParser {
     return match == null ? null : _parseDate(token);
   }
 
+  /// A date a spreadsheet stored as a number: days since 1899-12-30, the
+  /// epoch Excel counts from. Bounded to dates a statement could carry,
+  /// so an ordinary number in the date column isn't read as one.
+  static DateTime? _excelDate(String text) {
+    final value = double.tryParse(text.trim());
+    if (value == null || value < 20000 || value > 60000) return null;
+    final days = value.floor();
+    final time = ((value - days) * Duration.millisecondsPerDay).round();
+    return DateTime(1899, 12, 30).add(Duration(days: days, milliseconds: time));
+  }
+
   static double? _statementAmount(String token) {
     final match = RegExp(
       r'^(?:NPR\.?\s*)?(-?[\d,]+\.\d{1,2})$',
@@ -667,7 +732,8 @@ class ImportParser {
     var sequence = 0;
     for (final cells in rows.skip(header.row + 1)) {
       if (cells.every((value) => value.trim().isEmpty)) continue;
-      final date = _parseDate(cell(cells, header.date));
+      final raw = cell(cells, header.date);
+      final date = _parseDate(raw) ?? _excelDate(raw);
       final status = cell(cells, header.status).toLowerCase();
       final debit = _parseAmount(cell(cells, header.debit))?.abs() ?? 0;
       final credit = _parseAmount(cell(cells, header.credit))?.abs() ?? 0;
@@ -697,6 +763,7 @@ class ImportParser {
           sequence: ++sequence,
           reference: cell(cells, header.reference),
           balance: _parseAmount(cell(cells, header.balance)),
+          category: cell(cells, header.category),
         ),
       );
     }
@@ -706,6 +773,7 @@ class ImportParser {
   static _TableHeader? _findHeader(List<List<String>> rows) {
     for (var index = 0; index < rows.length; index++) {
       int? date, description, debit, credit, balance, reference, status;
+      int? category;
       final cells = rows[index];
       for (var column = 0; column < cells.length; column++) {
         final name = cells[column].toLowerCase().replaceAll(
@@ -722,14 +790,27 @@ class ImportParser {
           description = column;
         } else if (debit == null &&
             (name == 'dr' ||
+                name == 'out' ||
                 name.startsWith('debit') ||
-                name.startsWith('withdraw'))) {
+                name.startsWith('withdraw') ||
+                name.startsWith('cashout') ||
+                name.startsWith('moneyout') ||
+                name.startsWith('spent') ||
+                name.startsWith('paid') ||
+                name.startsWith('expense'))) {
           debit = column;
         } else if (credit == null &&
             (name == 'cr' ||
+                name == 'in' ||
                 name.startsWith('credit') ||
-                name.startsWith('deposit'))) {
+                name.startsWith('deposit') ||
+                name.startsWith('cashin') ||
+                name.startsWith('moneyin') ||
+                name.startsWith('received') ||
+                name.startsWith('income'))) {
           credit = column;
+        } else if (category == null && name.startsWith('categor')) {
+          category = column;
         } else if (balance == null && name.startsWith('balance')) {
           balance = column;
         } else if (reference == null &&
@@ -749,6 +830,7 @@ class ImportParser {
           balance: balance,
           reference: reference,
           status: status,
+          category: category,
         );
       }
     }
@@ -875,6 +957,7 @@ class ImportParser {
     required int sequence,
     String reference = '',
     double? balance,
+    String category = '',
   }) {
     final now = DateTime.now();
     return LedgerTransaction(
@@ -886,7 +969,7 @@ class ImportParser {
       occurredAt: date,
       createdAt: now,
       updatedAt: now,
-      category: 'Imported',
+      category: category.trim().isEmpty ? 'Imported' : category.trim(),
       paymentMode: '',
       notes: '',
       goalId: null,

@@ -76,7 +76,13 @@ const genericImportTitles = {
 
 /// Channels whose last part is a shop or a remark the user typed, so it
 /// says what the money was for: "QR · Baithak", "Mobile banking · Khana".
-const _namedChannels = {'QR', 'eSewa', 'Khalti', 'Mobile banking'};
+const _namedChannels = {
+  'QR',
+  'eSewa',
+  'Khalti',
+  'Mobile banking',
+  'Fund transfer',
+};
 
 /// Channels where the part after the channel is the other side of a
 /// transfer, not a purpose, so only a third part is worth reading:
@@ -295,6 +301,22 @@ final _rules = <_Rule>[
   _Rule(
     _re(r'^([A-Z]{8})-\d+:?$'),
     (m) => _join('IBFT', [bankFromSwift(m[1]!)]),
+  ),
+  // NIMB interbank transfer: a reference then the bank it went to,
+  // "142866873,EVBLNPKA;".
+  _Rule(
+    _re(r'^(\d{6,}),\s*([A-Z]{8,11});?,?$'),
+    (m) => _join('IBFT', [bankFromSwift(m[2]!)]),
+  ),
+  // NIMB fund transfer and Fonepay QR, both ending in the remark the
+  // user typed: "FT,174787537,markhu,", "22400208mFNQ,foood,".
+  _Rule(
+    _re(r'^FT,\s*\d+\s*,(.*)$'),
+    (m) => _join('Fund transfer', [m[1]]).ifEmpty('Fund transfer'),
+  ),
+  _Rule(
+    _re(r'^\d{8}[A-Za-z0-9]{4},(.*)$'),
+    (m) => _join('QR', [m[1]]).ifEmpty('QR payment'),
   ),
   // NIC Asia interbank transfer, written as the other bank's SWIFT code
   // and the account it went to: "GRDBLNPKA;1220010125159…/291520554".

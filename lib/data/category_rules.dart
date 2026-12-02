@@ -142,6 +142,8 @@ const categoryRules = [
     'grocery',
     'groceries',
     'vegetable',
+    'fruit',
+    'fruits',
     'tarkari',
     'khudra',
     'meat',
