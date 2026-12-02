@@ -211,7 +211,9 @@ class ImportParser {
     final (records, ignored) = source == khalti
         ? _khaltiRecords(rows, bookId)
         : _tableRecords(rows, bookId, label);
-    final parsed = _withSource(records, source);
+    // A file with a category column has already said what each row is.
+    final ownCategories = _findHeader(rows)?.category != null;
+    final parsed = _withSource(records, source, ownCategories: ownCategories);
     final (opening, closing) = statementBalances(parsed);
     return ParsedStatement(
       fileName: fileName,
@@ -222,6 +224,12 @@ class ImportParser {
       account: accountNumber(head),
       openingBalance: opening,
       closingBalance: closing,
+      // Read before the rules run, so these are only the categories the
+      // file named for itself.
+      fileCategories: {
+        for (final row in records)
+          if (row.category != 'Imported') row.category,
+      },
     );
   }
 
@@ -385,12 +393,20 @@ class ImportParser {
   /// keyword-based category ("Imported" when no rule matches) and a readable
   /// title. The bank's own description moves to the notes when the title
   /// changes, so nothing is lost.
+  /// [ownCategories] when the file has a category column of its own: the
+  /// rows are then left as that column says, blanks included, instead of
+  /// being guessed at from the description.
   static List<LedgerTransaction> _withSource(
     List<LedgerTransaction> rows,
-    String? source,
-  ) => [for (final row in rows) _tidyRow(row, source)];
+    String? source, {
+    bool ownCategories = false,
+  }) => [for (final row in rows) _tidyRow(row, source, ownCategories)];
 
-  static LedgerTransaction _tidyRow(LedgerTransaction row, String? source) {
+  static LedgerTransaction _tidyRow(
+    LedgerTransaction row,
+    String? source,
+    bool ownCategories,
+  ) {
     final raw = row.title.replaceAll(RegExp(r'\s+'), ' ').trim();
     final title = cleanDescription(raw, type: row.type);
     return row.copyWith(
@@ -408,7 +424,7 @@ class ImportParser {
       // the rule order decides rather than which was looked at first: a
       // dividend credit reads "IPS/NMB/12.5%CBBLDIV…", and what it was
       // for beats the channel it came through.
-      category: row.category != 'Imported'
+      category: ownCategories || row.category != 'Imported'
           ? row.category
           : suggestCategory('$raw $title', row.type) ??
                 merchantCategory(title) ??

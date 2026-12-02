@@ -393,8 +393,9 @@ Closing Balance : 1026.66
       ]);
       // Chiya would be Chiya by the rules; the ledger says Personal.
       expect(parsed.rows.first.category, 'Personal');
-      // An empty cell leaves the rules to it.
-      expect(parsed.rows.last.category, isNot('Personal'));
+      // The column is the only say: a blank cell is uncategorised, not an
+      // invitation to read the remark instead.
+      expect(parsed.rows.last.category, 'Imported');
     });
 
     test('a date stored as an Excel serial number is a date', () {

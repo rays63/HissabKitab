@@ -747,6 +747,7 @@ class ImportPreview {
     required this.ignored,
     this.openingBalance,
     this.closingBalance,
+    this.fileCategories = const {},
   });
 
   final String source;
@@ -758,6 +759,11 @@ class ImportPreview {
   /// its last one. Null when the format has no balance column.
   final double? openingBalance;
   final double? closingBalance;
+
+  /// Categories the file named itself, in a column of its own. They are
+  /// the user's words rather than a guess, so saving the import keeps
+  /// every one of them, however few rows carry it.
+  final Set<String> fileCategories;
 }
 
 /// One statement file read by the parser, not yet compared with a book.
@@ -771,6 +777,7 @@ class ParsedStatement {
     this.account,
     this.openingBalance,
     this.closingBalance,
+    this.fileCategories = const {},
   });
 
   final String fileName;
@@ -787,6 +794,10 @@ class ParsedStatement {
   final String? account;
   final double? openingBalance;
   final double? closingBalance;
+
+  /// Categories the file carried in a column of its own; see
+  /// [ImportPreview.fileCategories].
+  final Set<String> fileCategories;
 
   /// The statement's first transaction date, used to order a batch.
   DateTime? get periodStart => rows.isEmpty

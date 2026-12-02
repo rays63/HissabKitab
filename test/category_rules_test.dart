@@ -136,4 +136,49 @@ void main() {
     expect(store.categories, contains('Cellular topup'));
     expect(store.categories, isNot(contains('Imported')));
   });
+
+  group('which categories join the picker', () {
+    Future<AppStore> store() async {
+      SharedPreferences.setMockInitialValues({});
+      final store = AppStore();
+      await store.load();
+      return store;
+    }
+
+    Future<ImportPreview> read(AppStore s, List<String> lines) async =>
+        ImportParser.parseXlsBytes(
+          store: s,
+          bookId: s.books.first.id,
+          bytes: utf8.encode(lines.join('\n')),
+        );
+
+    test('a shop guessed off a statement needs three rows', () async {
+      final s = await store();
+      final preview = await read(s, [
+        'Date,Description,Debit,Credit,Balance',
+        '2026-01-01,"QR PAYMENT-1, BAITHAK",100,,900',
+        '2026-01-02,"QR PAYMENT-2, BAITHAK",100,,800',
+        '2026-01-03,"QR PAYMENT-3, BAITHAK",100,,700',
+        '2026-01-04,"QR PAYMENT-4, GYANU NEPAL",100,,600',
+      ]);
+      await s.commitImport(preview);
+      // Three visits say it is a regular; one does not.
+      expect(s.categories, contains('Baithak'));
+      expect(s.categories, isNot(contains('Gyanu Nepal')));
+      // The one-off still keeps its category on the entry itself.
+      expect(s.transactions.map((e) => e.category), contains('Gyanu Nepal'));
+    });
+
+    test("a category the file named itself always joins, even once", () async {
+      final s = await store();
+      final preview = await read(s, [
+        'Date,Remark,Category,Cash In,Cash Out,Balance',
+        '2026-01-01,Keratin,Beauty,,1500,900',
+        '2026-01-02,Shrawan Wages,Wages,5000,,5900',
+      ]);
+      expect(preview.fileCategories, {'Beauty', 'Wages'});
+      await s.commitImport(preview);
+      expect(s.categories, containsAll(['Beauty', 'Wages']));
+    });
+  });
 }

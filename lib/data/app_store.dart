@@ -2616,6 +2616,7 @@ class AppStore extends ChangeNotifier {
     required List<String> ignored,
     double? openingBalance,
     double? closingBalance,
+    Set<String> fileCategories = const {},
 
     /// Rows that will be saved as transfers, by entry id.
     Map<String, String> transfers = const {},
@@ -2650,6 +2651,7 @@ class AppStore extends ChangeNotifier {
       ignored: ignored,
       openingBalance: openingBalance,
       closingBalance: closingBalance,
+      fileCategories: fileCategories,
     );
   }
 
@@ -2661,6 +2663,7 @@ class AppStore extends ChangeNotifier {
         ignored: statement.ignored,
         openingBalance: statement.openingBalance,
         closingBalance: statement.closingBalance,
+        fileCategories: statement.fileCategories,
       );
 
   /// Checks several statements against [bookId] in statement-period order.
@@ -2706,6 +2709,7 @@ class AppStore extends ChangeNotifier {
           ignored: statement.ignored,
           openingBalance: statement.openingBalance,
           closingBalance: statement.closingBalance,
+          fileCategories: statement.fileCategories,
         ),
       ));
     }
@@ -2759,6 +2763,7 @@ class AppStore extends ChangeNotifier {
         importable: importable,
         duplicates: [for (final (_, p) in files) ...p.duplicates],
         ignored: [for (final (_, p) in files) ...p.ignored],
+        fileCategories: {for (final (_, p) in files) ...p.fileCategories},
         openingBalance: first?.openingBalance,
         closingBalance: files.length == 1 ? first?.closingBalance : after,
       ),
@@ -2885,6 +2890,7 @@ class AppStore extends ChangeNotifier {
         ignored: preview.ignored,
         openingBalance: preview.openingBalance,
         closingBalance: preview.closingBalance,
+        fileCategories: preview.fileCategories,
       );
     }
     if (preview.importable.isNotEmpty) {
@@ -2961,14 +2967,17 @@ class AppStore extends ChangeNotifier {
       if (mode.isNotEmpty && !paymentModes.contains(mode)) {
         paymentModes.add(mode);
       }
-      // Likewise a category suggested by a keyword rule ("Cellular topup"),
-      // or a shop read off the rows that the user clearly deals with often
-      // — a merchant seen once stays on its entry instead of joining the
-      // list a whole statement would otherwise flood.
+      // Likewise a category the file named itself, one suggested by a
+      // keyword rule ("Cellular topup"), or a shop read off the rows that
+      // the user clearly deals with often — a merchant seen once stays on
+      // its entry instead of joining the list a whole statement would
+      // otherwise flood.
       final category = transaction.category;
       if (category != 'Imported' &&
           !categories.contains(category) &&
-          (ruleCategories.contains(category) || shopCount[category]! >= 3)) {
+          (preview.fileCategories.contains(category) ||
+              ruleCategories.contains(category) ||
+              shopCount[category]! >= 3)) {
         categories.add(category);
       }
     }
