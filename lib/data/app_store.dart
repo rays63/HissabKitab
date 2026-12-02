@@ -86,9 +86,16 @@ class AppStore extends ChangeNotifier {
   /// like for money in, the rest for money out. Categories the user added
   /// show up for both, and so does one already in use on the entry.
   List<String> categoriesFor(TransactionType? type, {String? keep}) {
-    if (type == null) return categories;
+    // An entry can carry a category the list doesn't hold — one that came
+    // in with an import — and editing it must not quietly drop it.
+    final extra =
+        keep != null && keep.trim().isNotEmpty && !categories.contains(keep)
+        ? [keep]
+        : const <String>[];
+    if (type == null) return [...extra, ...categories];
     final wantIncome = type == TransactionType.cashIn;
     return [
+      ...extra,
       for (final category in categories)
         if (category == keep ||
             !defaultCategories.contains(category) ||
@@ -2967,17 +2974,19 @@ class AppStore extends ChangeNotifier {
       if (mode.isNotEmpty && !paymentModes.contains(mode)) {
         paymentModes.add(mode);
       }
-      // Likewise a category the file named itself, one suggested by a
-      // keyword rule ("Cellular topup"), or a shop read off the rows that
-      // the user clearly deals with often — a merchant seen once stays on
-      // its entry instead of joining the list a whole statement would
-      // otherwise flood.
+      // Likewise a category suggested by a keyword rule ("Cellular
+      // topup"), or a shop read off the rows that the user clearly deals
+      // with often. A category the file brought with it is left out of
+      // the list on purpose: it belongs to that file's entries and shows
+      // up wherever they do — the filters, the category cards, the entry
+      // itself — without being offered on every entry written by hand. A
+      // merchant seen once or twice stays on its entry for the same
+      // reason.
       final category = transaction.category;
       if (category != 'Imported' &&
           !categories.contains(category) &&
-          (preview.fileCategories.contains(category) ||
-              ruleCategories.contains(category) ||
-              shopCount[category]! >= 3)) {
+          !preview.fileCategories.contains(category) &&
+          (ruleCategories.contains(category) || shopCount[category]! >= 3)) {
         categories.add(category);
       }
     }
