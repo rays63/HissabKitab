@@ -9,11 +9,13 @@ import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/category_icons.dart';
 import '../../widgets/entry_kind_toggle.dart';
-import '../emi/emi_screen.dart';
+import '../insights/charts.dart';
+import '../plans/plan_card.dart';
 import '../../widgets/entry_row.dart';
 import '../../widgets/option_sheet.dart';
 import '../../widgets/pf.dart';
 import '../reports/report_screen.dart';
+import 'value_update_sheet.dart';
 
 enum DateRange {
   today('Today'),
@@ -222,7 +224,10 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     ];
     var inflow = 0.0, outflow = 0.0, transfers = 0.0;
     for (final entry in filtered) {
-      if (entry.isTransferLeg) {
+      // A value update moves the balance without being money in or out.
+      if (entry.valueUpdate) {
+        continue;
+      } else if (entry.isTransferLeg) {
         transfers += entry.signedAmount;
       } else if (entry.type == TransactionType.cashIn) {
         inflow += entry.amount;
@@ -279,8 +284,17 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                     liability: book.isLiability,
                   ),
                   const SizedBox(height: 14),
-                  if (book.accountType == AccountType.loan) ...[
-                    _EmiEntry(bookId: book.id),
+                  if (book.accountType == AccountType.investment) ...[
+                    _ValueEntry(bookId: book.id),
+                    const SizedBox(height: 14),
+                  ],
+                  // Loans, savings and investments can run to a plan.
+                  if (const {
+                    AccountType.loan,
+                    AccountType.savings,
+                    AccountType.investment,
+                  }.contains(book.accountType)) ...[
+                    PlanCard(bookId: book.id),
                     const SizedBox(height: 14),
                   ],
                   SingleChildScrollView(
@@ -349,10 +363,11 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
                 itemCount: groups.length,
                 itemBuilder: (context, index) {
                   final (day, entries) = groups[index];
-                  final net = entries.fold(
-                    0.0,
-                    (sum, e) => sum + e.signedAmount,
-                  );
+                  // A value update moves the balance but isn't money in or
+                  // out, so the day's net leaves it out.
+                  final net = entries
+                      .where((e) => !e.valueUpdate)
+                      .fold(0.0, (sum, e) => sum + e.signedAmount);
                   return Padding(
                     padding: const EdgeInsets.only(bottom: 14),
                     child: Column(
@@ -388,7 +403,9 @@ class _BookDetailScreenState extends State<BookDetailScreen> {
     );
   }
 
-  String _subtitle(AppStore store, LedgerTransaction entry) {
+  String? _subtitle(AppStore store, LedgerTransaction entry) {
+    // The row says "Now Rs X · not income or spending" for these.
+    if (entry.valueUpdate) return null;
     final goal = entry.goalId == null || entry.goalId!.isEmpty
         ? null
         : store.goals.where((g) => g.id == entry.goalId).firstOrNull;
@@ -665,53 +682,159 @@ class _CashButtons extends StatelessWidget {
 }
 
 /// "EMI calculator" on a Loan account's ledger.
-class _EmiEntry extends StatelessWidget {
-  const _EmiEntry({required this.bookId});
+/// Investment accounts: what went in, what it is worth now, and a way to
+/// type today's figure.
+class _ValueEntry extends StatelessWidget {
+  const _ValueEntry({required this.bookId});
 
   final String bookId;
 
   @override
   Widget build(BuildContext context) {
+    final store = AppScope.watch(context);
     final c = context.pf;
     final l = context.l10n;
-    return Material(
-      color: c.card,
-      borderRadius: BorderRadius.circular(20),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(20),
-        onTap: () => Navigator.of(
-          context,
-        ).push(MaterialPageRoute(builder: (_) => EmiScreen(loanId: bookId))),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(
+    final currency = store.bookById(bookId)?.currency ?? 'NPR';
+    final paidIn = store.paidInFor(bookId);
+    final gain = store.gainFor(bookId);
+    final stale = store.staleValueDays(bookId);
+    final history = store.valueHistory(bookId);
+    final percent = (gain == null || paidIn <= 0) ? null : gain / paidIn * 100;
+    return PfCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
             children: [
-              PfIconTile(
-                icon: LucideIcons.calculator,
-                background: c.goldSoft,
-                foreground: c.gold,
-                size: 40,
-              ),
-              const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Text(l.emiTitle, style: pfText(15, weight: w900)),
                     Text(
-                      l.emiEntryBody,
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
-                      style: pfText(12.5, weight: w700, color: c.sub),
+                      l.valueUpdatePaidIn,
+                      style: pfText(12.5, weight: w800, color: c.sub),
+                    ),
+                    const SizedBox(height: 2),
+                    Text(
+                      money(paidIn, currency),
+                      style: pfText(20, weight: w900),
                     ),
                   ],
                 ),
               ),
-              Icon(LucideIcons.chevronRight, color: c.mute),
+              // Signed amount and its share of what went in; "—" until the
+              // first value update, since there is nothing to compare to.
+              Column(
+                crossAxisAlignment: CrossAxisAlignment.end,
+                children: [
+                  Text(
+                    gain == null
+                        ? l.valueUpdateNoGain
+                        : signedMoney(gain, currency),
+                    style: pfText(
+                      17,
+                      weight: w900,
+                      color: gain == null ? c.sub : c.amount(gain >= 0),
+                    ),
+                  ),
+                  if (percent != null)
+                    Text(
+                      '${percent >= 0 ? '+' : '−'}'
+                      '${percent.abs().toStringAsFixed(1)}%',
+                      style: pfText(12.5, weight: w800, color: c.sub),
+                    ),
+                ],
+              ),
             ],
           ),
-        ),
+          // Only worth drawing once there is a value to compare with.
+          if (gain != null && history.length > 1) ...[
+            const SizedBox(height: 12),
+            ValueChart(
+              points: history,
+              currency: currency,
+              semanticLabel: l.valueChartSemantics(
+                money(paidIn, currency),
+                money(store.balanceFor(bookId), currency),
+              ),
+            ),
+            Row(
+              children: [
+                _ChartKey(
+                  color: c.mute,
+                  label: l.valueUpdatePaidIn,
+                  dashed: true,
+                ),
+                const SizedBox(width: 14),
+                _ChartKey(color: c.amount(gain >= 0), label: l.valueChartValue),
+              ],
+            ),
+          ],
+          if (stale != null) ...[
+            const SizedBox(height: 10),
+            Row(
+              children: [
+                Icon(LucideIcons.clock, size: 15, color: c.gold),
+                const SizedBox(width: 8),
+                Expanded(
+                  child: Text(
+                    l.valueUpdateStale(stale),
+                    style: pfText(12.5, weight: w700, color: c.gold),
+                  ),
+                ),
+              ],
+            ),
+          ],
+          const SizedBox(height: 12),
+          PfSmallButton(
+            label: l.valueUpdateAction,
+            icon: LucideIcons.chartLine,
+            background: c.soft,
+            foreground: c.pri,
+            onPressed: () => showValueUpdateSheet(context, bookId),
+          ),
+        ],
       ),
+    );
+  }
+}
+
+/// A small key under the value chart: a dash or a line, then its name.
+class _ChartKey extends StatelessWidget {
+  const _ChartKey({
+    required this.color,
+    required this.label,
+    this.dashed = false,
+  });
+
+  final Color color;
+  final String label;
+  final bool dashed;
+
+  @override
+  Widget build(BuildContext context) {
+    final c = context.pf;
+    return Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        for (var i = 0; i < (dashed ? 3 : 1); i++) ...[
+          if (i > 0) const SizedBox(width: 3),
+          Container(
+            width: dashed ? 5 : 18,
+            height: 3,
+            decoration: BoxDecoration(
+              color: color,
+              borderRadius: BorderRadius.circular(2),
+            ),
+          ),
+        ],
+        const SizedBox(width: 6),
+        Text(
+          label,
+          style: pfText(11.5, weight: w800, color: c.sub),
+        ),
+      ],
     );
   }
 }

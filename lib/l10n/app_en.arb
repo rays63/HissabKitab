@@ -760,9 +760,9 @@
   "importPdfTitle": "PDF bank statement",
   "importPdfBody": "Text-based PDFs with date, description, withdraw, deposit and balance columns.",
   "importPdfAction": "Choose PDF →",
-  "importXlsTitle": "XLS wallet statement",
-  "importXlsBody": "Legacy .xls exports from wallets. Keeps original descriptions and reference codes.",
-  "importXlsAction": "Choose XLS →",
+  "importXlsTitle": "Excel or CSV file",
+  "importXlsBody": "Wallet exports (.xls, .xlsx) and .csv — including this app's own CSV export.",
+  "importXlsAction": "Choose a file →",
   "importTipReview": "You’ll review everything before it’s saved.",
   "importTipDuplicates": "Re-importing the same statement won’t create duplicates.",
   "importTipScanned": "Scanned, image-only PDFs aren’t supported yet.",
@@ -1340,6 +1340,180 @@
     }
   },
   "weekdaysTwo": "Su,Mo,Tu,We,Th,Fr,Sa",
+  "planKindLoan": "Loan EMI",
+  "planKindRd": "Recurring deposit",
+  "planKindSip": "SIP",
+  "planKindFd": "Fixed deposit",
+  "planKindOther": "Other",
+  "planTitle": "Plan",
+  "planNew": "Add a plan",
+  "planEdit": "Edit plan",
+  "planAddBody": "Set up a monthly commitment so this account tracks itself.",
+  "planKindLabel": "What kind of plan?",
+  "planAmountMonthly": "Amount each month",
+  "planAmountLump": "Amount deposited",
+  "planAmountLoan": "Loan amount",
+  "planRate": "Interest rate",
+  "planRateHint": "Percent a year",
+  "planMonths": "For how long",
+  "planMonthsValue": "{count, plural, =1{1 month} other{{count} months}}",
+  "@planMonthsValue": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planStart": "First payment",
+  "planStartLump": "Deposited on",
+  "planFrom": "Paid from",
+  "planEmi": "Monthly instalment",
+  "planMaturityEst": "Est. maturity",
+  "planMaturityBank": "Bank's maturity figure",
+  "planMaturityOverride": "Bank's figure · optional",
+  "planMaturityNote": "An estimate, compounded quarterly. Enter your bank's figure to replace it.",
+  "planSipNote": "A SIP's return isn't promised, so there's nothing to project. Use Update value to record what it's worth.",
+  "planProgress": "{paid} of {total} paid",
+  "@planProgress": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "planProgressOpen": "{paid} paid",
+  "@planProgressOpen": {
+    "placeholders": {
+      "paid": {
+        "type": "int"
+      }
+    }
+  },
+  "planSkipped": "{count, plural, =1{1 payment skipped} other{{count} payments skipped}}",
+  "@planSkipped": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planMatures": "Matures {date}",
+  "@planMatures": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planPayoff": "Paid off by {date}",
+  "@planPayoff": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planNextDue": "Next on {date}",
+  "@planNextDue": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planNoEnd": "No end date",
+  "planPaused": "Paused",
+  "planPausedNote": "Payments are stopped until you resume.",
+  "planResume": "Resume",
+  "planPause": "Pause",
+  "planEnd": "End plan",
+  "planEndedNote": "This plan has ended.",
+  "planPaidOff": "Paid off",
+  "planMatured": "Matured",
+  "planSaved": "Plan saved",
+  "planEnded": "Plan ended",
+  "planDeleted": "Plan removed",
+  "planDelete": "Remove plan",
+  "planEndConfirm": "End this plan? Its monthly payment stops. Entries already recorded stay.",
+  "planErrAmount": "Enter an amount greater than zero.",
+  "planErrMonths": "Enter how many months the plan runs.",
+  "planRemaining": "Still owed",
+  "planPaidIn": "Paid in so far",
+  "planMonthsLeft": "{count, plural, =1{1 month left} other{{count} months left}}",
+  "@planMonthsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planSchedule": "See the schedule",
+  "valueChartValue": "Value",
+  "valueChartSemantics": "Paid in {paidIn}, now worth {value}",
+  "@valueChartSemantics": {
+    "placeholders": {
+      "paidIn": {
+        "type": "String"
+      },
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUpdateTitle": "Update value",
+  "valueUpdateBody": "What is {account} worth today? Take the figure from your fund's statement or app.",
+  "@valueUpdateBody": {
+    "placeholders": {
+      "account": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUpdateNowLabel": "Value today",
+  "valueUpdateChange": "Records {change} · was {before}",
+  "@valueUpdateChange": {
+    "placeholders": {
+      "change": {
+        "type": "String"
+      },
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUpdateNoChange": "Worth {before} now — enter today's figure to record the change.",
+  "@valueUpdateNoChange": {
+    "placeholders": {
+      "before": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUpdateErrEmpty": "Enter what the account is worth today.",
+  "valueUpdateSaved": "Value updated",
+  "valueUpdateRowTitle": "Value update",
+  "valueUpdateRowSub": "Now {value}",
+  "@valueUpdateRowSub": {
+    "placeholders": {
+      "value": {
+        "type": "String"
+      }
+    }
+  },
+  "valueUpdatePaidIn": "Paid in",
+  "valueUpdateNoGain": "No value yet",
+  "valueUpdateStale": "Last updated {days} days ago",
+  "@valueUpdateStale": {
+    "placeholders": {
+      "days": {
+        "type": "int"
+      }
+    }
+  },
+  "valueUpdateAction": "Update value",
   "accountTypeLabel": "Account type",
   "accountTypeCash": "Cash",
   "accountTypeBank": "Bank",
@@ -1347,6 +1521,7 @@
   "accountTypeCard": "Card",
   "accountTypeLoan": "Loan",
   "accountTypeSavings": "Savings",
+  "accountTypeInvestment": "Investment",
   "accountTypeOther": "Other",
   "accountSetType": "Set type",
   "accountTypePrompt": "Set a type to group your accounts",
@@ -2011,15 +2186,8 @@
   "lockHidden": "Content hidden",
   "settingsOn": "On",
   "settingsOff": "Off",
-  "emiTitle": "EMI calculator",
-  "emiEntryBody": "Work out the monthly payment and set a reminder",
-  "emiPrincipal": "Loan amount (principal)",
-  "emiRate": "Interest rate · per year",
-  "emiTenure": "Tenure",
   "emiTotalInterest": "Total interest",
   "emiTotalPayable": "Total payable",
-  "emiRepeat": "Repeat as a monthly transfer",
-  "emiRepeatBody": "You’ll get a popup to confirm each EMI. Nothing is added on its own.",
   "emiNote": "Estimate using the reducing-balance method. Your bank’s figure may differ slightly because of processing fees and rounding.",
   "repeatLabel": "Repeat",
   "repeatConfirmEach": "You’ll be asked to confirm each one",
@@ -2108,75 +2276,10 @@
       }
     }
   },
-  "emiOutstanding": "{loan} · Outstanding {amount}",
-  "@emiOutstanding": {
-    "placeholders": {
-      "loan": {
-        "type": "String"
-      },
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "emiUseOutstanding": "Use outstanding {amount}",
-  "@emiUseOutstanding": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "emiYears": "years · {months} months",
-  "@emiYears": {
-    "placeholders": {
-      "months": {
-        "type": "int"
-      }
-    }
-  },
-  "emiYearsChip": "{years, plural, =1{1 yr} other{{years} yrs}}",
-  "@emiYearsChip": {
-    "placeholders": {
-      "years": {
-        "type": "int"
-      }
-    }
-  },
-  "emiMonthly": "Monthly EMI · {months} months",
-  "@emiMonthly": {
-    "placeholders": {
-      "months": {
-        "type": "int"
-      }
-    }
-  },
   "emiMonth": "MONTH",
   "emiPrincipalCol": "PRINCIPAL",
   "emiInterestCol": "INTEREST",
   "emiBalanceCol": "BALANCE",
-  "emiPayFrom": "Pay from · day {day} of each month",
-  "@emiPayFrom": {
-    "placeholders": {
-      "day": {
-        "type": "int"
-      }
-    }
-  },
-  "emiSetUp": "Set up monthly EMI · {amount}",
-  "@emiSetUp": {
-    "placeholders": {
-      "amount": {
-        "type": "String"
-      }
-    }
-  },
-  "emiDone": "Done",
-  "emiSaved": "EMI set up · you’ll confirm each one",
-  "emiErrAmount": "Enter the loan amount",
-  "emiErrTenure": "Enter a tenure of at least 1 month",
-  "emiErrRate": "Enter a yearly rate between 0 and 60%",
-  "emiNoFrom": "Add a bank, cash or wallet account to pay the EMI from.",
   "historyRepeated": "Added from a repeating entry",
   "insightsCustomize": "Customize",
   "chartFlow": "Flow",
@@ -2184,7 +2287,7 @@
   "chartPace": "Pace",
   "chartShowList": "Show as a list",
   "chartShowChart": "Show as a chart",
-  "chartsRule": "One currency per chart. Transfers and opening balances are left out.",
+  "chartsRule": "One currency per chart. Transfers, opening balances and value updates are left out.",
   "flowTitle": "{month} flow",
   "@flowTitle": {
     "placeholders": {
@@ -2487,7 +2590,7 @@
       }
     }
   },
-  "budgetRule": "One currency per budget, never converted. Transfers and opening balances never count. No notifications.",
+  "budgetRule": "One currency per budget, never converted. Transfers, opening balances and value updates never count. No notifications.",
   "budgetNoAccountsTitle": "No {currency} accounts",
   "@budgetNoAccountsTitle": {
     "placeholders": {
@@ -2671,5 +2774,164 @@
         "type": "String"
       }
     }
-  }
+  },
+  "planPaymentCreate": "Create monthly payment",
+  "planPaymentBody": "It waits in the due list each month. Nothing is recorded on its own.",
+  "planPaymentNext": "Next payment {date}",
+  "@planPaymentNext": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planPaymentMade": "Monthly payment created",
+  "planPaymentStop": "Stop payment",
+  "planPaymentStopped": "Monthly payment stopped",
+  "planPaymentNoFrom": "Choose an account to pay from first.",
+  "planMatureNote": "This plan has reached the end of its term.",
+  "planMatureRecord": "Record maturity",
+  "planMaturityReceived": "Amount received",
+  "planMaturityMove": "Move it to",
+  "planMaturityStay": "Leave it here",
+  "planMaturityInterest": "Interest {amount}",
+  "@planMaturityInterest": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "planMaturityDone": "Maturity recorded",
+  "planPaidOffNote": "Paid off — nothing is owed on this loan.",
+  "planScheduleTitle": "Payment schedule",
+  "cardCommitments": "Commitments",
+  "commitTitle": "Already committed each month",
+  "commitTotalLabel": "a month",
+  "commitShare": "{percent}% of {month}'s income",
+  "@commitShare": {
+    "placeholders": {
+      "percent": {
+        "type": "String"
+      },
+      "month": {
+        "type": "String"
+      }
+    }
+  },
+  "commitNoIncome": "No income recorded this month to measure it against.",
+  "commitHigh": "Over half of your income is already spoken for.",
+  "commitPaused": "{count, plural, =1{1 paused plan not counted} other{{count} paused plans not counted}}",
+  "commitMetaDay": "{kind} · day {day}",
+  "@commitMetaDay": {
+    "placeholders": {
+      "kind": {
+        "type": "String"
+      },
+      "day": {
+        "type": "String"
+      }
+    }
+  },
+  "commitMetaShare": "Monthly share of {amount}",
+  "@commitMetaShare": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "commitNoneTitle": "Nothing committed yet",
+  "commitNoneBody": "Plans and repeating entries show here, so you can see what leaves each month before you spend it.",
+  "commitNoneAction": "See accounts",
+  "@commitPaused": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "planEndsOn": "Ends {date}",
+  "@planEndsOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "planRemoveConfirm": "Remove this plan from the account? The entries it recorded stay.",
+  "discardTitle": "Leave without saving?",
+  "discardBody": "What you typed here will be lost.",
+  "discardKeep": "Keep editing",
+  "discardLeave": "Discard",
+  "owedShort": "Owed {amount}",
+  "@owedShort": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "reportExportCsv": "Export CSV",
+  "reportExportCsvNote": "CSV opens in any spreadsheet, and this app reads it back.",
+  "settingsImportApp": "Import from another app",
+  "mmTitle": "Money Manager backup",
+  "mmBody": "Choose the .mmbak file Money Manager saved. Its accounts, categories and entries are read here — nothing is saved until you say so.",
+  "mmChooseFile": "Choose a backup",
+  "mmReading": "Reading…",
+  "mmUnreadable": "{file} couldn’t be read as a Money Manager backup ({reason}).",
+  "@mmUnreadable": {
+    "placeholders": {
+      "file": {
+        "type": "String"
+      },
+      "reason": {
+        "type": "String"
+      }
+    }
+  },
+  "mmAccountsFound": "{count, plural, =1{1 account in the backup} other{{count} accounts in the backup}}",
+  "@mmAccountsFound": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mmNewAccount": "Create a new account",
+  "mmSkipAccount": "Leave this one out",
+  "mmWillAdd": "{count, plural, =0{Nothing to add} =1{1 entry will be added} other{{count} entries will be added}}",
+  "@mmWillAdd": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mmAlreadyHere": "{count, plural, =1{1 entry is already here} other{{count} entries are already here}}",
+  "@mmAlreadyHere": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mmLeftOut": "{count, plural, =1{1 entry is in an account you left out} other{{count} entries are in accounts you left out}}",
+  "@mmLeftOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mmImport": "Import",
+  "mmImported": "{count, plural, =1{1 entry imported} other{{count} entries imported}}",
+  "@mmImported": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "mmSample": "A few of them, so you can check they read right:"
 }

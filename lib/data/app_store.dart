@@ -5,11 +5,15 @@ import 'package:cryptography/cryptography.dart';
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
+import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../core/format.dart';
+import 'category_rules.dart' show ruleCategories;
 import 'description_cleaner.dart' show genericImportTitles;
 import 'models.dart';
+import 'money_manager_reader.dart';
+import 'plans.dart';
 import 'split.dart';
 
 class AppScope extends InheritedNotifier<AppStore> {
@@ -58,6 +62,12 @@ class AppStore extends ChangeNotifier {
     'Shopping',
     'Health',
   ];
+
+  /// The built-in categories that only make sense for money coming in.
+  /// A category the user added themselves is offered either way — only we
+  /// can be sure about ours.
+  static const incomeCategories = {'Salary', 'Freelance', 'Gift'};
+
   static const defaultPaymentModes = [
     'Cash',
     'eSewa',
@@ -72,6 +82,28 @@ class AppStore extends ChangeNotifier {
   final List<TransactionLog> logs = [];
   final List<String> categories = [...defaultCategories];
 
+  /// The categories worth offering for one kind of entry: Salary and the
+  /// like for money in, the rest for money out. Categories the user added
+  /// show up for both, and so does one already in use on the entry.
+  List<String> categoriesFor(TransactionType? type, {String? keep}) {
+    // An entry can carry a category the list doesn't hold — one that came
+    // in with an import — and editing it must not quietly drop it.
+    final extra =
+        keep != null && keep.trim().isNotEmpty && !categories.contains(keep)
+        ? [keep]
+        : const <String>[];
+    if (type == null) return [...extra, ...categories];
+    final wantIncome = type == TransactionType.cashIn;
+    return [
+      ...extra,
+      for (final category in categories)
+        if (category == keep ||
+            !defaultCategories.contains(category) ||
+            incomeCategories.contains(category) == wantIncome)
+          category,
+    ];
+  }
+
   /// Entries the user saved with ★ to fill the form in one tap.
   final List<EntryTemplate> templates = [];
 
@@ -80,6 +112,9 @@ class AppStore extends ChangeNotifier {
 
   /// Second-level names under each category (Food → Lunch, Groceries…).
   final Map<String, List<String>> subcategories = {};
+
+  /// Scheduled commitments: a loan EMI, an RD, a SIP, an FD or similar.
+  final List<Plan> plans = [];
 
   /// The day a money month begins (1–28), like a payday. Insights, budgets
   /// and the Home figures count a month from this day to the day before it
@@ -128,6 +163,7 @@ class AppStore extends ChangeNotifier {
     );
     final savedLanguage = preferences.getString(_languageKey);
     language = languages.contains(savedLanguage) ? savedLanguage! : 'en';
+    await _useLanguageForDates();
     typePromptLater = preferences.getBool(_typePromptLaterKey) ?? false;
     recentSearches
       ..clear()
@@ -187,6 +223,7 @@ class AppStore extends ChangeNotifier {
     }
     _recalculateAll();
     isLoaded = true;
+    await settlePlans();
     notifyListeners();
   }
 
@@ -250,6 +287,9 @@ class AppStore extends ChangeNotifier {
       budgets
         ..clear()
         ..addAll(list('budgets').map(Budget.fromJson));
+      plans
+        ..clear()
+        ..addAll(list('plans').map(Plan.fromJson));
       subcategories
         ..clear()
         ..addAll({
@@ -324,6 +364,7 @@ class AppStore extends ChangeNotifier {
     'monthStartDay': monthStartDay,
     'reminderMinutes': ?reminderMinutes,
     'budgets': budgets.map((item) => item.toJson()).toList(),
+    'plans': plans.map((item) => item.toJson()).toList(),
     'profile': profile.toJson(),
     'defaultCurrency': defaultCurrency,
     'onboarded': onboarded,
@@ -372,9 +413,17 @@ class AppStore extends ChangeNotifier {
   Future<void> setLanguage(String code) async {
     if (!languages.contains(code)) return;
     language = code;
+    await _useLanguageForDates();
     notifyListeners();
     final preferences = await SharedPreferences.getInstance();
     await preferences.setString(_languageKey, code);
+  }
+
+  /// Month and day names follow the app's language; the digits don't, so
+  /// a date reads beside the amounts.
+  Future<void> _useLanguageForDates() async {
+    await initializeDateFormatting(language);
+    appLanguage = language;
   }
 
   Future<void> saveProfile(UserProfile value) async {
@@ -394,6 +443,7 @@ class AppStore extends ChangeNotifier {
     required String name,
     required String currency,
     double openingBalance = 0,
+    AccountType type = AccountType.cash,
   }) async {
     if (books.length == 1 && entryCount(books.single.id) == 0) {
       books.clear();
@@ -406,7 +456,7 @@ class AppStore extends ChangeNotifier {
       name: name,
       currency: currency,
       openingBalance: openingBalance,
-      type: AccountType.cash,
+      type: type,
     );
   }
 
@@ -476,6 +526,481 @@ class AppStore extends ChangeNotifier {
       .where((transaction) => transaction.bookId == bookId)
       .fold(0, (total, transaction) => total + transaction.signedAmount);
 
+  /// What has actually gone into an investment account: every entry except
+  /// the value updates. Opening balance and manual top-ups count, so a
+  /// SIP's gain is measured against everything the user put in.
+  double paidInFor(String bookId) => transactions
+      .where((e) => e.bookId == bookId && !e.valueUpdate)
+      .fold(0, (total, e) => total + e.signedAmount);
+
+  /// Gain (positive) or loss since the money went in, or null until the
+  /// first value update — before that there is nothing to compare against.
+  double? gainFor(String bookId) {
+    final updates = transactions.where(
+      (e) => e.bookId == bookId && e.valueUpdate,
+    );
+    if (updates.isEmpty) return null;
+    return updates.fold<double>(0, (total, e) => total + e.signedAmount);
+  }
+
+  /// When this account's value was last typed in, or null if never.
+  DateTime? lastValueUpdate(String bookId) {
+    DateTime? latest;
+    for (final e in transactions) {
+      if (e.bookId != bookId || !e.valueUpdate) continue;
+      if (latest == null || e.occurredAt.isAfter(latest)) latest = e.occurredAt;
+    }
+    return latest;
+  }
+
+  /// Days since the last value update, or null when the account has one
+  /// from the last 30 days (or has never had one).
+  int? staleValueDays(String bookId, {DateTime? now}) {
+    final last = lastValueUpdate(bookId);
+    if (last == null) return null;
+    final today = DateUtils.dateOnly(now ?? DateTime.now());
+    final days = today.difference(DateUtils.dateOnly(last)).inDays;
+    return days >= 30 ? days : null;
+  }
+
+  /// Records what [bookId] is worth on [when]: the difference from its value
+  /// at that moment is saved as a neutral value-update entry. Does nothing
+  /// when the value hasn't changed.
+  Future<void> recordValueUpdate({
+    required String bookId,
+    required double value,
+    DateTime? when,
+  }) async {
+    final at = when ?? DateTime.now();
+    // Value at that date, so a back-dated update lands on the right figure.
+    final before = transactions
+        .where((e) => e.bookId == bookId && !e.occurredAt.isAfter(at))
+        .fold(0.0, (total, e) => total + e.signedAmount);
+    final change = roundMoney(value - before);
+    if (change == 0) return;
+    final now = DateTime.now();
+    final entry = LedgerTransaction(
+      id: newId('txn'),
+      bookId: bookId,
+      title: 'Value update',
+      amount: change.abs(),
+      type: change > 0 ? TransactionType.cashIn : TransactionType.cashOut,
+      occurredAt: at,
+      createdAt: now,
+      updatedAt: now,
+      category: 'Value update',
+      paymentMode: '',
+      notes: '',
+      goalId: null,
+      runningBalance: 0,
+      externalReference: '',
+      statementBalance: null,
+      sequence: 0,
+      importSource: '',
+      valueUpdate: true,
+    );
+    transactions.add(entry);
+    _addLog(entry.id, 'created', 'Value updated', code: 'valueUpdated');
+    _touchBook(bookId);
+    _recalculateAll();
+    await _commit();
+  }
+
+  /// Month-end paid-in and value for an investment account, oldest first,
+  /// from its first entry to this month. Empty when it has no entries.
+  List<(DateTime, double, double)> valueHistory(
+    String bookId, {
+    DateTime? now,
+  }) {
+    final mine = transactions.where((e) => e.bookId == bookId).toList();
+    if (mine.isEmpty) return const [];
+    var first = mine.first.occurredAt;
+    for (final e in mine) {
+      if (e.occurredAt.isBefore(first)) first = e.occurredAt;
+    }
+    final today = now ?? DateTime.now();
+    final out = <(DateTime, double, double)>[];
+    var month = DateTime(first.year, first.month);
+    final end = DateTime(today.year, today.month);
+    // A long-running account would crowd the chart, so show the last 2 years.
+    if (end.difference(month).inDays > 730) {
+      month = DateTime(end.year - 2, end.month);
+    }
+    while (!month.isAfter(end)) {
+      final cutoff = DateTime(month.year, month.month + 1);
+      var paid = 0.0, value = 0.0;
+      for (final e in mine) {
+        if (!e.occurredAt.isBefore(cutoff)) continue;
+        value += e.signedAmount;
+        if (!e.valueUpdate) paid += e.signedAmount;
+      }
+      out.add((month, paid, value));
+      month = cutoff;
+    }
+    return out;
+  }
+
+  /// The plan on an account, if it has one.
+  Plan? planFor(String bookId) =>
+      plans.where((p) => p.bookId == bookId).firstOrNull;
+
+  Future<void> savePlan(Plan plan) async {
+    final index = plans.indexWhere((p) => p.id == plan.id);
+    if (index == -1) {
+      plans.add(plan);
+    } else {
+      plans[index] = plan;
+    }
+    // An edited amount or date belongs to the monthly payment too.
+    final payment = planPayment(plan);
+    if (payment != null) {
+      final at = recurring.indexWhere((r) => r.id == payment.id);
+      recurring[at] = payment.copyWith(
+        amount: planPaymentAmount(plan),
+        anchorDay: plan.dayOfMonth,
+        bookId: plan.fromBookId ?? payment.bookId,
+        nextDue: planNextPayment(plan, payment.nextDue),
+      );
+    }
+    await _commit();
+  }
+
+  /// Stops the plan's payments without losing its history. Pausing takes
+  /// the monthly payment out of the due list; resuming puts it back.
+  Future<void> setPlanPaused(String planId, bool paused) async {
+    final index = plans.indexWhere((p) => p.id == planId);
+    if (index == -1) return;
+    final plan = plans[index];
+    if (paused) {
+      if (plan.recurringId != null) {
+        recurring.removeWhere((r) => r.id == plan.recurringId);
+      }
+      plans[index] = plan.copyWith(paused: true, clearRecurring: true);
+      await _commit();
+      return;
+    }
+    plans[index] = plan.copyWith(paused: false);
+    await _commit();
+    await createPlanPayment(plans[index]);
+  }
+
+  /// What leaves the From account each month: the instalment for a loan,
+  /// the agreed amount for anything else.
+  /// Whole rupees for an instalment, so the figure on the card is the one
+  /// that gets paid.
+  double planPaymentAmount(Plan plan) => plan.kind == PlanKind.loanEmi
+      ? emiFor(plan.amount, plan.rate, plan.months).roundToDouble()
+      : plan.amount;
+
+  /// The repeating transfer that pays a plan, once one has been made.
+  RecurringEntry? planPayment(Plan plan) => plan.recurringId == null
+      ? null
+      : recurring.where((r) => r.id == plan.recurringId).firstOrNull;
+
+  /// The plan's payment date on or after [from], keeping to the day of the
+  /// month it started on and never falling before the start.
+  DateTime planNextPayment(Plan plan, DateTime from) {
+    final floor = plan.startDate.isAfter(from) ? plan.startDate : from;
+    var month = DateTime(floor.year, floor.month);
+    for (var i = 0; i < 3; i++) {
+      final last = DateTime(month.year, month.month + 1, 0).day;
+      final date = DateTime(
+        month.year,
+        month.month,
+        min(plan.dayOfMonth, last),
+        10,
+      );
+      if (!date.isBefore(DateTime(floor.year, floor.month, floor.day))) {
+        return date;
+      }
+      month = DateTime(month.year, month.month + 1);
+    }
+    return floor;
+  }
+
+  /// Sets up the monthly transfer that pays a plan. It waits in the due
+  /// list like any other repeat — nothing is recorded on its own.
+  Future<Plan?> createPlanPayment(Plan plan, {DateTime? now}) async {
+    if (!plan.kind.isMonthly || plan.fromBookId == null) return null;
+    if (!plan.isActive || planPayment(plan) != null) return null;
+    final book = bookById(plan.bookId);
+    if (book == null || bookById(plan.fromBookId!) == null) return null;
+    final saved = await addRecurring(
+      RecurringEntry(
+        id: '',
+        repeat: Repeat.monthly,
+        nextDue: planNextPayment(plan, now ?? DateTime.now()),
+        title: plan.kind == PlanKind.loanEmi
+            ? 'EMI · ${book.name}'
+            : '${book.name} · instalment',
+        type: TransactionType.cashOut,
+        amount: planPaymentAmount(plan),
+        category: 'Transfer',
+        paymentMode: '',
+        bookId: plan.fromBookId!,
+        toBookId: plan.bookId,
+        anchorDay: plan.dayOfMonth,
+      ),
+    );
+    final index = plans.indexWhere((p) => p.id == plan.id);
+    if (index == -1) return null;
+    plans[index] = plans[index].copyWith(recurringId: saved.id);
+    await _commit();
+    return plans[index];
+  }
+
+  /// Takes the monthly payment out of the due list, leaving the plan be.
+  Future<void> removePlanPayment(String planId) async {
+    final index = plans.indexWhere((p) => p.id == planId);
+    if (index == -1) return;
+    final plan = plans[index];
+    if (plan.recurringId == null) return;
+    recurring.removeWhere((r) => r.id == plan.recurringId);
+    plans[index] = plan.copyWith(clearRecurring: true);
+    await _commit();
+  }
+
+  /// Whether a deposit has reached the end of its term and is waiting for
+  /// the user to say what it matured at.
+  bool planIsMature(Plan plan, {DateTime? now}) {
+    final ends = plan.endsOn;
+    if (plan.endedAt != null || !plan.kind.hasMaturity || ends == null) {
+      return false;
+    }
+    return !(now ?? DateTime.now()).isBefore(ends);
+  }
+
+  /// Records what a deposit matured at: the interest lands in the account
+  /// so it holds [total], the money optionally moves on to another
+  /// account, and the plan ends.
+  Future<void> recordMaturity(
+    Plan plan, {
+    required double total,
+    String? toBookId,
+    DateTime? when,
+  }) async {
+    final at = when ?? DateTime.now();
+    final interest = total - balanceFor(plan.bookId);
+    if (interest.abs() >= 0.01) {
+      final now = DateTime.now();
+      final entry = LedgerTransaction(
+        id: newId('txn'),
+        bookId: plan.bookId,
+        title: 'Maturity interest',
+        amount: interest.abs(),
+        type: interest > 0 ? TransactionType.cashIn : TransactionType.cashOut,
+        occurredAt: at,
+        createdAt: now,
+        updatedAt: now,
+        category: 'Interest',
+        paymentMode: 'Bank transfer',
+        notes: '',
+        goalId: null,
+        runningBalance: 0,
+        externalReference: '',
+        statementBalance: null,
+        sequence: 0,
+        importSource: '',
+      );
+      transactions.add(entry);
+      _addLog(entry.id, 'created', 'Entry created', code: 'created');
+      _touchBook(plan.bookId);
+      _recalculateRunningBalance(plan.bookId);
+    }
+    if (toBookId != null && bookById(toBookId) != null && total > 0) {
+      await saveTransfer(
+        fromId: plan.bookId,
+        toId: toBookId,
+        amount: total,
+        when: at,
+        notes: 'Maturity',
+      );
+    }
+    await endPlan(plan.id, at: at);
+  }
+
+  /// What is already committed each month, largest first: the plans that
+  /// are running and the repeats that leave on their own. Paused plans
+  /// are left out and counted separately — including them would overstate
+  /// what actually leaves. [scope] limits it to accounts the user is
+  /// looking at; null means all of them.
+  ({List<Commitment> items, double total, int paused}) commitments({
+    Set<String>? scope,
+  }) {
+    bool inScope(String? bookId) =>
+        scope == null || (bookId != null && scope.contains(bookId));
+    final items = <Commitment>[];
+    var paused = 0;
+    for (final plan in plans) {
+      if (plan.endedAt != null || !plan.kind.isMonthly) continue;
+      if (!inScope(plan.bookId) && !inScope(plan.fromBookId)) continue;
+      if (plan.paused) {
+        paused++;
+        continue;
+      }
+      items.add(
+        Commitment(
+          id: plan.id,
+          title: bookById(plan.bookId)?.name ?? '',
+          monthly: planPaymentAmount(plan),
+          bookId: plan.bookId,
+          plan: plan,
+          dayOfMonth: plan.dayOfMonth,
+        ),
+      );
+    }
+    final planPayments = {
+      for (final plan in plans)
+        if (plan.recurringId != null) plan.recurringId,
+    };
+    for (final repeat in recurring) {
+      if (planPayments.contains(repeat.id)) continue;
+      if (repeat.type == TransactionType.cashIn && !repeat.isTransfer) {
+        continue;
+      }
+      if (!inScope(repeat.bookId)) continue;
+      // Weekly and yearly repeats count as their share of a month.
+      final monthly = switch (repeat.repeat) {
+        Repeat.daily => repeat.amount * 30,
+        Repeat.weekly => repeat.amount * 52 / 12,
+        Repeat.monthly => repeat.amount,
+        Repeat.yearly => repeat.amount / 12,
+      };
+      items.add(
+        Commitment(
+          id: repeat.id,
+          title: repeat.title,
+          monthly: monthly,
+          bookId: repeat.bookId,
+          dayOfMonth: repeat.repeat == Repeat.monthly
+              ? repeat.anchorDay ?? repeat.nextDue.day
+              : null,
+          every: repeat.repeat,
+          fullAmount: repeat.amount,
+        ),
+      );
+    }
+    items.sort((a, b) => b.monthly.compareTo(a.monthly));
+    return (
+      items: items,
+      total: items.fold<double>(0, (sum, item) => sum + item.monthly),
+      paused: paused,
+    );
+  }
+
+  /// Closes the plans that have finished on their own: a loan whose debt
+  /// is clear. Deposits wait for the user to record what they matured at.
+  Future<void> settlePlans({DateTime? now}) async {
+    final at = now ?? DateTime.now();
+    var changed = false;
+    for (var i = 0; i < plans.length; i++) {
+      final plan = plans[i];
+      if (plan.endedAt != null || plan.kind != PlanKind.loanEmi) continue;
+      // A loan is clear when nothing is owed, but only once it has been
+      // paid at least once — a fresh plan on an empty account hasn't.
+      if (balanceFor(plan.bookId) < -0.005) continue;
+      if (planProgress(plan, now: at).paid == 0) continue;
+      if (plan.recurringId != null) {
+        recurring.removeWhere((r) => r.id == plan.recurringId);
+      }
+      plans[i] = plan.copyWith(endedAt: at, clearRecurring: true);
+      changed = true;
+    }
+    if (changed) await _commit();
+  }
+
+  /// Closes a plan: paid off, matured, or stopped by the user. Its monthly
+  /// payment stops too.
+  Future<void> endPlan(String planId, {DateTime? at}) async {
+    final index = plans.indexWhere((p) => p.id == planId);
+    if (index == -1) return;
+    final plan = plans[index];
+    if (plan.recurringId != null) {
+      recurring.removeWhere((r) => r.id == plan.recurringId);
+    }
+    plans[index] = plan.copyWith(
+      endedAt: at ?? DateTime.now(),
+      clearRecurring: true,
+    );
+    await _commit();
+  }
+
+  Future<void> deletePlan(String planId) async {
+    final plan = plans.where((p) => p.id == planId).firstOrNull;
+    if (plan == null) return;
+    if (plan.recurringId != null) {
+      recurring.removeWhere((r) => r.id == plan.recurringId);
+    }
+    plans.removeWhere((p) => p.id == planId);
+    await _commit();
+  }
+
+  /// How a plan is going: payments made, how many were due by now, and how
+  /// many months are left. Payments are the transfers (or cash in) that
+  /// reached the account since the plan started, so a manual payment counts
+  /// just as much as a confirmed repeating one.
+  ({int paid, int due, int skipped, int? left}) planProgress(
+    Plan plan, {
+    DateTime? now,
+  }) {
+    final today = now ?? DateTime.now();
+    // A fixed deposit is one lump sum, so its progress is time passing,
+    // not payments made.
+    if (plan.kind == PlanKind.fixedDeposit) {
+      var gone =
+          (today.year - plan.startDate.year) * 12 +
+          today.month -
+          plan.startDate.month +
+          (today.day >= plan.startDate.day ? 0 : -1);
+      gone = gone.clamp(0, plan.months > 0 ? plan.months : gone);
+      return (
+        paid: gone,
+        due: gone,
+        skipped: 0,
+        left: plan.months > 0 ? plan.months - gone : null,
+      );
+    }
+    // From the start of that day: a payment made in the morning still
+    // belongs to a plan set up in the evening.
+    final from = DateUtils.dateOnly(plan.startDate);
+    final paid = transactions
+        .where(
+          (e) =>
+              e.bookId == plan.bookId &&
+              !e.valueUpdate &&
+              !e.isOpeningBalance &&
+              e.type == TransactionType.cashIn &&
+              !e.occurredAt.isBefore(from),
+        )
+        .length;
+    // Whole months from the start up to today. A payment due today isn't
+    // late yet, so it only counts from the day after.
+    var due =
+        (today.year - plan.startDate.year) * 12 +
+        today.month -
+        plan.startDate.month +
+        (today.day > plan.startDate.day ? 1 : 0);
+    if (due < 0) due = 0;
+    if (plan.months > 0 && due > plan.months) due = plan.months;
+    return (
+      paid: paid,
+      due: due,
+      skipped: due > paid ? due - paid : 0,
+      left: plan.months > 0 ? (plan.months - paid).clamp(0, plan.months) : null,
+    );
+  }
+
+  /// What the plan should be worth at the end: the bank's figure when the
+  /// user typed one, otherwise the app's estimate. Null for a SIP or a
+  /// plan with no term.
+  double? planMaturity(Plan plan) {
+    if (plan.maturityOverride != null) return plan.maturityOverride;
+    if (!plan.kind.hasMaturity || plan.months <= 0) return null;
+    return plan.kind == PlanKind.fixedDeposit
+        ? fdMaturity(plan.amount, plan.rate, plan.months)
+        : rdMaturity(plan.amount, plan.rate, plan.months);
+  }
+
   int entryCount(String bookId) =>
       transactions.where((transaction) => transaction.bookId == bookId).length;
 
@@ -484,10 +1009,19 @@ class AppStore extends ChangeNotifier {
     return transactions
         .where((transaction) => transaction.bookId == bookId)
         .toList()
-      ..sort((a, b) {
-        final date = b.occurredAt.compareTo(a.occurredAt);
-        return date == 0 ? b.createdAt.compareTo(a.createdAt) : date;
-      });
+      ..sort((a, b) => -ledgerOrder(a, b));
+  }
+
+  /// The order a ledger runs in, oldest first: what the account started
+  /// with, then everything by when it happened. The opening balance leads
+  /// however it is dated, so the running balance reads down the page even
+  /// when older entries are added to an account later.
+  static int ledgerOrder(LedgerTransaction a, LedgerTransaction b) {
+    if (a.isOpeningBalance != b.isOpeningBalance) {
+      return a.isOpeningBalance ? -1 : 1;
+    }
+    final date = a.occurredAt.compareTo(b.occurredAt);
+    return date == 0 ? a.createdAt.compareTo(b.createdAt) : date;
   }
 
   /// Searches the user ran, newest first (kept on this phone only).
@@ -820,6 +1354,7 @@ class AppStore extends ChangeNotifier {
   static const insightsCards = [
     'charts',
     'boxes',
+    'commit',
     'places',
     'trends',
     'modes',
@@ -1083,6 +1618,7 @@ class AppStore extends ChangeNotifier {
     addMissing(templates, other.templates, (t) => t.id);
     addMissing(recurring, other.recurring, (r) => r.id);
     addMissing(budgets, other.budgets, (b) => b.id);
+    addMissing(plans, other.plans, (p) => p.id);
     for (final MapEntry(:key, :value) in other.subcategories.entries) {
       final into = subcategories[key] ??= [];
       for (final name in value) {
@@ -1357,6 +1893,8 @@ class AppStore extends ChangeNotifier {
       }
     }
     await _commit();
+    // A payment may have cleared a loan.
+    await settlePlans();
     return add.length;
   }
 
@@ -2085,6 +2623,10 @@ class AppStore extends ChangeNotifier {
     required List<String> ignored,
     double? openingBalance,
     double? closingBalance,
+    Set<String> fileCategories = const {},
+
+    /// Rows that will be saved as transfers, by entry id.
+    Map<String, String> transfers = const {},
   }) {
     // Counted rather than a set: a statement can legitimately contain two
     // identical rows, and only as many as already exist are duplicates.
@@ -2097,7 +2639,10 @@ class AppStore extends ChangeNotifier {
     final duplicates = <LedgerTransaction>[];
     for (final row in parsed) {
       final transaction = _withLearnedCategory(row);
-      final key = _duplicateKey(transaction);
+      final key = _duplicateKey(
+        transaction,
+        asTransfer: transfers.containsKey(row.id),
+      );
       final remaining = existing[key] ?? 0;
       if (remaining > 0) {
         existing[key] = remaining - 1;
@@ -2113,6 +2658,7 @@ class AppStore extends ChangeNotifier {
       ignored: ignored,
       openingBalance: openingBalance,
       closingBalance: closingBalance,
+      fileCategories: fileCategories,
     );
   }
 
@@ -2124,6 +2670,7 @@ class AppStore extends ChangeNotifier {
         ignored: statement.ignored,
         openingBalance: statement.openingBalance,
         closingBalance: statement.closingBalance,
+        fileCategories: statement.fileCategories,
       );
 
   /// Checks several statements against [bookId] in statement-period order.
@@ -2169,6 +2716,7 @@ class AppStore extends ChangeNotifier {
           ignored: statement.ignored,
           openingBalance: statement.openingBalance,
           closingBalance: statement.closingBalance,
+          fileCategories: statement.fileCategories,
         ),
       ));
     }
@@ -2222,6 +2770,7 @@ class AppStore extends ChangeNotifier {
         importable: importable,
         duplicates: [for (final (_, p) in files) ...p.duplicates],
         ignored: [for (final (_, p) in files) ...p.ignored],
+        fileCategories: {for (final (_, p) in files) ...p.fileCategories},
         openingBalance: first?.openingBalance,
         closingBalance: files.length == 1 ? first?.closingBalance : after,
       ),
@@ -2241,6 +2790,95 @@ class AppStore extends ChangeNotifier {
 
   /// Saves an import. [transfers] maps a row's id to the user's other account
   /// for rows the user turned into transfers in the preview.
+  /// Turns a Money Manager backup into entries here, one of their
+  /// accounts at a time. [mapping] says which account here each of theirs
+  /// belongs to; anything left out is skipped.
+  ///
+  /// A transfer between two mapped accounts becomes a transfer here; one
+  /// to an account that isn't being imported is just money leaving.
+  ({
+    Map<String, ImportPreview> byBook,
+    Map<String, String> transfers,
+    int skipped,
+  })
+  previewMoneyManager(
+    MoneyManagerBackup backup, {
+    required Map<String, String> mapping,
+  }) {
+    final rows = <String, List<LedgerTransaction>>{};
+    final transfers = <String, String>{};
+    var skipped = 0;
+    var sequence = 0;
+    for (final entry in backup.entries) {
+      final bookId = mapping[entry.accountId];
+      if (bookId == null) {
+        skipped++;
+        continue;
+      }
+      final other = entry.toAccountId == null
+          ? null
+          : mapping[entry.toAccountId];
+      // A transfer is recorded once there, so it is built on the account
+      // the money left and paired up on commit.
+      // A transfer leaves the account it is recorded on.
+      final cashIn = entry.kind == MoneyManagerKind.income;
+      final now = DateTime.now();
+      final row = LedgerTransaction(
+        id: AppStore.newId('txn'),
+        bookId: bookId,
+        title: entry.title.isEmpty
+            ? (entry.category.isEmpty ? 'Imported' : entry.category)
+            : entry.title,
+        amount: entry.amount,
+        type: cashIn ? TransactionType.cashIn : TransactionType.cashOut,
+        occurredAt: entry.date,
+        createdAt: now,
+        updatedAt: now,
+        category: entry.category.isEmpty ? 'Imported' : entry.category,
+        paymentMode: '',
+        notes: '',
+        goalId: null,
+        runningBalance: 0,
+        externalReference: '',
+        statementBalance: null,
+        sequence: sequence++,
+        importSource: MoneyManagerReader.source,
+        subcategory: entry.subcategory,
+      );
+      if (other != null && other != bookId) transfers[row.id] = other;
+      (rows[bookId] ??= []).add(row);
+    }
+    return (
+      byBook: {
+        for (final MapEntry(key: bookId, value: list) in rows.entries)
+          bookId: previewImport(
+            bookId: bookId,
+            source: MoneyManagerReader.source,
+            parsed: list,
+            ignored: const [],
+            transfers: transfers,
+          ),
+      },
+      transfers: transfers,
+      skipped: skipped,
+    );
+  }
+
+  /// Saves what [previewMoneyManager] worked out. Returns how many
+  /// entries were added.
+  Future<int> importMoneyManager(
+    MoneyManagerBackup backup, {
+    required Map<String, String> mapping,
+  }) async {
+    final preview = previewMoneyManager(backup, mapping: mapping);
+    var added = 0;
+    for (final entry in preview.byBook.values) {
+      added += entry.importable.length;
+      await commitImport(entry, transfers: preview.transfers);
+    }
+    return added;
+  }
+
   Future<void> commitImport(
     ImportPreview preview, {
     Map<String, String> transfers = const {},
@@ -2259,6 +2897,7 @@ class AppStore extends ChangeNotifier {
         ignored: preview.ignored,
         openingBalance: preview.openingBalance,
         closingBalance: preview.closingBalance,
+        fileCategories: preview.fileCategories,
       );
     }
     if (preview.importable.isNotEmpty) {
@@ -2321,15 +2960,33 @@ class AppStore extends ChangeNotifier {
     transactions.addAll(rows);
     // Imported rows can name a payment mode (the statement's bank or
     // wallet) the user hasn't added yet; add it so filters can find them.
+    final shopCount = <String, int>{};
+    for (final transaction in rows) {
+      shopCount.update(
+        transaction.category,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
     for (final transaction in rows) {
       if (transaction.isTransferLeg) continue;
       final mode = transaction.paymentMode.trim();
       if (mode.isNotEmpty && !paymentModes.contains(mode)) {
         paymentModes.add(mode);
       }
-      // Likewise a category suggested by a keyword rule ("Cellular topup").
+      // Likewise a category the file named in a column of its own, one
+      // suggested by a keyword rule ("Cellular topup"), or a shop read
+      // off the rows that the user clearly deals with often. The file's
+      // own categories are the user's words and all of them are kept,
+      // however few rows carry one — but they arrive with the file, so a
+      // fresh app still starts with nothing but its own list. A merchant
+      // only guessed at stays on its entry until a third row names it.
       final category = transaction.category;
-      if (category != 'Imported' && !categories.contains(category)) {
+      if (category != 'Imported' &&
+          !categories.contains(category) &&
+          (preview.fileCategories.contains(category) ||
+              ruleCategories.contains(category) ||
+              shopCount[category]! >= 3)) {
         categories.add(category);
       }
     }
@@ -2466,10 +3123,7 @@ class AppStore extends ChangeNotifier {
       if (transactions[i].bookId == bookId) positions[transactions[i].id] = i;
     }
     final sorted = [for (final i in positions.values) transactions[i]]
-      ..sort((a, b) {
-        final date = a.occurredAt.compareTo(b.occurredAt);
-        return date == 0 ? a.createdAt.compareTo(b.createdAt) : date;
-      });
+      ..sort(ledgerOrder);
     var balance = 0.0;
     for (final transaction in sorted) {
       balance += transaction.signedAmount;
@@ -2497,7 +3151,14 @@ class AppStore extends ChangeNotifier {
   /// statements. The statement's running balance pins a row to one point in
   /// the account history, so the description (whose line wrapping can differ
   /// between exports) and the row position are deliberately left out.
-  String _duplicateKey(LedgerTransaction transaction) {
+  /// A fingerprint for spotting a row the account already has. Pass
+  /// [asTransfer] for a row that is about to become a transfer: the leg
+  /// it would match is always titled "Transfer", whatever the file
+  /// called it.
+  String _duplicateKey(
+    LedgerTransaction transaction, {
+    bool asTransfer = false,
+  }) {
     // References alone are not unique: eSewa reuses a transfer's code for
     // its fee row, so the amount and direction are part of the key.
     final reference = transaction.externalReference.trim().toLowerCase();
@@ -2521,7 +3182,9 @@ class AppStore extends ChangeNotifier {
       day,
       transaction.type.name,
       transaction.amount.toStringAsFixed(2),
-      if (balance != null)
+      if (asTransfer || transaction.isTransferLeg)
+        'transfer'
+      else if (balance != null)
         'bal:${balance.toStringAsFixed(2)}'
       else
         transaction.title.trim().toLowerCase(),

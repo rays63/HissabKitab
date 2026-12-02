@@ -48,7 +48,7 @@ class Breakdown {
 }
 
 class MonthSummary {
-  MonthSummary(this.month, this.byDay, this.inflow, this.outflow);
+  MonthSummary(this.month, this.byDay, this.inflow, this.outflow, this.income);
 
   final DateTime month;
 
@@ -56,6 +56,10 @@ class MonthSummary {
   final Map<int, List<LedgerTransaction>> byDay;
   final double inflow;
   final double outflow;
+
+  /// Money actually earned this month: [inflow] without the opening
+  /// balances, which are what the account already held.
+  final double income;
 
   double get net => inflow - outflow;
 
@@ -304,16 +308,20 @@ class Insights {
 
   MonthSummary month(DateTime month) {
     final byDay = <int, List<LedgerTransaction>>{};
-    var inflow = 0.0, outflow = 0.0;
+    var inflow = 0.0, outflow = 0.0, income = 0.0;
     for (final entry in entries) {
       final date = entry.occurredAt;
       if (date.year != month.year || date.month != month.month) continue;
+      // A value update is a market move, not activity: Insights ignores it
+      // everywhere, including the calendar.
+      if (entry.valueUpdate) continue;
       (byDay[date.day] ??= []).add(entry);
       // Net flow keeps opening balances (they move the balance) but not
       // transfers, which only shift money between the user's accounts.
       if (entry.isTransferLeg) continue;
       if (entry.type == TransactionType.cashIn) {
         inflow += entry.amount;
+        if (!entry.isOpeningBalance) income += entry.amount;
       } else {
         outflow += entry.amount;
       }
@@ -326,6 +334,7 @@ class Insights {
       byDay,
       inflow,
       outflow,
+      income,
     );
   }
 

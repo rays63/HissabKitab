@@ -1,3 +1,5 @@
+import 'dart:convert';
+
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/services.dart';
 import 'package:intl/intl.dart';
@@ -6,11 +8,12 @@ import 'package:pdf/widgets.dart' as pw;
 import 'package:printing/printing.dart';
 
 import '../core/format.dart';
+import 'csv.dart';
 import 'paisa_report_reader.dart';
 import 'report.dart';
 import 'xlsx_writer.dart';
 
-/// Turns a [Report] into a shareable PDF or Excel file.
+/// Turns a [Report] into a shareable PDF, Excel or CSV file.
 class ExportService {
   const ExportService._();
 
@@ -35,6 +38,23 @@ class ExportService {
         sheetName: report.book.name,
         headers: table.headers,
         rows: table.rows,
+      ),
+    );
+    return saved == null ? null : name;
+  }
+
+  /// Writes the same table as a .csv and asks where to save it, so the
+  /// data can go through a spreadsheet and come back. Returns the file
+  /// name, or null if the user cancelled.
+  static Future<String?> saveCsv(Report report) async {
+    final table = report.table();
+    final name = '${report.fileStem}.csv';
+    final saved = await FilePicker.platform.saveFile(
+      dialogTitle: 'Export CSV',
+      fileName: name,
+      // A BOM so Excel opens Devanagari names correctly.
+      bytes: Uint8List.fromList(
+        utf8.encode('﻿${writeCsv(table.headers, table.rows)}'),
       ),
     );
     return saved == null ? null : name;

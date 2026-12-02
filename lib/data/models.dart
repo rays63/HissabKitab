@@ -28,6 +28,7 @@ enum AccountType {
   card,
   loan,
   savings,
+  investment,
   other;
 
   bool get isLiability => this == card || this == loan;
@@ -153,6 +154,7 @@ class LedgerTransaction {
     required this.importSource,
     this.transferId,
     this.transferFee = false,
+    this.valueUpdate = false,
     this.tags = const [],
     this.subcategory = '',
   });
@@ -182,6 +184,12 @@ class LedgerTransaction {
   /// The transfer's fee: a real expense in the From account.
   final bool transferFee;
 
+  /// A change in what an investment is worth, not money moving. The amount
+  /// is the difference since the last known value, cash in for a gain and
+  /// cash out for a loss, so balances stay right — but it is neither income
+  /// nor spending.
+  final bool valueUpdate;
+
   /// What the money was for (#japan-trip), across any account. Stored
   /// without the "#", as normalized by [normalizeTag].
   final List<String> tags;
@@ -206,7 +214,7 @@ class LedgerTransaction {
 
   /// Whether the entry counts as income or spending in totals and charts.
   /// Transfers only move money between your own accounts.
-  bool get countsAsFlow => !isOpeningBalance && !isTransferLeg;
+  bool get countsAsFlow => !isOpeningBalance && !isTransferLeg && !valueUpdate;
 
   LedgerTransaction copyWith({
     String? title,
@@ -226,6 +234,7 @@ class LedgerTransaction {
     List<String>? tags,
     String? subcategory,
     String? transferId,
+    bool? valueUpdate,
   }) {
     return LedgerTransaction(
       id: id,
@@ -247,6 +256,7 @@ class LedgerTransaction {
       importSource: importSource ?? this.importSource,
       transferId: transferId ?? this.transferId,
       transferFee: transferFee,
+      valueUpdate: valueUpdate ?? this.valueUpdate,
       tags: tags ?? this.tags,
       subcategory: subcategory ?? this.subcategory,
     );
@@ -272,6 +282,7 @@ class LedgerTransaction {
     'importSource': importSource,
     if (transferId != null) 'transferId': transferId,
     if (transferFee) 'transferFee': true,
+    if (valueUpdate) 'valueUpdate': true,
     if (tags.isNotEmpty) 'tags': tags,
     if (subcategory.isNotEmpty) 'subcategory': subcategory,
   };
@@ -300,6 +311,7 @@ class LedgerTransaction {
       importSource: json['importSource'] as String? ?? '',
       transferId: json['transferId'] as String?,
       transferFee: json['transferFee'] as bool? ?? false,
+      valueUpdate: json['valueUpdate'] as bool? ?? false,
       tags: [
         for (final tag in json['tags'] as List? ?? const [])
           if (normalizeTag(tag.toString()) case final name when name.isNotEmpty)
@@ -447,20 +459,25 @@ class RecurringEntry {
     return out;
   }
 
-  RecurringEntry copyWith({DateTime? nextDue}) => RecurringEntry(
+  RecurringEntry copyWith({
+    DateTime? nextDue,
+    double? amount,
+    String? bookId,
+    int? anchorDay,
+  }) => RecurringEntry(
     id: id,
     repeat: repeat,
     nextDue: nextDue ?? this.nextDue,
     title: title,
     type: type,
-    amount: amount,
+    amount: amount ?? this.amount,
     category: category,
     paymentMode: paymentMode,
-    bookId: bookId,
+    bookId: bookId ?? this.bookId,
     toBookId: toBookId,
     notes: notes,
     tags: tags,
-    anchorDay: anchorDay,
+    anchorDay: anchorDay ?? this.anchorDay,
     subcategory: subcategory,
   );
 
@@ -730,6 +747,7 @@ class ImportPreview {
     required this.ignored,
     this.openingBalance,
     this.closingBalance,
+    this.fileCategories = const {},
   });
 
   final String source;
@@ -741,6 +759,11 @@ class ImportPreview {
   /// its last one. Null when the format has no balance column.
   final double? openingBalance;
   final double? closingBalance;
+
+  /// Categories the file named itself, in a column of its own. They are
+  /// the user's words rather than a guess, so saving the import keeps
+  /// every one of them, however few rows carry it.
+  final Set<String> fileCategories;
 }
 
 /// One statement file read by the parser, not yet compared with a book.
@@ -754,6 +777,7 @@ class ParsedStatement {
     this.account,
     this.openingBalance,
     this.closingBalance,
+    this.fileCategories = const {},
   });
 
   final String fileName;
@@ -770,6 +794,10 @@ class ParsedStatement {
   final String? account;
   final double? openingBalance;
   final double? closingBalance;
+
+  /// Categories the file carried in a column of its own; see
+  /// [ImportPreview.fileCategories].
+  final Set<String> fileCategories;
 
   /// The statement's first transaction date, used to order a batch.
   DateTime? get periodStart => rows.isEmpty

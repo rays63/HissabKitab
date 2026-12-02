@@ -290,12 +290,12 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String splitFewerShares(String name) {
-    return '$name को भाग घटाउनुहोस्';
+    return '$nameको भाग घटाउनुहोस्';
   }
 
   @override
   String splitMoreShares(String name) {
-    return '$name को भाग बढाउनुहोस्';
+    return '$nameको भाग बढाउनुहोस्';
   }
 
   @override
@@ -960,14 +960,14 @@ class AppLocalizationsNe extends AppLocalizations {
   String get importPdfAction => 'PDF छान्नुहोस् →';
 
   @override
-  String get importXlsTitle => 'XLS वालेट विवरण';
+  String get importXlsTitle => 'एक्सेल वा CSV फाइल';
 
   @override
   String get importXlsBody =>
-      'वालेटबाट निर्यात गरिएका पुराना .xls फाइल। मूल विवरण र सन्दर्भ कोड जस्ताको तस्तै रहन्छन्।';
+      'वालेटका .xls, .xlsx र .csv — यो एपले निकालेको CSV पनि।';
 
   @override
-  String get importXlsAction => 'XLS छान्नुहोस् →';
+  String get importXlsAction => 'फाइल छान्नुहोस् →';
 
   @override
   String get importTipReview => 'सेभ हुनुअघि तपाईं सबै कुरा हेर्न सक्नुहुन्छ।';
@@ -1666,7 +1666,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String historySettled(String source) {
-    return '$source को हिसाब मिलाउँदा बनाइयो';
+    return '$sourceको हिसाब मिलाउँदा बनाइयो';
   }
 
   @override
@@ -1689,6 +1689,257 @@ class AppLocalizationsNe extends AppLocalizations {
   String get weekdaysTwo => 'आइ,सोम,मंगल,बुध,बिही,शुक्र,शनि';
 
   @override
+  String get planKindLoan => 'ऋण किस्ता';
+
+  @override
+  String get planKindRd => 'आवधिक बचत';
+
+  @override
+  String get planKindSip => 'SIP';
+
+  @override
+  String get planKindFd => 'मुद्दती निक्षेप';
+
+  @override
+  String get planKindOther => 'अन्य';
+
+  @override
+  String get planTitle => 'योजना';
+
+  @override
+  String get planNew => 'योजना थप्नुहोस्';
+
+  @override
+  String get planEdit => 'योजना सम्पादन';
+
+  @override
+  String get planAddBody =>
+      'मासिक प्रतिबद्धता राख्नुहोस्, यो खाता आफैं हिसाब राख्छ।';
+
+  @override
+  String get planKindLabel => 'कस्तो योजना?';
+
+  @override
+  String get planAmountMonthly => 'हरेक महिनाको रकम';
+
+  @override
+  String get planAmountLump => 'जम्मा गरेको रकम';
+
+  @override
+  String get planAmountLoan => 'ऋण रकम';
+
+  @override
+  String get planRate => 'ब्याजदर';
+
+  @override
+  String get planRateHint => 'वार्षिक प्रतिशत';
+
+  @override
+  String get planMonths => 'कति अवधि';
+
+  @override
+  String planMonthsValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count महिना',
+      one: '१ महिना',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planStart => 'पहिलो भुक्तानी';
+
+  @override
+  String get planStartLump => 'जम्मा गरेको मिति';
+
+  @override
+  String get planFrom => 'कुन खाताबाट';
+
+  @override
+  String get planEmi => 'मासिक किस्ता';
+
+  @override
+  String get planMaturityEst => 'अनुमानित परिपक्वता';
+
+  @override
+  String get planMaturityBank => 'बैंकको परिपक्वता रकम';
+
+  @override
+  String get planMaturityOverride => 'बैंकको रकम · वैकल्पिक';
+
+  @override
+  String get planMaturityNote =>
+      'त्रैमासिक चक्रीय ब्याजमा आधारित अनुमान। बैंकको रकम हाले त्यही देखिन्छ।';
+
+  @override
+  String get planSipNote =>
+      'SIP को प्रतिफल निश्चित हुँदैन, त्यसैले अनुमान गरिँदैन। मूल्य अद्यावधिक प्रयोग गर्नुहोस्।';
+
+  @override
+  String planProgress(int paid, int total) {
+    return '$total मध्ये $paid तिरियो';
+  }
+
+  @override
+  String planProgressOpen(int paid) {
+    return '$paid तिरियो';
+  }
+
+  @override
+  String planSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count भुक्तानी छुटे',
+      one: '१ भुक्तानी छुट्यो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planMatures(String date) {
+    return '$date मा परिपक्व';
+  }
+
+  @override
+  String planPayoff(String date) {
+    return '$date सम्ममा चुक्ता';
+  }
+
+  @override
+  String planNextDue(String date) {
+    return 'अर्को $date';
+  }
+
+  @override
+  String get planNoEnd => 'अन्त्य मिति छैन';
+
+  @override
+  String get planPaused => 'रोकिएको';
+
+  @override
+  String get planPausedNote => 'नचलाएसम्म भुक्तानी रोकिन्छ।';
+
+  @override
+  String get planResume => 'फेरि सुरु';
+
+  @override
+  String get planPause => 'रोक्नुहोस्';
+
+  @override
+  String get planEnd => 'योजना अन्त्य';
+
+  @override
+  String get planEndedNote => 'यो योजना सकियो।';
+
+  @override
+  String get planPaidOff => 'चुक्ता भयो';
+
+  @override
+  String get planMatured => 'परिपक्व भयो';
+
+  @override
+  String get planSaved => 'योजना सुरक्षित भयो';
+
+  @override
+  String get planEnded => 'योजना सकियो';
+
+  @override
+  String get planDeleted => 'योजना हटाइयो';
+
+  @override
+  String get planDelete => 'योजना हटाउनुहोस्';
+
+  @override
+  String get planEndConfirm =>
+      'यो योजना अन्त्य गर्ने? मासिक भुक्तानी रोकिन्छ। लेखिसकेका प्रविष्टि रहन्छन्।';
+
+  @override
+  String get planErrAmount => 'शून्यभन्दा बढी रकम हाल्नुहोस्।';
+
+  @override
+  String get planErrMonths => 'योजना कति महिना चल्छ हाल्नुहोस्।';
+
+  @override
+  String get planRemaining => 'तिर्न बाँकी';
+
+  @override
+  String get planPaidIn => 'अहिलेसम्म जम्मा';
+
+  @override
+  String planMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count महिना बाँकी',
+      one: '१ महिना बाँकी',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planSchedule => 'तालिका हेर्नुहोस्';
+
+  @override
+  String get valueChartValue => 'मूल्य';
+
+  @override
+  String valueChartSemantics(String paidIn, String value) {
+    return '$paidIn हालेको, अहिले $value';
+  }
+
+  @override
+  String get valueUpdateTitle => 'मूल्य अद्यावधिक';
+
+  @override
+  String valueUpdateBody(String account) {
+    return '$accountको आजको मूल्य कति छ? आफ्नो फन्डको विवरण वा एपबाट हेर्नुहोस्।';
+  }
+
+  @override
+  String get valueUpdateNowLabel => 'आजको मूल्य';
+
+  @override
+  String valueUpdateChange(String change, String before) {
+    return '$change लेखिन्छ · पहिले $before';
+  }
+
+  @override
+  String valueUpdateNoChange(String before) {
+    return 'अहिले $before छ — आजको मूल्य हाल्नुहोस्।';
+  }
+
+  @override
+  String get valueUpdateErrEmpty => 'आजको मूल्य हाल्नुहोस्।';
+
+  @override
+  String get valueUpdateSaved => 'मूल्य अद्यावधिक भयो';
+
+  @override
+  String get valueUpdateRowTitle => 'मूल्य अद्यावधिक';
+
+  @override
+  String valueUpdateRowSub(String value) {
+    return 'अहिले $value';
+  }
+
+  @override
+  String get valueUpdatePaidIn => 'जम्मा हालेको';
+
+  @override
+  String get valueUpdateNoGain => 'मूल्य अझै छैन';
+
+  @override
+  String valueUpdateStale(int days) {
+    return '$days दिनअघि अद्यावधिक';
+  }
+
+  @override
+  String get valueUpdateAction => 'मूल्य अद्यावधिक';
+
+  @override
   String get accountTypeLabel => 'खाताको प्रकार';
 
   @override
@@ -1708,6 +1959,9 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get accountTypeSavings => 'बचत';
+
+  @override
+  String get accountTypeInvestment => 'लगानी';
 
   @override
   String get accountTypeOther => 'अन्य';
@@ -1936,7 +2190,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String transferFeePart(String from, String to) {
-    return 'ट्रान्सफर $from → $to को अंश। यो शुल्क मेटाउँदा ट्रान्सफर रहन्छ।';
+    return 'ट्रान्सफर $from → $toको अंश। यो शुल्क मेटाउँदा ट्रान्सफर रहन्छ।';
   }
 
   @override
@@ -2079,7 +2333,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String tagRenameTitle(String tag) {
-    return '#$tag को नाम बदल्नुहोस्';
+    return '#$tagको नाम बदल्नुहोस्';
   }
 
   @override
@@ -2486,7 +2740,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String restoreDoneReplace(String date) {
-    return 'तपाईंको डाटा अब $date को ब्याकअपसँग मिल्छ।';
+    return 'तपाईंको डाटा अब $dateको ब्याकअपसँग मिल्छ।';
   }
 
   @override
@@ -2644,32 +2898,10 @@ class AppLocalizationsNe extends AppLocalizations {
   String get settingsOff => 'बन्द';
 
   @override
-  String get emiTitle => 'EMI क्याल्कुलेटर';
-
-  @override
-  String get emiEntryBody => 'मासिक किस्ता हिसाब गरेर रिमाइन्डर राख्नुहोस्';
-
-  @override
-  String get emiPrincipal => 'ऋण रकम (साँवा)';
-
-  @override
-  String get emiRate => 'ब्याज दर · वार्षिक';
-
-  @override
-  String get emiTenure => 'अवधि';
-
-  @override
   String get emiTotalInterest => 'कुल ब्याज';
 
   @override
   String get emiTotalPayable => 'कुल तिर्नुपर्ने';
-
-  @override
-  String get emiRepeat => 'मासिक ट्रान्सफरको रूपमा दोहोर्याउनुहोस्';
-
-  @override
-  String get emiRepeatBody =>
-      'हरेक EMI पुष्टि गर्न पपअप आउँछ। आफैं केही थपिँदैन।';
 
   @override
   String get emiNote =>
@@ -2768,31 +3000,6 @@ class AppLocalizationsNe extends AppLocalizations {
   }
 
   @override
-  String emiOutstanding(String loan, String amount) {
-    return '$loan · तिर्न बाँकी $amount';
-  }
-
-  @override
-  String emiUseOutstanding(String amount) {
-    return 'तिर्न बाँकी $amount प्रयोग गर्नुहोस्';
-  }
-
-  @override
-  String emiYears(int months) {
-    return 'वर्ष · $months महिना';
-  }
-
-  @override
-  String emiYearsChip(int years) {
-    return '$years वर्ष';
-  }
-
-  @override
-  String emiMonthly(int months) {
-    return 'मासिक किस्ता · $months महिना';
-  }
-
-  @override
   String get emiMonth => 'महिना';
 
   @override
@@ -2803,34 +3010,6 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get emiBalanceCol => 'बाँकी';
-
-  @override
-  String emiPayFrom(int day) {
-    return 'हरेक महिनाको $day गते यहाँबाट तिर्ने';
-  }
-
-  @override
-  String emiSetUp(String amount) {
-    return 'मासिक EMI राख्नुहोस् · $amount';
-  }
-
-  @override
-  String get emiDone => 'सकियो';
-
-  @override
-  String get emiSaved => 'EMI राखियो · हरेक पटक पुष्टि गर्नुहुनेछ';
-
-  @override
-  String get emiErrAmount => 'ऋण रकम लेख्नुहोस्';
-
-  @override
-  String get emiErrTenure => 'कम्तीमा 1 महिनाको अवधि लेख्नुहोस्';
-
-  @override
-  String get emiErrRate => '0 देखि 60% बीचको वार्षिक दर लेख्नुहोस्';
-
-  @override
-  String get emiNoFrom => 'EMI तिर्न बैंक, नगद वा वालेट खाता थप्नुहोस्।';
 
   @override
   String get historyRepeated => 'दोहोरिने कारोबारबाट थपियो';
@@ -2855,11 +3034,11 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get chartsRule =>
-      'हरेक चार्टमा एउटै मुद्रा। ट्रान्सफर र सुरुको मौज्दात गनिँदैनन्।';
+      'हरेक चार्टमा एउटै मुद्रा। ट्रान्सफर, सुरुको मौज्दात र मूल्य अद्यावधिक गनिँदैनन्।';
 
   @override
   String flowTitle(String month) {
-    return '$month को प्रवाह';
+    return '$monthको प्रवाह';
   }
 
   @override
@@ -3125,7 +3304,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String get budgetRule =>
-      'हरेक बजेट एउटै मुद्रामा, रूपान्तरण हुँदैन। ट्रान्सफर र सुरुको मौज्दात गनिँदैन। सूचना पठाइँदैन।';
+      'हरेक बजेट एउटै मुद्रामा, रूपान्तरण हुँदैन। ट्रान्सफर, सुरुको मौज्दात र मूल्य अद्यावधिक गनिँदैन। सूचना पठाइँदैन।';
 
   @override
   String budgetNoAccountsTitle(String currency) {
@@ -3276,7 +3455,7 @@ class AppLocalizationsNe extends AppLocalizations {
 
   @override
   String subRename(String name) {
-    return '$name को नाम बदल्नुहोस्';
+    return '$nameको नाम बदल्नुहोस्';
   }
 
   @override
@@ -3311,4 +3490,231 @@ class AppLocalizationsNe extends AppLocalizations {
   String amountTooLarge(String max) {
     return 'रकम बढीमा $max सम्म हुन सक्छ।';
   }
+
+  @override
+  String get planPaymentCreate => 'मासिक भुक्तानी बनाउनुहोस्';
+
+  @override
+  String get planPaymentBody =>
+      'यो हरेक महिना बाँकी सूचीमा पर्खन्छ। आफैँ केही दर्ता हुँदैन।';
+
+  @override
+  String planPaymentNext(String date) {
+    return 'अर्को भुक्तानी $date';
+  }
+
+  @override
+  String get planPaymentMade => 'मासिक भुक्तानी बनाइयो';
+
+  @override
+  String get planPaymentStop => 'भुक्तानी रोक्नुहोस्';
+
+  @override
+  String get planPaymentStopped => 'मासिक भुक्तानी रोकियो';
+
+  @override
+  String get planPaymentNoFrom => 'पहिले कुन खाताबाट तिर्ने हो छान्नुहोस्।';
+
+  @override
+  String get planMatureNote => 'यो योजनाको अवधि पूरा भयो।';
+
+  @override
+  String get planMatureRecord => 'परिपक्वता दर्ता गर्नुहोस्';
+
+  @override
+  String get planMaturityReceived => 'प्राप्त रकम';
+
+  @override
+  String get planMaturityMove => 'यहाँ सार्नुहोस्';
+
+  @override
+  String get planMaturityStay => 'यहीँ राख्नुहोस्';
+
+  @override
+  String planMaturityInterest(String amount) {
+    return 'ब्याज $amount';
+  }
+
+  @override
+  String get planMaturityDone => 'परिपक्वता दर्ता भयो';
+
+  @override
+  String get planPaidOffNote => 'चुक्ता भयो — यो ऋणमा केही बाँकी छैन।';
+
+  @override
+  String get planScheduleTitle => 'भुक्तानी तालिका';
+
+  @override
+  String get cardCommitments => 'प्रतिबद्धता';
+
+  @override
+  String get commitTitle => 'हरेक महिना छुट्टिइसकेको';
+
+  @override
+  String get commitTotalLabel => 'प्रति महिना';
+
+  @override
+  String commitShare(String percent, String month) {
+    return '$monthको आम्दानीको $percent%';
+  }
+
+  @override
+  String get commitNoIncome => 'यो महिना तुलना गर्न आम्दानी दर्ता भएको छैन।';
+
+  @override
+  String get commitHigh =>
+      'तपाईंको आम्दानीको आधाभन्दा बढी अहिल्यै छुट्टिइसक्यो।';
+
+  @override
+  String commitPaused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count रोकिएका योजना गणना गरिएका छैनन्',
+      one: '१ रोकिएको योजना गणना गरिएको छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commitMetaDay(String kind, String day) {
+    return '$kind · $day गते';
+  }
+
+  @override
+  String commitMetaShare(String amount) {
+    return '$amountको मासिक हिस्सा';
+  }
+
+  @override
+  String get commitNoneTitle => 'अहिलेसम्म केही छुट्टिएको छैन';
+
+  @override
+  String get commitNoneBody =>
+      'योजना र दोहोरिने प्रविष्टिहरू यहाँ देखिन्छन्, जसले खर्च गर्नुअघि हरेक महिना कति जान्छ भन्ने देखाउँछ।';
+
+  @override
+  String get commitNoneAction => 'खाताहरू हेर्नुहोस्';
+
+  @override
+  String planEndsOn(String date) {
+    return '$date मा सकिन्छ';
+  }
+
+  @override
+  String get planRemoveConfirm =>
+      'यो योजना खाताबाट हटाउने? यसले दर्ता गरेका प्रविष्टिहरू रहनेछन्।';
+
+  @override
+  String get discardTitle => 'नबचाई बाहिरिने?';
+
+  @override
+  String get discardBody => 'यहाँ लेखेको कुरा हराउनेछ।';
+
+  @override
+  String get discardKeep => 'लेखिरहनुहोस्';
+
+  @override
+  String get discardLeave => 'हटाउनुहोस्';
+
+  @override
+  String owedShort(String amount) {
+    return '$amount तिर्न बाँकी';
+  }
+
+  @override
+  String get reportExportCsv => 'CSV निर्यात';
+
+  @override
+  String get reportExportCsvNote =>
+      'CSV जुनसुकै स्प्रेडसिटमा खुल्छ, र यो एपले फेरि पढ्न सक्छ।';
+
+  @override
+  String get settingsImportApp => 'अर्को एपबाट ल्याउनुहोस्';
+
+  @override
+  String get mmTitle => 'मनी म्यानेजर ब्याकअप';
+
+  @override
+  String get mmBody =>
+      'मनी म्यानेजरले बचाएको .mmbak फाइल छान्नुहोस्। त्यसका खाता, वर्ग र प्रविष्टिहरू यहाँ पढिन्छन् — तपाईंले नभनेसम्म केही बचत हुँदैन।';
+
+  @override
+  String get mmChooseFile => 'ब्याकअप छान्नुहोस्';
+
+  @override
+  String get mmReading => 'पढ्दै…';
+
+  @override
+  String mmUnreadable(String file, String reason) {
+    return '$file लाई मनी म्यानेजर ब्याकअपका रूपमा पढ्न सकिएन ($reason)।';
+  }
+
+  @override
+  String mmAccountsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: 'ब्याकअपमा $count खाता',
+      one: 'ब्याकअपमा १ खाता',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mmNewAccount => 'नयाँ खाता बनाउनुहोस्';
+
+  @override
+  String get mmSkipAccount => 'यसलाई छोड्नुहोस्';
+
+  @override
+  String mmWillAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि थपिनेछन्',
+      one: '१ प्रविष्टि थपिनेछ',
+      zero: 'थप्न केही छैन',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mmAlreadyHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि पहिल्यै छन्',
+      one: '१ प्रविष्टि पहिल्यै छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mmLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि छोडिएका खातामा छन्',
+      one: '१ प्रविष्टि छोडिएको खातामा छ',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mmImport => 'ल्याउनुहोस्';
+
+  @override
+  String mmImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count प्रविष्टि ल्याइए',
+      one: '१ प्रविष्टि ल्याइयो',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mmSample => 'यीमध्ये केही, ठीक छन् कि हेर्न:';
 }

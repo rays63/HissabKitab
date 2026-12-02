@@ -963,14 +963,14 @@ class AppLocalizationsEn extends AppLocalizations {
   String get importPdfAction => 'Choose PDF →';
 
   @override
-  String get importXlsTitle => 'XLS wallet statement';
+  String get importXlsTitle => 'Excel or CSV file';
 
   @override
   String get importXlsBody =>
-      'Legacy .xls exports from wallets. Keeps original descriptions and reference codes.';
+      'Wallet exports (.xls, .xlsx) and .csv — including this app\'s own CSV export.';
 
   @override
-  String get importXlsAction => 'Choose XLS →';
+  String get importXlsAction => 'Choose a file →';
 
   @override
   String get importTipReview => 'You’ll review everything before it’s saved.';
@@ -1701,6 +1701,257 @@ class AppLocalizationsEn extends AppLocalizations {
   String get weekdaysTwo => 'Su,Mo,Tu,We,Th,Fr,Sa';
 
   @override
+  String get planKindLoan => 'Loan EMI';
+
+  @override
+  String get planKindRd => 'Recurring deposit';
+
+  @override
+  String get planKindSip => 'SIP';
+
+  @override
+  String get planKindFd => 'Fixed deposit';
+
+  @override
+  String get planKindOther => 'Other';
+
+  @override
+  String get planTitle => 'Plan';
+
+  @override
+  String get planNew => 'Add a plan';
+
+  @override
+  String get planEdit => 'Edit plan';
+
+  @override
+  String get planAddBody =>
+      'Set up a monthly commitment so this account tracks itself.';
+
+  @override
+  String get planKindLabel => 'What kind of plan?';
+
+  @override
+  String get planAmountMonthly => 'Amount each month';
+
+  @override
+  String get planAmountLump => 'Amount deposited';
+
+  @override
+  String get planAmountLoan => 'Loan amount';
+
+  @override
+  String get planRate => 'Interest rate';
+
+  @override
+  String get planRateHint => 'Percent a year';
+
+  @override
+  String get planMonths => 'For how long';
+
+  @override
+  String planMonthsValue(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months',
+      one: '1 month',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planStart => 'First payment';
+
+  @override
+  String get planStartLump => 'Deposited on';
+
+  @override
+  String get planFrom => 'Paid from';
+
+  @override
+  String get planEmi => 'Monthly instalment';
+
+  @override
+  String get planMaturityEst => 'Est. maturity';
+
+  @override
+  String get planMaturityBank => 'Bank\'s maturity figure';
+
+  @override
+  String get planMaturityOverride => 'Bank\'s figure · optional';
+
+  @override
+  String get planMaturityNote =>
+      'An estimate, compounded quarterly. Enter your bank\'s figure to replace it.';
+
+  @override
+  String get planSipNote =>
+      'A SIP\'s return isn\'t promised, so there\'s nothing to project. Use Update value to record what it\'s worth.';
+
+  @override
+  String planProgress(int paid, int total) {
+    return '$paid of $total paid';
+  }
+
+  @override
+  String planProgressOpen(int paid) {
+    return '$paid paid';
+  }
+
+  @override
+  String planSkipped(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count payments skipped',
+      one: '1 payment skipped',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String planMatures(String date) {
+    return 'Matures $date';
+  }
+
+  @override
+  String planPayoff(String date) {
+    return 'Paid off by $date';
+  }
+
+  @override
+  String planNextDue(String date) {
+    return 'Next on $date';
+  }
+
+  @override
+  String get planNoEnd => 'No end date';
+
+  @override
+  String get planPaused => 'Paused';
+
+  @override
+  String get planPausedNote => 'Payments are stopped until you resume.';
+
+  @override
+  String get planResume => 'Resume';
+
+  @override
+  String get planPause => 'Pause';
+
+  @override
+  String get planEnd => 'End plan';
+
+  @override
+  String get planEndedNote => 'This plan has ended.';
+
+  @override
+  String get planPaidOff => 'Paid off';
+
+  @override
+  String get planMatured => 'Matured';
+
+  @override
+  String get planSaved => 'Plan saved';
+
+  @override
+  String get planEnded => 'Plan ended';
+
+  @override
+  String get planDeleted => 'Plan removed';
+
+  @override
+  String get planDelete => 'Remove plan';
+
+  @override
+  String get planEndConfirm =>
+      'End this plan? Its monthly payment stops. Entries already recorded stay.';
+
+  @override
+  String get planErrAmount => 'Enter an amount greater than zero.';
+
+  @override
+  String get planErrMonths => 'Enter how many months the plan runs.';
+
+  @override
+  String get planRemaining => 'Still owed';
+
+  @override
+  String get planPaidIn => 'Paid in so far';
+
+  @override
+  String planMonthsLeft(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count months left',
+      one: '1 month left',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get planSchedule => 'See the schedule';
+
+  @override
+  String get valueChartValue => 'Value';
+
+  @override
+  String valueChartSemantics(String paidIn, String value) {
+    return 'Paid in $paidIn, now worth $value';
+  }
+
+  @override
+  String get valueUpdateTitle => 'Update value';
+
+  @override
+  String valueUpdateBody(String account) {
+    return 'What is $account worth today? Take the figure from your fund\'s statement or app.';
+  }
+
+  @override
+  String get valueUpdateNowLabel => 'Value today';
+
+  @override
+  String valueUpdateChange(String change, String before) {
+    return 'Records $change · was $before';
+  }
+
+  @override
+  String valueUpdateNoChange(String before) {
+    return 'Worth $before now — enter today\'s figure to record the change.';
+  }
+
+  @override
+  String get valueUpdateErrEmpty => 'Enter what the account is worth today.';
+
+  @override
+  String get valueUpdateSaved => 'Value updated';
+
+  @override
+  String get valueUpdateRowTitle => 'Value update';
+
+  @override
+  String valueUpdateRowSub(String value) {
+    return 'Now $value';
+  }
+
+  @override
+  String get valueUpdatePaidIn => 'Paid in';
+
+  @override
+  String get valueUpdateNoGain => 'No value yet';
+
+  @override
+  String valueUpdateStale(int days) {
+    return 'Last updated $days days ago';
+  }
+
+  @override
+  String get valueUpdateAction => 'Update value';
+
+  @override
   String get accountTypeLabel => 'Account type';
 
   @override
@@ -1720,6 +1971,9 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get accountTypeSavings => 'Savings';
+
+  @override
+  String get accountTypeInvestment => 'Investment';
 
   @override
   String get accountTypeOther => 'Other';
@@ -2674,32 +2928,10 @@ class AppLocalizationsEn extends AppLocalizations {
   String get settingsOff => 'Off';
 
   @override
-  String get emiTitle => 'EMI calculator';
-
-  @override
-  String get emiEntryBody => 'Work out the monthly payment and set a reminder';
-
-  @override
-  String get emiPrincipal => 'Loan amount (principal)';
-
-  @override
-  String get emiRate => 'Interest rate · per year';
-
-  @override
-  String get emiTenure => 'Tenure';
-
-  @override
   String get emiTotalInterest => 'Total interest';
 
   @override
   String get emiTotalPayable => 'Total payable';
-
-  @override
-  String get emiRepeat => 'Repeat as a monthly transfer';
-
-  @override
-  String get emiRepeatBody =>
-      'You’ll get a popup to confirm each EMI. Nothing is added on its own.';
 
   @override
   String get emiNote =>
@@ -2825,37 +3057,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String emiOutstanding(String loan, String amount) {
-    return '$loan · Outstanding $amount';
-  }
-
-  @override
-  String emiUseOutstanding(String amount) {
-    return 'Use outstanding $amount';
-  }
-
-  @override
-  String emiYears(int months) {
-    return 'years · $months months';
-  }
-
-  @override
-  String emiYearsChip(int years) {
-    String _temp0 = intl.Intl.pluralLogic(
-      years,
-      locale: localeName,
-      other: '$years yrs',
-      one: '1 yr',
-    );
-    return '$_temp0';
-  }
-
-  @override
-  String emiMonthly(int months) {
-    return 'Monthly EMI · $months months';
-  }
-
-  @override
   String get emiMonth => 'MONTH';
 
   @override
@@ -2866,35 +3067,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get emiBalanceCol => 'BALANCE';
-
-  @override
-  String emiPayFrom(int day) {
-    return 'Pay from · day $day of each month';
-  }
-
-  @override
-  String emiSetUp(String amount) {
-    return 'Set up monthly EMI · $amount';
-  }
-
-  @override
-  String get emiDone => 'Done';
-
-  @override
-  String get emiSaved => 'EMI set up · you’ll confirm each one';
-
-  @override
-  String get emiErrAmount => 'Enter the loan amount';
-
-  @override
-  String get emiErrTenure => 'Enter a tenure of at least 1 month';
-
-  @override
-  String get emiErrRate => 'Enter a yearly rate between 0 and 60%';
-
-  @override
-  String get emiNoFrom =>
-      'Add a bank, cash or wallet account to pay the EMI from.';
 
   @override
   String get historyRepeated => 'Added from a repeating entry';
@@ -2919,7 +3091,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get chartsRule =>
-      'One currency per chart. Transfers and opening balances are left out.';
+      'One currency per chart. Transfers, opening balances and value updates are left out.';
 
   @override
   String flowTitle(String month) {
@@ -3201,7 +3373,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get budgetRule =>
-      'One currency per budget, never converted. Transfers and opening balances never count. No notifications.';
+      'One currency per budget, never converted. Transfers, opening balances and value updates never count. No notifications.';
 
   @override
   String budgetNoAccountsTitle(String currency) {
@@ -3409,4 +3581,231 @@ class AppLocalizationsEn extends AppLocalizations {
   String amountTooLarge(String max) {
     return 'Amounts can be up to $max.';
   }
+
+  @override
+  String get planPaymentCreate => 'Create monthly payment';
+
+  @override
+  String get planPaymentBody =>
+      'It waits in the due list each month. Nothing is recorded on its own.';
+
+  @override
+  String planPaymentNext(String date) {
+    return 'Next payment $date';
+  }
+
+  @override
+  String get planPaymentMade => 'Monthly payment created';
+
+  @override
+  String get planPaymentStop => 'Stop payment';
+
+  @override
+  String get planPaymentStopped => 'Monthly payment stopped';
+
+  @override
+  String get planPaymentNoFrom => 'Choose an account to pay from first.';
+
+  @override
+  String get planMatureNote => 'This plan has reached the end of its term.';
+
+  @override
+  String get planMatureRecord => 'Record maturity';
+
+  @override
+  String get planMaturityReceived => 'Amount received';
+
+  @override
+  String get planMaturityMove => 'Move it to';
+
+  @override
+  String get planMaturityStay => 'Leave it here';
+
+  @override
+  String planMaturityInterest(String amount) {
+    return 'Interest $amount';
+  }
+
+  @override
+  String get planMaturityDone => 'Maturity recorded';
+
+  @override
+  String get planPaidOffNote => 'Paid off — nothing is owed on this loan.';
+
+  @override
+  String get planScheduleTitle => 'Payment schedule';
+
+  @override
+  String get cardCommitments => 'Commitments';
+
+  @override
+  String get commitTitle => 'Already committed each month';
+
+  @override
+  String get commitTotalLabel => 'a month';
+
+  @override
+  String commitShare(String percent, String month) {
+    return '$percent% of $month\'s income';
+  }
+
+  @override
+  String get commitNoIncome =>
+      'No income recorded this month to measure it against.';
+
+  @override
+  String get commitHigh => 'Over half of your income is already spoken for.';
+
+  @override
+  String commitPaused(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count paused plans not counted',
+      one: '1 paused plan not counted',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String commitMetaDay(String kind, String day) {
+    return '$kind · day $day';
+  }
+
+  @override
+  String commitMetaShare(String amount) {
+    return 'Monthly share of $amount';
+  }
+
+  @override
+  String get commitNoneTitle => 'Nothing committed yet';
+
+  @override
+  String get commitNoneBody =>
+      'Plans and repeating entries show here, so you can see what leaves each month before you spend it.';
+
+  @override
+  String get commitNoneAction => 'See accounts';
+
+  @override
+  String planEndsOn(String date) {
+    return 'Ends $date';
+  }
+
+  @override
+  String get planRemoveConfirm =>
+      'Remove this plan from the account? The entries it recorded stay.';
+
+  @override
+  String get discardTitle => 'Leave without saving?';
+
+  @override
+  String get discardBody => 'What you typed here will be lost.';
+
+  @override
+  String get discardKeep => 'Keep editing';
+
+  @override
+  String get discardLeave => 'Discard';
+
+  @override
+  String owedShort(String amount) {
+    return 'Owed $amount';
+  }
+
+  @override
+  String get reportExportCsv => 'Export CSV';
+
+  @override
+  String get reportExportCsvNote =>
+      'CSV opens in any spreadsheet, and this app reads it back.';
+
+  @override
+  String get settingsImportApp => 'Import from another app';
+
+  @override
+  String get mmTitle => 'Money Manager backup';
+
+  @override
+  String get mmBody =>
+      'Choose the .mmbak file Money Manager saved. Its accounts, categories and entries are read here — nothing is saved until you say so.';
+
+  @override
+  String get mmChooseFile => 'Choose a backup';
+
+  @override
+  String get mmReading => 'Reading…';
+
+  @override
+  String mmUnreadable(String file, String reason) {
+    return '$file couldn’t be read as a Money Manager backup ($reason).';
+  }
+
+  @override
+  String mmAccountsFound(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count accounts in the backup',
+      one: '1 account in the backup',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mmNewAccount => 'Create a new account';
+
+  @override
+  String get mmSkipAccount => 'Leave this one out';
+
+  @override
+  String mmWillAdd(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries will be added',
+      one: '1 entry will be added',
+      zero: 'Nothing to add',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mmAlreadyHere(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are already here',
+      one: '1 entry is already here',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String mmLeftOut(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries are in accounts you left out',
+      one: '1 entry is in an account you left out',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mmImport => 'Import';
+
+  @override
+  String mmImported(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count entries imported',
+      one: '1 entry imported',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get mmSample => 'A few of them, so you can check they read right:';
 }

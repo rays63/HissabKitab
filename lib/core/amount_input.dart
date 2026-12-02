@@ -13,10 +13,14 @@ const maxAmountDigits = 11;
 /// Commas (from pasting "1,250") are dropped. An edit that would break these
 /// rules is ignored, so "1.1.1" can't be typed.
 class AmountInputFormatter extends TextInputFormatter {
-  const AmountInputFormatter({this.decimals = true});
+  const AmountInputFormatter({this.decimals = true, this.indian = true});
 
   /// False for whole numbers only (e.g. a budget or a goal target).
   final bool decimals;
+
+  /// Lakh grouping (1,20,000) as Nepal and India write it; false gives
+  /// thousands (120,000) for the other currencies.
+  final bool indian;
 
   @override
   TextEditingValue formatEditUpdate(
@@ -28,17 +32,44 @@ class AmountInputFormatter extends TextInputFormatter {
         ? RegExp('^\\d{0,$maxAmountDigits}(\\.\\d{0,2})?\$')
         : RegExp('^\\d{0,$maxAmountDigits}\$');
     if (!pattern.hasMatch(text)) return oldValue;
-    if (text == newValue.text) return newValue;
-    final removed = newValue.text.length - text.length;
-    final offset = (newValue.selection.baseOffset - removed).clamp(
-      0,
-      text.length,
-    );
+    final grouped = groupDigits(text, indian: indian);
+    // Keep the caret where the typing left it: after the same number of
+    // digits, wherever the separators have landed.
+    final caret = newValue.selection.baseOffset.clamp(0, newValue.text.length);
+    final typed = newValue.text.substring(0, caret).replaceAll(',', '').length;
+    var seen = 0;
+    var offset = typed == 0 ? 0 : grouped.length;
+    for (var i = 0; i < grouped.length && typed > 0; i++) {
+      if (grouped[i] != ',') seen++;
+      if (seen == typed) {
+        offset = i + 1;
+        break;
+      }
+    }
     return TextEditingValue(
-      text: text,
+      text: grouped,
       selection: TextSelection.collapsed(offset: offset),
     );
   }
+}
+
+/// Puts the separators into a plain number as it is typed: `1,20,000.50`
+/// in lakh style, `120,000.50` otherwise.
+String groupDigits(String text, {bool indian = true}) {
+  final dot = text.indexOf('.');
+  final whole = dot == -1 ? text : text.substring(0, dot);
+  final rest = dot == -1 ? '' : text.substring(dot);
+  if (whole.length <= 3) return '$whole$rest';
+  final head = whole.substring(0, whole.length - 3);
+  final step = indian ? 2 : 3;
+  final parts = <String>[];
+  var i = head.length;
+  while (i > step) {
+    parts.insert(0, head.substring(i - step, i));
+    i -= step;
+  }
+  parts.insert(0, head.substring(0, i));
+  return '${parts.join(',')},${whole.substring(whole.length - 3)}$rest';
 }
 
 /// Why an amount can't be saved.

@@ -112,7 +112,13 @@ class EntryDetailScreen extends StatelessWidget {
         ? null
         : store.transferLegs(entry.transferId!);
     final transfer = entry.isTransferLeg && legs != null;
-    final color = transfer ? c.blue : c.amount(isIn);
+    // A value update is drawn in plain ink: it is neither income nor
+    // spending, so green or red would mislead.
+    final color = entry.valueUpdate
+        ? c.ink
+        : transfer
+        ? c.blue
+        : c.amount(isIn);
     final goal = entry.goalId == null || entry.goalId!.isEmpty
         ? null
         : store.goals.where((g) => g.id == entry.goalId).firstOrNull;
@@ -120,7 +126,7 @@ class EntryDetailScreen extends StatelessWidget {
         store.bookById(id)?.name ?? l.transferDeletedAccount;
     final when = (
       l.entryDateTime,
-      '${DateFormat('d MMM y').format(entry.occurredAt)} · ${timeLabel(entry.occurredAt)}',
+      '${dateText('d MMM y', entry.occurredAt)} · ${timeLabel(entry.occurredAt)}',
     );
     final fields = transfer
         ? _transferFields(l, store, legs, nameOf, when)
@@ -142,12 +148,15 @@ class EntryDetailScreen extends StatelessWidget {
             PfHeader(
               title: l.entryTitle,
               actions: [
-                PfIconButton(
-                  icon: LucideIcons.pencil,
-                  size: 18,
-                  tooltip: l.entryEditTitle,
-                  onPressed: () => openEditEntry(context, entry),
-                ),
+                // A value update isn't an entry the user typed, so there
+                // is nothing to edit here: record a new value or delete it.
+                if (!entry.valueUpdate)
+                  PfIconButton(
+                    icon: LucideIcons.pencil,
+                    size: 18,
+                    tooltip: l.entryEditTitle,
+                    onPressed: () => openEditEntry(context, entry),
+                  ),
               ],
             ),
             const SizedBox(height: 16),
@@ -157,15 +166,21 @@ class EntryDetailScreen extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   PfBadge(
-                    label: transfer
+                    label: entry.valueUpdate
+                        ? l.valueUpdateRowTitle
+                        : transfer
                         ? l.transfer
                         : isIn
                         ? l.entryBadgeCashIn
                         : l.entryBadgeCashOut,
                     pill: true,
                     fontSize: 12,
-                    background: transfer ? c.blueSoft : c.amountSoft(isIn),
-                    foreground: color,
+                    background: entry.valueUpdate
+                        ? c.card2
+                        : transfer
+                        ? c.blueSoft
+                        : c.amountSoft(isIn),
+                    foreground: entry.valueUpdate ? c.ink : color,
                   ),
                   const SizedBox(height: 8),
                   FittedBox(
@@ -212,7 +227,12 @@ class EntryDetailScreen extends StatelessWidget {
                     const PfDivider(),
                     _FieldLine(
                       label: l.entryRunningBalance,
-                      value: balanceMoney(entry.runningBalance, currency),
+                      // A card or loan is read as what is owed.
+                      value: book?.isLiability ?? false
+                          ? l.owedShort(
+                              balanceMoney(-entry.runningBalance, currency),
+                            )
+                          : balanceMoney(entry.runningBalance, currency),
                       strong: true,
                     ),
                   ],
@@ -275,6 +295,7 @@ class EntryDetailScreen extends StatelessWidget {
             // Split a cash-out once; entries a split created (expenses,
             // settlements) can't be split again.
             if (!isIn &&
+                !entry.valueUpdate &&
                 entry.transferId == null &&
                 currency == store.defaultCurrency &&
                 !store.isSplitEntry(entry.id)) ...[
@@ -346,7 +367,7 @@ class EntryDetailScreen extends StatelessWidget {
                       text: entry.importSource.isEmpty
                           ? l.entryCreated
                           : l.entryImportedFrom(entry.importSource),
-                      when: DateFormat('d MMM, h:mm a').format(entry.createdAt),
+                      when: dateText('d MMM, h:mm a', entry.createdAt),
                       latest: true,
                     ),
                 ],

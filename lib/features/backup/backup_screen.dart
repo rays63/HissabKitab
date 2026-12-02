@@ -1,6 +1,7 @@
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
+
+import '../../core/format.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../data/app_store.dart';
@@ -77,7 +78,7 @@ class BackupScreen extends StatelessWidget {
                         ),
                         if (last != null)
                           Text(
-                            DateFormat('d MMM y · h:mm a').format(last),
+                            dateText('d MMM y · h:mm a', last),
                             style: pfText(12.5, weight: w700, color: c.sub),
                           ),
                       ],

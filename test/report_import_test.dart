@@ -220,8 +220,9 @@ void main() {
       expect(type('', '1111111111111111111111').text, '');
     });
 
-    test('drops pasted commas and letters', () {
-      expect(type('', '1,250.50').text, '1250.50');
+    test('regroups pasted commas and drops letters', () {
+      expect(type('', '1,250.50').text, '1,250.50');
+      expect(type('', '1200000').text, '12,00,000');
       expect(type('12', '12a').text, '12');
     });
 

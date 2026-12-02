@@ -8,6 +8,7 @@ import '../../l10n/l10n.dart';
 import '../../data/models.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/account_type.dart';
+import '../../widgets/discard_guard.dart';
 import '../../widgets/pf.dart';
 import '../../widgets/store_sheets.dart';
 import 'book_detail_screen.dart';
@@ -91,6 +92,12 @@ class _BookFormScreenState extends State<BookFormScreen> {
     }
   }
 
+  /// Something typed that isn't saved yet.
+  bool _dirty() =>
+      !saving &&
+      !editing &&
+      (name.text.trim().isNotEmpty || opening.text.trim().isNotEmpty);
+
   @override
   Widget build(BuildContext context) {
     final c = context.pf;
@@ -98,137 +105,142 @@ class _BookFormScreenState extends State<BookFormScreen> {
     final store = AppScope.watch(context);
     final info = Currency.of(currency);
     final locked = editing && store.entryCount(widget.book!.id) > 0;
-    return Scaffold(
-      body: SafeArea(
-        child: ListView(
-          padding: pagePadding,
-          children: [
-            PfHeader(title: editing ? l.bookRenameTitle : l.bookNew),
-            const SizedBox(height: 18),
-            if (editing && widget.book!.type == null) ...[
-              _LegacyNote(text: l.accountLegacyNote),
-              const SizedBox(height: 16),
-            ],
-            PfCard(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  PfField(
-                    label: l.bookNameLabel,
-                    child: TextField(
-                      controller: name,
-                      autofocus: !editing,
-                      textCapitalization: TextCapitalization.words,
-                      style: pfText(17, weight: w800, color: c.ink),
-                      decoration: InputDecoration(
-                        hintText: l.bookNameHint,
-                        hintStyle: pfText(17, weight: w800, color: c.mute),
-                      ),
-                    ),
-                  ),
-                  const PfDivider(),
-                  InkWell(
-                    onTap: () => _pickCurrency(locked),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 18,
-                        vertical: 14,
-                      ),
-                      child: Row(
-                        children: [
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(
-                                  l.bookCurrencyLabel,
-                                  style: pfText(12, color: c.sub),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(info.label, style: pfText(17)),
-                              ],
-                            ),
-                          ),
-                          Icon(
-                            locked ? LucideIcons.lock : LucideIcons.chevronDown,
-                            size: 20,
-                            color: c.sub,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                  if (!editing) ...[
-                    const PfDivider(),
+    return DiscardGuard(
+      dirty: _dirty,
+      child: Scaffold(
+        body: SafeArea(
+          child: ListView(
+            padding: pagePadding,
+            children: [
+              PfHeader(title: editing ? l.bookRenameTitle : l.bookNew),
+              const SizedBox(height: 18),
+              if (editing && widget.book!.type == null) ...[
+                _LegacyNote(text: l.accountLegacyNote),
+                const SizedBox(height: 16),
+              ],
+              PfCard(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
                     PfField(
-                      label: type.isLiability
-                          ? l.accountAmountOwed
-                          : l.bookOpeningBalance,
-                      optional: true,
-                      child: Row(
-                        crossAxisAlignment: CrossAxisAlignment.baseline,
-                        textBaseline: TextBaseline.alphabetic,
-                        children: [
-                          Text(info.symbol, style: pfText(17, color: c.sub)),
-                          const SizedBox(width: 6),
-                          Expanded(
-                            child: TextField(
-                              controller: opening,
-                              keyboardType:
-                                  const TextInputType.numberWithOptions(
-                                    decimal: true,
+                      label: l.bookNameLabel,
+                      child: TextField(
+                        controller: name,
+                        autofocus: !editing,
+                        textCapitalization: TextCapitalization.words,
+                        style: pfText(17, weight: w800, color: c.ink),
+                        decoration: InputDecoration(
+                          hintText: l.bookNameHint,
+                          hintStyle: pfText(17, weight: w800, color: c.mute),
+                        ),
+                      ),
+                    ),
+                    const PfDivider(),
+                    InkWell(
+                      onTap: () => _pickCurrency(locked),
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(
+                          horizontal: 18,
+                          vertical: 14,
+                        ),
+                        child: Row(
+                          children: [
+                            Expanded(
+                              child: Column(
+                                crossAxisAlignment: CrossAxisAlignment.start,
+                                children: [
+                                  Text(
+                                    l.bookCurrencyLabel,
+                                    style: pfText(12, color: c.sub),
                                   ),
-                              inputFormatters: [const AmountInputFormatter()],
-                              style: pfText(17, color: c.ink),
-                              decoration: InputDecoration(
-                                hintText: '0',
-                                hintStyle: pfText(17, color: c.mute),
+                                  const SizedBox(height: 4),
+                                  Text(info.label, style: pfText(17)),
+                                ],
                               ),
                             ),
-                          ),
-                        ],
+                            Icon(
+                              locked
+                                  ? LucideIcons.lock
+                                  : LucideIcons.chevronDown,
+                              size: 20,
+                              color: c.sub,
+                            ),
+                          ],
+                        ),
                       ),
                     ),
+                    if (!editing) ...[
+                      const PfDivider(),
+                      PfField(
+                        label: type.isLiability
+                            ? l.accountAmountOwed
+                            : l.bookOpeningBalance,
+                        optional: true,
+                        child: Row(
+                          crossAxisAlignment: CrossAxisAlignment.baseline,
+                          textBaseline: TextBaseline.alphabetic,
+                          children: [
+                            Text(info.symbol, style: pfText(17, color: c.sub)),
+                            const SizedBox(width: 6),
+                            Expanded(
+                              child: TextField(
+                                controller: opening,
+                                keyboardType:
+                                    const TextInputType.numberWithOptions(
+                                      decimal: true,
+                                    ),
+                                inputFormatters: [const AmountInputFormatter()],
+                                style: pfText(17, color: c.ink),
+                                decoration: InputDecoration(
+                                  hintText: '0',
+                                  hintStyle: pfText(17, color: c.mute),
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                    ],
                   ],
-                ],
+                ),
               ),
-            ),
-            const SizedBox(height: 16),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 4),
-              child: Text(
-                l.accountTypeLabel,
-                style: pfText(13, weight: w800, color: c.sub),
-              ),
-            ),
-            const SizedBox(height: 8),
-            _TypeGrid(
-              selected: type,
-              onPick: (picked) => setState(() => type = picked),
-            ),
-            if (type.isLiability) ...[
-              const SizedBox(height: 8),
+              const SizedBox(height: 16),
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 4),
                 child: Text(
-                  l.accountLiabilityNote,
-                  style: pfText(
-                    12.5,
-                    weight: w800,
-                    color: c.cashOut,
-                    height: 1.4,
-                  ),
+                  l.accountTypeLabel,
+                  style: pfText(13, weight: w800, color: c.sub),
                 ),
               ),
+              const SizedBox(height: 8),
+              _TypeGrid(
+                selected: type,
+                onPick: (picked) => setState(() => type = picked),
+              ),
+              if (type.isLiability) ...[
+                const SizedBox(height: 8),
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Text(
+                    l.accountLiabilityNote,
+                    style: pfText(
+                      12.5,
+                      weight: w800,
+                      color: c.cashOut,
+                      height: 1.4,
+                    ),
+                  ),
+                ),
+              ],
+              const SizedBox(height: 16),
+              PfNote(icon: LucideIcons.info, text: l.bookCurrencyNote),
+              const SizedBox(height: 18),
+              PfButton(
+                label: editing ? l.saveChanges : l.bookCreate,
+                onPressed: saving ? null : _save,
+              ),
             ],
-            const SizedBox(height: 16),
-            PfNote(icon: LucideIcons.info, text: l.bookCurrencyNote),
-            const SizedBox(height: 18),
-            PfButton(
-              label: editing ? l.saveChanges : l.bookCreate,
-              onPressed: saving ? null : _save,
-            ),
-          ],
+          ),
         ),
       ),
     );

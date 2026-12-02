@@ -1,7 +1,6 @@
 import 'dart:math';
 
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/nav.dart';
@@ -10,13 +9,16 @@ import '../../data/app_store.dart';
 import '../../data/insights.dart';
 import '../../data/report.dart' show uncategorised;
 import '../../data/models.dart';
+import '../../data/plans.dart';
 import '../../l10n/l10n.dart';
 import '../../theme/tokens.dart';
 import '../../widgets/category_icons.dart';
 import '../../widgets/month_grid.dart';
 import '../../widgets/pf.dart';
 import '../../widgets/tags.dart';
+import '../../app/shell.dart';
 import '../budgets/budgets_screen.dart';
+import '../plans/plan_edit_screen.dart' show planKindLabel;
 import 'category_detail_screen.dart';
 import 'charts.dart';
 import 'insights_layout_screen.dart';
@@ -94,12 +96,13 @@ class _InsightsScreenState extends State<InsightsScreen> {
         selected.year == month.year && selected.month == month.month
         ? summary.byDay[selected.day] ?? const <LedgerTransaction>[]
         : const <LedgerTransaction>[];
-    final monthName = DateFormat('MMMM').format(month);
+    final monthName = dateText('MMMM', month);
     final budgetScope = book == null
         ? 'currency:$currency'
         : 'account:${book.id}';
     final scope = _Scope(
       budgetScope: budgetScope,
+      scopeIds: scopeIds,
       insights: insights,
       summary: summary,
       flow: flow,
@@ -169,6 +172,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           ...switch (id) {
             'charts' => _chartsCard(scope, c, l),
             'boxes' => [_boxesCard(scope, c, l)],
+            'commit' => [_commitmentsCard(scope, c, l)],
             'places' => [_placesCard(scope, c, l)],
             'trends' => _trendsCard(scope, c, l),
             'modes' => [_ByMode(trend: trend, currency: currency)],
@@ -214,7 +218,8 @@ class _InsightsScreenState extends State<InsightsScreen> {
             ],
           ),
         ),
-        const SizedBox(height: 24),
+        // Room to scroll the last chart out from under the + button.
+        const SizedBox(height: 96),
       ],
     );
   }
@@ -251,9 +256,9 @@ class _InsightsScreenState extends State<InsightsScreen> {
                   final last = DateTime(until.year, until.month, until.day - 1);
                   return Text(
                     store.monthStartDay == 1
-                        ? DateFormat('MMMM y').format(month)
-                        : '${DateFormat('d MMM').format(from)} – '
-                              '${DateFormat('d MMM y').format(last)}',
+                        ? dateText('MMMM y', month)
+                        : '${dateText('d MMM', from)} – '
+                              '${dateText('d MMM y', last)}',
                     maxLines: 1,
                     style: pfText(18, weight: w900),
                   );
@@ -527,7 +532,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
           style: pfText(24, weight: w900, color: c.cashOut),
         ),
         Text(
-          l.paceSpentBy(DateFormat('d MMM').format(throughDate)),
+          l.paceSpentBy(dateText('d MMM', throughDate)),
           style: pfText(12.5, weight: w700, color: c.sub),
         ),
         if (p.projected case final projected?)
@@ -633,7 +638,7 @@ class _InsightsScreenState extends State<InsightsScreen> {
         children: [
           Expanded(
             child: Text(
-              l.insightsActivityOn(DateFormat('MMMM d').format(selected)),
+              l.insightsActivityOn(dateText('MMMM d', selected)),
               style: pfText(16, weight: w900),
             ),
           ),
@@ -803,6 +808,216 @@ class _InsightsScreenState extends State<InsightsScreen> {
     );
   }
 
+  /// What leaves every month before anything is spent: the running plans
+  /// and the repeats. Paused plans are counted separately so the figure
+  /// stays true to what actually goes out.
+  Widget _commitmentsCard(_Scope s, PfColors c, AppLocalizations l) {
+    final store = AppScope.watch(context);
+    final committed = store.commitments(scope: s.scopeIds);
+    final income = s.summary.income;
+    final share = income > 0 ? committed.total / income : null;
+    final high = share != null && share > .5;
+    final tone = high ? c.gold : c.sub;
+    return PfCard(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Text(l.commitTitle, style: pfText(16, weight: w900)),
+          if (committed.items.isEmpty) ...[
+            const SizedBox(height: 12),
+            Icon(LucideIcons.calendarClock, size: 24, color: c.mute),
+            const SizedBox(height: 8),
+            Text(l.commitNoneTitle, style: pfText(15, weight: w900)),
+            const SizedBox(height: 2),
+            Text(
+              l.commitNoneBody,
+              style: pfText(13, weight: w700, color: c.sub),
+            ),
+            const SizedBox(height: 12),
+            Align(
+              alignment: Alignment.centerLeft,
+              child: PfSmallButton(
+                label: l.commitNoneAction,
+                icon: LucideIcons.wallet,
+                height: 40,
+                background: c.soft,
+                foreground: c.cashIn,
+                onPressed: () => ShellScope.go(context, ShellTab.books),
+              ),
+            ),
+          ] else ...[
+            const SizedBox(height: 6),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.baseline,
+              textBaseline: TextBaseline.alphabetic,
+              children: [
+                Text(
+                  money(committed.total.roundToDouble(), s.currency),
+                  style: pfText(24, weight: w900),
+                ),
+                const SizedBox(width: 6),
+                Text(
+                  l.commitTotalLabel,
+                  style: pfText(13, weight: w800, color: c.sub),
+                ),
+              ],
+            ),
+            const SizedBox(height: 4),
+            Text(
+              share == null
+                  ? l.commitNoIncome
+                  : l.commitShare(
+                      (share * 100).round().toString(),
+                      s.monthName,
+                    ),
+              style: pfText(13, weight: w800, color: tone),
+            ),
+            if (share != null) ...[
+              const SizedBox(height: 10),
+              // The strip fills to the share of income, split by plan.
+              ClipRRect(
+                borderRadius: BorderRadius.circular(5),
+                child: Container(
+                  height: 10,
+                  color: c.card2,
+                  child: FractionallySizedBox(
+                    alignment: Alignment.centerLeft,
+                    widthFactor: share.clamp(0.0, 1.0),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.stretch,
+                      children: [
+                        for (final (i, item) in committed.items.indexed) ...[
+                          if (i > 0) const SizedBox(width: 2),
+                          Expanded(
+                            flex: max(1, (item.monthly * 100).round()),
+                            child: ColoredBox(color: _commitColor(c, item)),
+                          ),
+                        ],
+                      ],
+                    ),
+                  ),
+                ),
+              ),
+            ],
+            if (high) ...[
+              const SizedBox(height: 10),
+              Container(
+                padding: const EdgeInsets.symmetric(
+                  horizontal: 12,
+                  vertical: 10,
+                ),
+                decoration: BoxDecoration(
+                  color: c.goldSoft,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Row(
+                  children: [
+                    Icon(LucideIcons.triangleAlert, size: 16, color: c.gold),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        l.commitHigh,
+                        style: pfText(13, weight: w900, color: c.gold),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ],
+            for (final item in committed.items)
+              InkWell(
+                onTap: item.bookId == null
+                    ? null
+                    : () => openBook(context, item.bookId!),
+                child: Container(
+                  decoration: BoxDecoration(
+                    border: Border(top: BorderSide(color: c.line)),
+                  ),
+                  padding: const EdgeInsets.symmetric(
+                    vertical: 10,
+                    horizontal: 4,
+                  ),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 10,
+                        height: 10,
+                        decoration: BoxDecoration(
+                          color: _commitColor(c, item),
+                          borderRadius: BorderRadius.circular(3),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              item.title,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: pfText(14.5, weight: w800),
+                            ),
+                            Text(
+                              _commitMeta(l, s, item),
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              style: pfText(12, weight: w700, color: c.sub),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const SizedBox(width: 8),
+                      Text(
+                        money(item.monthly.roundToDouble(), s.currency),
+                        style: pfText(14, weight: w900),
+                      ),
+                      Icon(LucideIcons.chevronRight, size: 18, color: c.mute),
+                    ],
+                  ),
+                ),
+              ),
+            if (committed.paused > 0) ...[
+              const SizedBox(height: 10),
+              Row(
+                children: [
+                  Icon(LucideIcons.pause, size: 14, color: c.sub),
+                  const SizedBox(width: 8),
+                  Expanded(
+                    child: Text(
+                      l.commitPaused(committed.paused),
+                      style: pfText(12.5, weight: w700, color: c.sub),
+                    ),
+                  ),
+                ],
+              ),
+            ],
+          ],
+        ],
+      ),
+    );
+  }
+
+  Color _commitColor(PfColors c, Commitment item) => switch (item.plan?.kind) {
+    PlanKind.loanEmi => c.gold,
+    PlanKind.recurringDeposit || PlanKind.fixedDeposit => c.cashIn,
+    PlanKind.sip => c.blue,
+    _ => c.mute,
+  };
+
+  String _commitMeta(AppLocalizations l, _Scope s, Commitment item) {
+    if (item.isShare) {
+      return l.commitMetaShare(money(item.fullAmount!, s.currency));
+    }
+    final kind = item.plan == null
+        ? l.repeatMonthly
+        : planKindLabel(l, item.plan!.kind);
+    return item.dayOfMonth == null
+        ? kind
+        : l.commitMetaDay(kind, '${item.dayOfMonth}');
+  }
+
   Widget _placesCard(_Scope s, PfColors c, AppLocalizations l) {
     final places = s.insights.places(month);
     final top = places.isEmpty ? 1.0 : places.first.amount;
@@ -930,6 +1145,7 @@ enum _Chart { flow, calendar, pace }
 class _Scope {
   const _Scope({
     required this.budgetScope,
+    required this.scopeIds,
     required this.insights,
     required this.summary,
     required this.flow,
@@ -941,6 +1157,9 @@ class _Scope {
 
   /// `currency:NPR` or `account:<id>`, for budgets.
   final String budgetScope;
+
+  /// The accounts in view.
+  final Set<String> scopeIds;
   final Insights insights;
   final MonthSummary summary;
   final FlowSummary flow;

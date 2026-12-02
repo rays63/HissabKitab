@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../../app/nav.dart';
@@ -204,7 +203,7 @@ class _AllEntriesScreenState extends State<AllEntriesScreen> {
                     ),
                     Expanded(
                       child: Text(
-                        DateFormat('MMMM y').format(month),
+                        dateText('MMMM y', month),
                         textAlign: TextAlign.center,
                         maxLines: 1,
                         overflow: TextOverflow.ellipsis,
@@ -442,7 +441,7 @@ class _AllEntriesScreenState extends State<AllEntriesScreen> {
             else if (inMonth.isEmpty)
               PfEmptyCard(
                 icon: LucideIcons.calendarX,
-                title: l.feedMonthEmptyTitle(DateFormat('MMMM').format(month)),
+                title: l.feedMonthEmptyTitle(dateText('MMMM', month)),
                 body: l.feedMonthEmptyBody,
                 actionLabel: l.feedGoToThisMonth,
                 onAction: () => setState(() => month = _thisMonth()),

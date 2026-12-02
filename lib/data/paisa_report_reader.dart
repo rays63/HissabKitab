@@ -265,7 +265,9 @@ class PaisaReportReader {
             mode: cell(row, col('payment mode')),
             notes: cell(row, col('notes')),
             reference: cell(row, col('reference')),
-            balance: double.tryParse(cell(row, col('balance'))),
+            // The Balance column is this app's own running balance, not a
+            // bank's: keeping it would change the entry's fingerprint and
+            // hide that the row is already in the account.
             sequence: out.length,
           ),
         );

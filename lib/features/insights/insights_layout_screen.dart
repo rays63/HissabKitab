@@ -23,6 +23,7 @@ class _InsightsLayoutScreenState extends State<InsightsLayoutScreen> {
   (IconData, String) _card(AppLocalizations l, String id) => switch (id) {
     'charts' => (LucideIcons.chartSpline, l.cardCharts),
     'boxes' => (LucideIcons.layoutGrid, l.insightsWhereItWent),
+    'commit' => (LucideIcons.calendarClock, l.cardCommitments),
     'places' => (LucideIcons.store, l.placesTitle),
     'trends' => (LucideIcons.chartColumn, l.cardTrends),
     'modes' => (LucideIcons.wallet, l.cardModes),

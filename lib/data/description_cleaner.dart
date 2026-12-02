@@ -28,6 +28,33 @@ String cleanDescription(String raw, {TransactionType? type}) {
   return text;
 }
 
+/// Nepali bank SWIFT codes seen in transfer descriptions, so a row reads
+/// "IBFT · Prabhu Bank" instead of "PCBLNPKA-77165887".
+const _swiftNames = {
+  'NARBNPKA': 'Nabil Bank',
+  'NICENPKA': 'NIC Asia',
+  'NIBLNPKT': 'Nepal Investment Mega',
+  'SBLINPKA': 'Siddhartha Bank',
+  'SNMANPKA': 'Sanima Bank',
+  'PCBLNPKA': 'Prabhu Bank',
+  'KMBLNPKA': 'Kumari Bank',
+  'CTZNNPKA': 'Citizens Bank',
+  'LXBLNPKA': 'Laxmi Sunrise',
+  'MBLNNPKA': 'Machhapuchchhre Bank',
+  'GLBBNPKA': 'Global IME Bank',
+  'NMBBNPKA': 'NMB Bank',
+  'HIMANPKA': 'Himalayan Bank',
+  'EVBLNPKA': 'Everest Bank',
+  'ADBLNPKA': 'Agricultural Development Bank',
+  'RBBANPKA': 'Rastriya Banijya Bank',
+  'SCBLNPKA': 'Standard Chartered',
+  'PRVUNPKA': 'Prabhu Bank',
+};
+
+/// The bank behind a SWIFT code, or the code itself when unknown.
+String bankFromSwift(String code) =>
+    _swiftNames[code.toUpperCase()] ?? code.toUpperCase();
+
 /// Fallback titles the cleaner produces when a description carries no
 /// merchant or person. Too generic to learn a category from.
 const genericImportTitles = {
@@ -46,6 +73,138 @@ const genericImportTitles = {
   'tax on interest',
   'ibft charges',
 };
+
+/// Channels whose last part is a shop or a remark the user typed, so it
+/// says what the money was for: "QR · Baithak", "Mobile banking · Khana".
+const _namedChannels = {
+  'QR',
+  'eSewa',
+  'Khalti',
+  'Mobile banking',
+  'Fund transfer',
+};
+
+/// Channels where the part after the channel is the other side of a
+/// transfer, not a purpose, so only a third part is worth reading:
+/// "IPS · Raymond Maharjan · Karcha".
+const _transferChannels = {'IPS', 'IBFT', 'Fonepay'};
+
+/// Banks and wallets by their short name: the other side of a transfer,
+/// never what the money was for.
+const _institutions = {
+  'nabil',
+  'nic',
+  'nic asia',
+  'nicasia',
+  'siddhartha',
+  'sanima',
+  'prabhu',
+  'kumari',
+  'citizens',
+  'laxmi',
+  'sunrise',
+  'everest',
+  'himalayan',
+  'machhapuchchhre',
+  'global',
+  'global ime',
+  'ime',
+  'nmb',
+  'rbb',
+  'adbl',
+  'standard chartered',
+  'esewa',
+  'khalti',
+  'imepay',
+  'fonepay',
+  'connectips',
+};
+
+/// Remarks that name nothing — a label the bank's own form left behind.
+const _fillerRemarks = {
+  'remark',
+  'remarks',
+  'payment',
+  'paid',
+  'pay',
+  'transfer',
+  'trf',
+  'fund',
+  'cash',
+  'none',
+  'test',
+  'nil',
+  'null',
+};
+
+/// The shop or remark a cleaned [title] names, as a category: "QR ·
+/// Baithak" → `Baithak`, "IPS · Raymond Maharjan · chiya" → `Chiya`.
+///
+/// Null when the row names nobody ("QR payment"), names only a bank, or
+/// leaves behind a reference rather than a word. Used after the keyword
+/// rules and before the ones about how the money moved, so a row that
+/// would otherwise be a nameless "Imported" or "Transfer" is filed under
+/// the place it was spent.
+String? merchantCategory(String title) {
+  final text = title.replaceAll(RegExp(r'\s+'), ' ').trim();
+  if (text.isEmpty || genericImportTitles.contains(text.toLowerCase())) {
+    return null;
+  }
+  final parts = text.split(' · ').map((part) => part.trim()).toList();
+  final String name;
+  if (parts.length == 1) {
+    // eSewa's own statement writes "Paid for MERCHANT".
+    final paid = _re(r'^Paid for (.+)$').firstMatch(text);
+    if (paid == null) return null;
+    name = paid[1]!.trim();
+  } else {
+    final channel = parts.first;
+    if (_transferChannels.contains(channel) && parts.length < 3) return null;
+    if (!_namedChannels.contains(channel) &&
+        !_transferChannels.contains(channel)) {
+      return null;
+    }
+    name = parts.last;
+  }
+  return _asCategory(name);
+}
+
+/// A name turned into a category, or null when it isn't one: too short,
+/// a bank, a reference number or a word that means nothing on its own.
+String? _asCategory(String name) {
+  // "Vaidya Energy PVT. L" and "Vaidya Energy PVT" are one shop cut at
+  // two lengths, so the company form goes and they meet again.
+  // Cut again until nothing comes off: "PVT. L" is two pieces of one.
+  var cleaned = _tidy(name);
+  for (var i = 0; i < 4; i++) {
+    final shorter = cleaned
+        .replaceAll(RegExp(r'[.,;:]+$'), '')
+        .replaceAll(
+          _re(r'\s+(p(vt)?\.?\s*(ltd?\.?)?|ltd?\.?|inc\.?|co\.?|l)$'),
+          '',
+        )
+        .trim();
+    if (shorter == cleaned) break;
+    cleaned = shorter;
+  }
+  if (cleaned.length < 4) return null;
+  final lower = cleaned.toLowerCase();
+  if (_fillerRemarks.contains(lower) || _institutions.contains(lower)) {
+    return null;
+  }
+  // A reference, not a name: "9843692200", "19580139a3a8".
+  if (RegExp(r'\d{4}').hasMatch(cleaned)) return null;
+  if (!RegExp('[A-Za-z]{3}').hasMatch(cleaned)) return null;
+  // The other bank in a transfer says nothing about what it was for.
+  if (lower.contains('bank') ||
+      _swiftNames.values.any((bank) => bank.toLowerCase() == lower)) {
+    return null;
+  }
+  final short = cleaned.length <= 24
+      ? cleaned
+      : cleaned.substring(0, 24).replaceAll(RegExp(r'\s+\S*$'), '');
+  return short[0].toUpperCase() + short.substring(1);
+}
 
 /// How the money moved, read from the bank's code at the start of the
 /// description: 'QR', 'connectIPS', 'Fonepay transfer', 'Mobile banking',
@@ -112,6 +271,60 @@ String _nice(String value) => value
     .join(' ');
 
 final _rules = <_Rule>[
+  // Siddhartha interbank transfers: the remark the user typed, then the
+  // destination bank's SWIFT: "Fund Trf to A/C PAYABLE IBFT (IN-cash,
+  // NARBNPKA;12 FUN".
+  _Rule(
+    _re(r'^Fund Trf to A/C PAYABLE IBFT \(IN-([^,]*),\s*([A-Z]{8})'),
+    (m) => _join('IBFT', [bankFromSwift(m[2]!), m[1]]),
+  ),
+  // The same transfer where the bank truncated the line before the
+  // destination: the leftover is a reference, not a name.
+  _Rule(_re(r'^Fund Trf to A/C PAYABLE IBFT'), (_) => 'IBFT transfer'),
+  // Same, to a named bank: "Fund Trf to NABIL BANK LTD (ESEW-98…" is a
+  // wallet top-up through that bank.
+  _Rule(_re(r'^Fund Trf to (.+?)\s*\(ESEW-'), (_) => 'eSewa load'),
+  _Rule(_re(r'^Fund Trf to ([^(]+?)\s*\('), (m) => _join('IBFT', [m[1]])),
+  // Siddhartha connectIPS: a charge, or money in.
+  _Rule(_re(r'^c?IPS Fund Trf Charge'), (_) => 'connectIPS fee'),
+  _Rule(
+    _re(r'^c?IPS Fund Trf frm.*?cIPS/(\w+)$'),
+    (m) => _join('IPS', [m[1]]).ifEmpty('IPS transfer'),
+  ),
+  _Rule(_re(r'^c?IPS Fund Trf'), (_) => 'IPS transfer'),
+  // Siddhartha mobile banking: "SCBN /Raymond Maha/MOB_SIDBL_XP-".
+  _Rule(
+    _re(r'^SCBN\s*/([^/]*)/'),
+    (m) => _join('Mobile banking', [m[1]]).ifEmpty('Mobile banking'),
+  ),
+  // Sanima interbank credit: "PCBLNPKA-77165887:".
+  _Rule(
+    _re(r'^([A-Z]{8})-\d+:?$'),
+    (m) => _join('IBFT', [bankFromSwift(m[1]!)]),
+  ),
+  // NIMB interbank transfer: a reference then the bank it went to,
+  // "142866873,EVBLNPKA;".
+  _Rule(
+    _re(r'^(\d{6,}),\s*([A-Z]{8,11});?,?$'),
+    (m) => _join('IBFT', [bankFromSwift(m[2]!)]),
+  ),
+  // NIMB fund transfer and Fonepay QR, both ending in the remark the
+  // user typed: "FT,174787537,markhu,", "22400208mFNQ,foood,".
+  _Rule(
+    _re(r'^FT,\s*\d+\s*,(.*)$'),
+    (m) => _join('Fund transfer', [m[1]]).ifEmpty('Fund transfer'),
+  ),
+  _Rule(
+    _re(r'^\d{8}[A-Za-z0-9]{4},(.*)$'),
+    (m) => _join('QR', [m[1]]).ifEmpty('QR payment'),
+  ),
+  // NIC Asia interbank transfer, written as the other bank's SWIFT code
+  // and the account it went to: "GRDBLNPKA;1220010125159…/291520554".
+  _Rule(
+    _re(r'^([A-Z]{8,11});\s*\d+\s*/\s*\d+$'),
+    (m) => _join('IBFT', [bankFromSwift(m[1]!)]),
+  ),
+  _Rule(_re(r'^RenewMBanking'), (_) => 'Mobile banking renewal'),
   // Global IME Fonepay QR: "FPS:FPQR:<id>:<n>:<phone>:<bank>:MERCHANT" with
   // the remark ("111142-<ref>") run on.
   _Rule(

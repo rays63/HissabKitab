@@ -9,21 +9,27 @@ Available in English and नेपाली.
 
 ## Features
 
-- **Accounts:** Cash, Bank, Wallet, Card, Loan, Savings or Other, each with its own currency, opening balance and a running balance on every entry.
+- **Accounts:** Cash, Bank, Wallet, Card, Loan, Savings, Investment or Other, each with its own currency, opening balance and a running balance on every entry.
   - The Accounts tab shows assets, liabilities and total per currency (never converted), grouped by type.
   - Card and Loan accounts show what is owed.
   - Home shows net worth.
+  - **Investment accounts** hold a value you type in: "Update value" records the change since the last figure, kept out of income and spending, with paid-in versus value on a chart and a nudge after 30 days without an update.
 - **Entries:**
   - Cash in, cash out and **transfers** between accounts, with an optional fee and both amounts when the currencies differ.
   - Each entry has a category and optional subcategory (Food › Lunch), payment mode, date, notes, **tags** (#japan-trip) and an edit history.
   - Faster entry: title suggestions from past entries, templates (★), and "Save & add another".
-  - **Repeating entries** and a loan **EMI calculator**. Due entries are listed for you to confirm when the app opens; nothing is added on its own.
+  - **Repeating entries.** Due entries are listed for you to confirm when the app opens; nothing is added on its own.
+- **Plans** on a loan, savings or investment account: a loan EMI, a recurring deposit, a SIP, a fixed deposit or anything else monthly.
+  - Progress against the term, a skipped-payment note, pause, end, and the full instalment schedule for a loan.
+  - "Create monthly payment" sets up the repeating transfer that pays it — it waits in the due list like any other repeat.
+  - RD and FD maturity is estimated with quarterly compounding and replaced by the bank's own figure when you type it. Recording maturity books the interest and can move the total to another account. A loan closes itself once nothing is owed.
 - **Month starts on any day 1–28** (Settings), for people paid mid-month: Insights, budgets and the Home figures count from that day. The calendar keeps real dates.
 - **Optional daily reminder** to note the day's spending.
 - **All entries and search:** one feed across accounts with month totals and filters, and search over titles, notes, amounts, references, tags and subcategories.
 - **Statement import:**
-  - Text-based PDF bank statements (NIC Asia, Nabil, Global IME, NMB, Standard Chartered and similar), including password-protected PDFs.
+  - Text-based PDF bank statements (NIC Asia, Nabil, Sanima, Siddhartha, Global IME, NMB, Standard Chartered and similar), including password-protected PDFs.
   - Legacy `.xls` / `.xlsx` / `.csv` wallet exports (eSewa, Khalti).
+  - **Money Manager backups** (`.mmbak`): Settings → Import from another app maps that app's accounts, categories and subcategories to yours and previews before saving.
   - Several files at once, with one combined preview. Overlapping days are imported once, and a gap between two statements of the same account is flagged.
   - Duplicates are detected on re-import.
   - Each entry's payment mode says how the money moved — QR, connectIPS, Fonepay transfer, Mobile banking, ATM, eSewa, Khalti — read from the bank's code, with the bank's own name as the fallback.
@@ -34,10 +40,11 @@ Available in English and नेपाली.
 - **Split:** groups, shared expenses and one-off bills, with balances per friend and settle-up.
 - **Insights:**
   - A money **Flow** chart (income → month → categories → saved), a spending calendar, and a **Pace** chart against last month and your budget.
+  - **Already committed each month:** what the plans and repeats take before anything is spent, as a share of the month's income.
   - Category boxes with drill-down into 6 months of history, top places, trends and tags.
   - Cards can be reordered and hidden.
 - **Budgets:** monthly limits overall and per category, for all accounts in a currency or for one account.
-- **Reports:** PDF / Excel reports for any date range.
+- **Reports:** PDF, Excel and CSV for any date range. The app reads its own exports back, so data can go through a spreadsheet and return.
 - **Backup & restore:** an encrypted `.pfbak` file (AES-256-GCM, with an optional password), restored by merging or replacing.
 - **App lock:** a 4-digit PIN with fingerprint or face unlock, and the app hidden in the app switcher.
 - **Goals:** savings targets with progress.
@@ -53,7 +60,8 @@ Available in English and नेपाली.
 | PDF | `syncfusion_flutter_pdf` (reading), `pdf` + `printing` (export) |
 | Security | `cryptography` (AES-GCM backups, PBKDF2, PIN hash), `local_auth` (biometrics) |
 | Charts | Hand-drawn with `CustomPainter` (Sankey flow, pace line, treemap, bars) |
-| Spreadsheets | `spreadsheet_decoder`, a built-in BIFF8 reader for legacy `.xls`, and a hand-written `.xlsx` writer (`archive`) |
+| Spreadsheets | `spreadsheet_decoder`, a built-in BIFF8 reader for legacy `.xls`, a hand-written `.xlsx` writer (`archive`) and a CSV reader/writer |
+| Other apps | `sqlite3` for reading Money Manager `.mmbak` backups |
 | Localisation | `flutter_localizations` + gen-l10n (ARB files) |
 | UI | Bundled Nunito and Mukta fonts, Lucide icons |
 
@@ -65,8 +73,8 @@ lib/
 ├── core/         Formatting (money, dates)
 ├── data/         AppStore, models, statement parsers, reports, export
 ├── features/     One folder per feature
-│   ├── backup/  books/  budgets/  calendar/  emi/  entries/  goals/
-│   ├── home/  import/  insights/  lock/  onboarding/  repeating/
+│   ├── backup/  books/  budgets/  entries/  goals/  home/
+│   ├── import/  insights/  lock/  onboarding/  plans/  repeating/
 │   └── reports/  search/  settings/  split/  tags/
 ├── l10n/         app_en.arb, app_ne.arb and generated localisations
 ├── theme/        Design tokens (PfColors) and ThemeData

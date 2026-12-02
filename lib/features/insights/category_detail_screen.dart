@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import 'package:intl/intl.dart';
 
 import '../../app/nav.dart';
 import '../../core/format.dart';
@@ -63,7 +62,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
         ? 0.0
         : earlier.reduce((a, b) => a + b) / earlier.length;
     final diff = current - average;
-    final monthName = DateFormat('MMMM').format(widget.month);
+    final monthName = dateText('MMMM', widget.month);
     final budgetScope = book == null
         ? 'currency:$currency'
         : 'account:${book.id}';
@@ -114,7 +113,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
-                          DateFormat('MMMM y').format(widget.month),
+                          dateText('MMMM y', widget.month),
                           style: pfText(12.5, weight: w800, color: c.sub),
                         ),
                         Text(
@@ -181,7 +180,7 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                           children: [
                             Expanded(
                               child: Text(
-                                DateFormat('MMMM y').format(m),
+                                dateText('MMMM y', m),
                                 style: pfText(13.5, weight: w700),
                               ),
                             ),
@@ -195,15 +194,14 @@ class _CategoryDetailScreenState extends State<CategoryDetailScreen> {
                   else
                     MonthBars(
                       months: [
-                        for (final (m, v) in months)
-                          (DateFormat('MMM').format(m), v),
+                        for (final (m, v) in months) (dateText('MMM', m), v),
                       ],
                       average: average,
                       budget: budget,
                       color: c.cashOut,
                       currency: currency,
                       semanticLabel:
-                          '${l.catLast6}: ${[for (final (m, v) in months) '${DateFormat('MMM').format(m)} ${money(v, currency)}'].join(', ')}',
+                          '${l.catLast6}: ${[for (final (m, v) in months) '${dateText('MMM', m)} ${money(v, currency)}'].join(', ')}',
                     ),
                   const SizedBox(height: 6),
                   if (budget != null)
