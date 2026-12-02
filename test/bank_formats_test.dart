@@ -193,7 +193,11 @@ Closing Balance : 1026.66
 
     test('a bank fee is categorised as such', () {
       expect(
-        suggestCategory('connectIPS fee', TransactionType.cashOut),
+        suggestCategory(
+          'connectIPS fee',
+          TransactionType.cashOut,
+          rules: channelRules,
+        ),
         'Bank fees',
       );
     });

@@ -9,6 +9,7 @@ import 'package:intl/date_symbol_data_local.dart';
 import 'package:intl/intl.dart';
 
 import '../core/format.dart';
+import 'category_rules.dart' show ruleCategories;
 import 'description_cleaner.dart' show genericImportTitles;
 import 'models.dart';
 import 'money_manager_reader.dart';
@@ -2946,15 +2947,28 @@ class AppStore extends ChangeNotifier {
     transactions.addAll(rows);
     // Imported rows can name a payment mode (the statement's bank or
     // wallet) the user hasn't added yet; add it so filters can find them.
+    final shopCount = <String, int>{};
+    for (final transaction in rows) {
+      shopCount.update(
+        transaction.category,
+        (count) => count + 1,
+        ifAbsent: () => 1,
+      );
+    }
     for (final transaction in rows) {
       if (transaction.isTransferLeg) continue;
       final mode = transaction.paymentMode.trim();
       if (mode.isNotEmpty && !paymentModes.contains(mode)) {
         paymentModes.add(mode);
       }
-      // Likewise a category suggested by a keyword rule ("Cellular topup").
+      // Likewise a category suggested by a keyword rule ("Cellular topup"),
+      // or a shop read off the rows that the user clearly deals with often
+      // — a merchant seen once stays on its entry instead of joining the
+      // list a whole statement would otherwise flood.
       final category = transaction.category;
-      if (category != 'Imported' && !categories.contains(category)) {
+      if (category != 'Imported' &&
+          !categories.contains(category) &&
+          (ruleCategories.contains(category) || shopCount[category]! >= 3)) {
         categories.add(category);
       }
     }

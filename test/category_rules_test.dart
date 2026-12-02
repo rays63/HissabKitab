@@ -2,6 +2,7 @@ import 'dart:convert';
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:paisa_flow/data/category_rules.dart';
+import 'package:paisa_flow/data/description_cleaner.dart';
 import 'package:paisa_flow/main.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
@@ -31,19 +32,55 @@ void main() {
 
   test('what the money was for beats how it moved', () {
     expect(
-      suggestCategory('LoadeSewa/338133393 eSewa load', _out),
+      suggestCategory(
+        'LoadeSewa/338133393 eSewa load',
+        _out,
+        rules: channelRules,
+      ),
       'Wallet top-up',
     );
     expect(
       suggestCategory('CIPS//ACCOUNTFT:Raymond Maharjan/Chiya', _out),
-      'Cafe',
+      'Chiya',
     );
     expect(
       suggestCategory('Fund transfer for CASBA : SNOW', _out),
       'Investment',
     );
     // Nothing says what for, so the channel is all there is.
-    expect(suggestCategory('FPY:IBFT:1416587491:5332:RA', _in), 'Transfer');
+    expect(
+      suggestCategory('FPY:IBFT:1416587491:5332:RA', _in, rules: channelRules),
+      'Transfer',
+    );
+  });
+
+  group('the shop or remark on the row', () {
+    test('a QR payment is filed under the shop, not as "QR payment"', () {
+      expect(merchantCategory('QR · Baithak'), 'Baithak');
+      expect(merchantCategory('QR · Mega Mart Nagaun'), 'Mega Mart Nagaun');
+      expect(merchantCategory('Paid for CHIYA FACTORY'), 'Chiya Factory');
+      // Nothing to go on.
+      expect(merchantCategory('QR payment'), isNull);
+    });
+
+    test('a typed remark beats the person on a transfer', () {
+      expect(merchantCategory('IPS · Raymond Maharjan · chiya'), 'Chiya');
+      expect(merchantCategory('IPS · Raymond Maharjan · Karcha'), 'Karcha');
+      expect(merchantCategory('Mobile banking · Khana'), 'Khana');
+      // Only the other side of the transfer is named, so nothing is.
+      expect(merchantCategory('IPS · Raymond Maharjan'), isNull);
+      expect(merchantCategory('Fonepay · RA'), isNull);
+      expect(merchantCategory('IBFT · Nabil Bank'), isNull);
+      expect(merchantCategory('Mobile banking · Nabil'), isNull);
+    });
+
+    test('references, fillers and company forms are not categories', () {
+      expect(merchantCategory('QR · 9843692200'), isNull);
+      expect(merchantCategory('QR · Mega Martnagaun · Remarks'), isNull);
+      // The same shop cut at two lengths lands in one category.
+      expect(merchantCategory('QR · Vaidya Energy PVT. L'), 'Vaidya Energy');
+      expect(merchantCategory('QR · Vaidya Energy PVT.'), 'Vaidya Energy');
+    });
   });
 
   test('salary only matches money coming in', () {
@@ -67,6 +104,7 @@ void main() {
   test('the first matching rule wins', () {
     expect(suggestCategory('Ncell top up at cafe', _out), 'Cellular topup');
     expect(suggestCategory('cafe momo', _out), 'Cafe');
+    expect(suggestCategory('Baithak chiya', _out), 'Chiya');
   });
 
   test('imported rows get suggestions, others stay Imported', () async {

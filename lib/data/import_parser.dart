@@ -350,11 +350,16 @@ class ImportParser {
       paymentMode: channelOf(raw) ?? source ?? row.paymentMode,
       // The cleaned title too: some banks run a remark into a reference
       // ("Utilities2WDGLS66QR9"), hiding the keyword in the raw text.
-      // The raw text and the cleaned title together, so the rule order
-      // decides and not which of the two was looked at first: a dividend
-      // credit reads "IPS/NMB/12.5%CBBLDIV…", and what it was for beats
-      // the channel it came through.
-      category: suggestCategory('$raw $title', row.type) ?? row.category,
+      // What the money was for, then who it was paid to, then how it
+      // moved. The raw text and the cleaned title are read together so
+      // the rule order decides rather than which was looked at first: a
+      // dividend credit reads "IPS/NMB/12.5%CBBLDIV…", and what it was
+      // for beats the channel it came through.
+      category:
+          suggestCategory('$raw $title', row.type) ??
+          merchantCategory(title) ??
+          suggestCategory('$raw $title', row.type, rules: channelRules) ??
+          row.category,
     );
   }
 

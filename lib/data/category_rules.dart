@@ -1,8 +1,12 @@
 import 'models.dart';
 
 /// Suggests a category for an imported row from words in its description.
-/// To add a rule, add a line to [categoryRules]; the first match wins, so
-/// a rule about what the money was for goes above one about how it moved.
+/// To add a rule, add a line to [categoryRules]; the first match wins.
+///
+/// [categoryRules] is what the money was for, [channelRules] is how it
+/// moved. They are kept apart because the merchant or remark on the row
+/// sits between them: "IPS · Raymond Maharjan · Karcha" is better filed
+/// as Karcha than as a plain Transfer.
 class CategoryRule {
   const CategoryRule(this.category, this.keywords, {this.type});
 
@@ -72,18 +76,25 @@ const categoryRules = [
   ], type: TransactionType.cashOut),
   // A hospitality business is a place to eat, and the word would otherwise
   // be read as "hospital".
+  // Chiya is its own line on a Nepali day, not a café outing: a chiya
+  // remark on a transfer means the tea run, whoever the shop was.
+  CategoryRule('Chiya', [
+    'chiya',
+    'chia',
+    'tea shop',
+  ], type: TransactionType.cashOut),
   CategoryRule('Cafe', [
     'cafe',
     'coffee',
     'cofee',
     'cappuccino',
-    'chiya',
     'tea house',
   ], type: TransactionType.cashOut),
   CategoryRule('Food', [
     'hospitality',
     'hotel',
     'momo',
+    'mo mo',
     'restaurant',
     'resturant',
     'food',
@@ -237,8 +248,11 @@ const categoryRules = [
     'furniture',
     'digital',
   ], type: TransactionType.cashOut),
+];
 
-  // ---- How the money moved, when nothing above said what for ----------
+/// How the money moved. Only reached when neither a rule above nor the
+/// name on the row said anything about what it was for.
+const channelRules = [
   CategoryRule('Bank fees', [
     'fee',
     'charge',
@@ -277,6 +291,12 @@ const categoryRules = [
     'account transfer',
   ]),
 ];
+
+/// Every category the rules can produce. An importer uses it to tell one
+/// of ours from a name read off the row.
+final ruleCategories = {
+  for (final rule in [...categoryRules, ...channelRules]) rule.category,
+};
 
 /// The category of the first rule matching [text], or null.
 String? suggestCategory(
